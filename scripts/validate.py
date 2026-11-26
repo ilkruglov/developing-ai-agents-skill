@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_source_lock import TRANSLATION_COMMIT, TRANSLATION_DIRECTORY, UPSTREAM_COMMIT
 from source_anchors import (
+    HEADING,
     LOCAL_SOURCE_ANCHOR,
     LOCK_RELATIVE_PATH,
     anchor_key,
@@ -97,6 +98,19 @@ CHAPTER_QUOTE_MARKER = re.compile(r"^>\s*«", re.MULTILINE)
 # русского издания. Обычный абзац требует явного обоснования в allowed_inline.
 ANCHOR_KINDS = frozenset({"heading", "note"})
 CHAPTERS_DIRECTORY = SKILL_DIRECTORY / "references" / "chapters"
+# Строка «Раздел» записи конспекта; сверяется только первая ссылка, остальные
+# в той же строке перечисляют подразделы.
+SECTION_LINE = re.compile(
+    r"^Раздел: `(?P<path>references/source-book/[A-Za-z0-9._/-]+\.md):"
+    r"(?P<start>\d+)(?:-\d+)?`"
+)
+# Заголовок записи конспекта, под которым стоит строка «Раздел».
+ENTRY_HEADING = re.compile(r"^#{2,3}\s")
+# Атрибуты Pandoc в конце заголовка книги: {.unnumbered}, {#id .class}, {-}.
+HEADING_ATTRIBUTES = re.compile(r"\s*\{(?:-|[.#][^{}]*)\}\s*$")
+# Вступление главы — текст под заголовком главы до первого ##; запись о нём
+# ссылается на заголовок главы и с ним по тексту не сверяется.
+CHAPTER_INTRO_TITLE = "Вступление главы"
 SKILL_LINE_LIMIT = 300
 REFERENCE_PATH = re.compile(r"references/[A-Za-z0-9._/-]+\.md")
 SEMVER = re.compile(
@@ -923,6 +937,71 @@ def validate_chapter_quotes(root: Path, errors: list[str]) -> None:
                 )
 
 
+def heading_title(line: str) -> str:
+    """Текст заголовка без #, атрибутов вида {.unnumbered} и лишних пробелов."""
+    return " ".join(HEADING_ATTRIBUTES.sub("", line.lstrip("#")).split())
+
+
+def validate_section_titles(root: Path, errors: list[str]) -> None:
+    """Заголовок записи конспекта совпадает с заголовком книги на строке «Раздел».
+
+    Хеш в lock-файле ловит сдвиг строк, пока lock не пересобран. После
+    обновления книги lock собирается заново, и ссылка «Раздел» может молча
+    указывать на соседний раздел. Сверка текста заголовков ловит и этот случай.
+    """
+    chapters_root = root / CHAPTERS_DIRECTORY
+    if not chapters_root.is_dir():
+        return
+
+    line_cache: dict[Path, list[str]] = {}
+    for chapter_path in sorted(chapters_root.glob("*.md")):
+        relative_path = chapter_path.relative_to(root)
+        entry_title: str | None = None
+        lines = chapter_path.read_text(encoding="utf-8").splitlines()
+        for number, line in enumerate(lines, start=1):
+            if ENTRY_HEADING.match(line):
+                entry_title = heading_title(line)
+                continue
+            match = SECTION_LINE.match(line)
+            if match is None:
+                continue
+            prefix = f"section title mismatch: {relative_path}:{number}:"
+            if entry_title is None:
+                errors.append(
+                    f"{prefix} no entry heading (## or ###) above the section line"
+                )
+                continue
+
+            source_path = root / SKILL_DIRECTORY / match.group("path")
+            if not source_path.is_file():
+                continue  # о пропавшем файле сообщает проверка якорей
+            if source_path not in line_cache:
+                line_cache[source_path] = source_path.read_text(
+                    encoding="utf-8"
+                ).splitlines()
+            book = line_cache[source_path]
+            start = int(match.group("start"))
+            if start < 1 or start > len(book):
+                continue  # о выходе за файл сообщает проверка диапазона
+            anchor = f"{match.group('path')}:{start}"
+            heading = HEADING.match(book[start - 1])
+            if heading is None:
+                errors.append(f"{prefix} {anchor} is not a heading")
+                continue
+            if entry_title == CHAPTER_INTRO_TITLE:
+                if len(heading.group("hashes")) != 1:
+                    errors.append(
+                        f'{prefix} entry "{CHAPTER_INTRO_TITLE}" must point at '
+                        f'the chapter heading (#), {anchor} is "{book[start - 1]}"'
+                    )
+                continue
+            book_title = heading_title(book[start - 1])
+            if entry_title != book_title:
+                errors.append(
+                    f'{prefix} entry "{entry_title}" points at {anchor} "{book_title}"'
+                )
+
+
 def validate_benchmark_coverage(root: Path, errors: list[str]) -> None:
     """Каждый playbook и шаблон обязан быть покрыт сценариями бенчмарка.
 
@@ -1060,6 +1139,7 @@ def validate_repository(root: Path) -> list[str]:
     lock = load_lock(root, errors)
     validate_source_lock(root, lock, errors)
     validate_chapter_quotes(root, errors)
+    validate_section_titles(root, errors)
     validate_skill_routing(root, errors)
     validate_benchmark_coverage(root, errors)
 

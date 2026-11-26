@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -770,6 +771,207 @@ class ChapterQuoteTests(unittest.TestCase):
 
         self.assertNotEqual(0, result.returncode)
         self.assertIn("quote not found in anchor section", result.stdout)
+
+
+class SectionTitleTests(unittest.TestCase):
+    """Запись конспекта и строка «Раздел» под ней указывают на один раздел книги.
+
+    Каждый отрицательный тест проверяет диагностику ``section title mismatch``:
+    обычный сдвиг строк при неизменном lock-файле ловит хеш, а эта проверка
+    нужна для случая, когда lock уже пересобран по новой книге.
+    """
+
+    CHAPTER7_REFERENCE = re.compile(r"references/source-book/chapter7\.md:(\d+)")
+
+    @staticmethod
+    def chapter_lines(root: Path) -> list[str]:
+        return (root / FIXTURE_CHAPTER).read_text(encoding="utf-8").splitlines()
+
+    @staticmethod
+    def write_chapter(root: Path, lines: list[str]) -> None:
+        (root / FIXTURE_CHAPTER).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    @classmethod
+    def entry_with_subsections(cls, lines: list[str]) -> tuple[int, str, int, int]:
+        """Первая запись со строкой «Раздел» и подразделами.
+
+        Возвращает номер строки «Раздел» в конспекте (с нуля), заголовок записи,
+        номер строки раздела и номер строки первого подраздела в книге.
+        """
+        title = ""
+        for index, line in enumerate(lines):
+            if line.startswith("## "):
+                title = line.removeprefix("## ")
+            numbers = cls.CHAPTER7_REFERENCE.findall(line)
+            if line.startswith("Раздел: ") and len(numbers) >= 2:
+                return index, title, int(numbers[0]), int(numbers[1])
+        raise AssertionError("fixture has no section line with subsections")
+
+    @staticmethod
+    def intro_section_index(lines: list[str]) -> int:
+        heading = lines.index("## Вступление главы")
+        return next(
+            index
+            for index in range(heading + 1, len(lines))
+            if lines[index].startswith("Раздел: ")
+        )
+
+    @staticmethod
+    def errors(stdout: str) -> list[str]:
+        return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
+
+    def test_sample_summary_passes_the_check(self) -> None:
+        with fixture_repository() as copied_root:
+            section_lines = [
+                line
+                for line in self.chapter_lines(copied_root)
+                if line.startswith("Раздел: `references/source-book/")
+            ]
+
+            result = run_validator(copied_root)
+
+        self.assertGreater(len(section_lines), 20)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_rejects_entry_heading_that_differs_from_book_heading(self) -> None:
+        with fixture_repository() as copied_root:
+            lines = self.chapter_lines(copied_root)
+            index, title, start, _ = self.entry_with_subsections(lines)
+            heading = lines.index(f"## {title}")
+            lines[heading] = f"## {title} (изменено)"
+            self.write_chapter(copied_root, lines)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        expected = (
+            f"ERROR: section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: "
+            f'entry "{title} (изменено)" points at '
+            f'references/source-book/chapter7.md:{start} "{title}"'
+        )
+        self.assertEqual([expected], self.errors(result.stdout))
+
+    def test_rejects_section_line_pointing_at_another_heading(self) -> None:
+        with fixture_repository() as copied_root:
+            lines = self.chapter_lines(copied_root)
+            index, title, start, subsection = self.entry_with_subsections(lines)
+            lines[index] = lines[index].replace(
+                f"chapter7.md:{start}`", f"chapter7.md:{subsection}`", 1
+            )
+            self.write_chapter(copied_root, lines)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        errors = self.errors(result.stdout)
+        self.assertEqual(1, len(errors), result.stdout)
+        self.assertIn(
+            f'section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: entry "{title}" '
+            f"points at references/source-book/chapter7.md:{subsection}",
+            errors[0],
+        )
+
+    def test_rejects_summary_after_book_shift_with_rebuilt_lock(self) -> None:
+        with fixture_repository() as copied_root:
+            book_path = copied_root / SOURCE_BOOK_DIRECTORY / "chapter7.md"
+            lines = book_path.read_text(encoding="utf-8").splitlines(keepends=True)
+            book_path.write_text(
+                lines[0] + "Новый абзац в начале главы.\n" + "".join(lines[1:]),
+                encoding="utf-8",
+            )
+            build_lock(copied_root)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertNotIn("anchor drift", result.stdout)
+        self.assertIn("section title mismatch", result.stdout)
+
+    def test_chapter_intro_must_point_at_chapter_heading(self) -> None:
+        with fixture_repository() as copied_root:
+            lines = self.chapter_lines(copied_root)
+            index = self.intro_section_index(lines)
+            _, _, section, _ = self.entry_with_subsections(lines)
+            lines[index] = self.CHAPTER7_REFERENCE.sub(
+                f"references/source-book/chapter7.md:{section}", lines[index], count=1
+            )
+            self.write_chapter(copied_root, lines)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(
+            f"section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: entry "
+            '"Вступление главы" must point at the chapter heading (#)',
+            result.stdout,
+        )
+
+    def test_ignores_heading_attributes_and_extra_spaces(self) -> None:
+        with fixture_repository() as copied_root:
+            afterword = book_lines(copied_root, "afterword.md")
+            chapter_heading = next(
+                number
+                for number, line in enumerate(afterword, start=1)
+                if line.startswith("# ")
+            )
+            section, section_line = next(
+                (number, line)
+                for number, line in enumerate(afterword, start=1)
+                if line.startswith("## ") and "{.unnumbered}" in line
+            )
+            title = section_line.removeprefix("## ").replace(" {.unnumbered}", "")
+            lines = self.chapter_lines(copied_root)
+            lines += [
+                "",
+                "## Вступление главы",
+                "",
+                f"Раздел: `references/source-book/afterword.md:{chapter_heading}`.",
+                "",
+                "###   " + "   ".join(title.split(" ")),
+                "",
+                f"Раздел: `references/source-book/afterword.md:{section}`.",
+            ]
+            self.write_chapter(copied_root, lines)
+            build_lock(copied_root)
+
+            result = run_validator(copied_root)
+
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_rejects_section_line_without_entry_heading(self) -> None:
+        with fixture_repository() as copied_root:
+            lines = self.chapter_lines(copied_root)
+            lines.insert(1, "Раздел: `references/source-book/chapter7.md:3`.")
+            self.write_chapter(copied_root, lines)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(
+            f"section title mismatch: {FIXTURE_CHAPTER}:2: "
+            "no entry heading (## or ###) above the section line",
+            result.stdout,
+        )
+
+    def test_rejects_section_line_pointing_at_paragraph(self) -> None:
+        with fixture_repository() as copied_root:
+            paragraph = first_paragraph_line(book_lines(copied_root, "chapter7.md"))
+            lines = self.chapter_lines(copied_root)
+            index, _, start, _ = self.entry_with_subsections(lines)
+            lines[index] = lines[index].replace(
+                f"chapter7.md:{start}`", f"chapter7.md:{paragraph}`", 1
+            )
+            self.write_chapter(copied_root, lines)
+            build_lock(copied_root)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(
+            f"section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: "
+            f"references/source-book/chapter7.md:{paragraph} is not a heading",
+            result.stdout,
+        )
 
 
 class SkillRoutingTests(unittest.TestCase):
