@@ -1172,9 +1172,11 @@ def validate_repository(root: Path) -> list[str]:
                 )
             maximum = line_counts[source_path]
             if start < 1 or end < start or end > maximum:
+                relative_path = document_path.relative_to(root)
                 errors.append(
                     "source anchor out of range: "
-                    f"{match.group(0)} (file has {maximum} lines)"
+                    f"{match.group(0)} (file has {maximum} lines; "
+                    f"referenced in {relative_path})"
                 )
 
     for markdown_path in iter_markdown_documents(root):

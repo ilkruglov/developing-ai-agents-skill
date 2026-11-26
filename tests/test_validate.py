@@ -415,11 +415,17 @@ class ValidateRepositoryTests(unittest.TestCase):
                 + "\nBroken source: `references/source-book/chapter1.md:999999`.\n",
                 encoding="utf-8",
             )
+            line_count = len(book_lines(copied_root, "chapter1.md"))
 
             result = run_validator(copied_root)
 
         self.assertNotEqual(0, result.returncode)
-        self.assertIn("source anchor out of range", result.stdout)
+        # Ссылающийся файл назван: по нему видно, чьё содержимое устарело.
+        self.assertIn(
+            "source anchor out of range: references/source-book/chapter1.md:999999 "
+            f"(file has {line_count} lines; referenced in {SKILL_DIRECTORY}/SKILL.md)",
+            result.stdout,
+        )
 
     def test_rejects_broken_markdown_link(self) -> None:
         with fixture_repository() as copied_root:
