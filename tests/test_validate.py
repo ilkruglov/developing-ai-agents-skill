@@ -11,9 +11,14 @@ from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import validate
+
 TEMP_ROOT = ROOT / ".tmp" / "tests"
 PLUGIN_DIRECTORY = Path("plugins") / "developing-ai-agents"
 SKILL_DIRECTORY = PLUGIN_DIRECTORY / "skills" / "developing-ai-agents"
+ACTIVE_BENCHMARK = validate.ACTIVE_BENCHMARK
 
 
 def run_validator(root: Path) -> subprocess.CompletedProcess[str]:
@@ -823,7 +828,7 @@ class BenchmarkCoverageTests(unittest.TestCase):
 
     def test_rejects_benchmark_pointing_at_missing_file(self) -> None:
         with repository_copy() as copied_root:
-            path = copied_root / PLUGIN_DIRECTORY / "evals" / "benchmark-v3.json"
+            path = copied_root / ACTIVE_BENCHMARK
             payload = json.loads(path.read_text(encoding="utf-8"))
             payload["evals"][0]["covers"].append("references/playbooks/ghost.md")
             path.write_text(

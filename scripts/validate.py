@@ -26,6 +26,9 @@ MARKETPLACE_NAME = "developing-ai-agents-skill"
 PLUGIN_DIRECTORY = Path("plugins") / PLUGIN_NAME
 PLUGIN_SOURCE = f"./{PLUGIN_DIRECTORY.as_posix()}"
 SKILL_DIRECTORY = PLUGIN_DIRECTORY / "skills" / PLUGIN_NAME
+# Набор сценариев, по которому считается покрытие плейбуков и шаблонов. Прежние
+# наборы остаются в репозитории как история и покрытие не подтверждают.
+ACTIVE_BENCHMARK = PLUGIN_DIRECTORY / "evals" / "benchmark-v3.json"
 
 REQUIRED_PATHS = (
     ".agents/plugins/marketplace.json",
@@ -935,7 +938,7 @@ def validate_benchmark_coverage(root: Path, errors: list[str]) -> None:
     Без этой проверки новый playbook добавляется без eval, и его качество
     остаётся непроверенным до первого реального запроса.
     """
-    benchmark_path = root / PLUGIN_DIRECTORY / "evals" / "benchmark-v3.json"
+    benchmark_path = root / ACTIVE_BENCHMARK
     if not benchmark_path.is_file():
         errors.append(f"missing required file: {benchmark_path.relative_to(root)}")
         return
