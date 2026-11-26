@@ -141,7 +141,7 @@ claude plugin validate . --strict
   версия post-v3.1, коммит `40f4ce57`.
 - Русский перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book),
   «Русский перевод: community edition», издание 3.1: каталог
-  `updates/v3.1/book`, коммит `69530e3a`.
+  `updates/v3.1/book`, коммит `c492b1d1`.
   Русское издание содержит помеченные редакционные уточнения: отступления от
   авторского смысла помечены «Уточнение русского издания» с пояснением и
   источником.

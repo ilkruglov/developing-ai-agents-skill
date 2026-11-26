@@ -6,7 +6,7 @@
 ## Откуда книга
 
 - Оригинал: [bojieli/ai-agent-book](https://github.com/bojieli/ai-agent-book), версия post-v3.1, коммит `40f4ce57` (`40f4ce5778e6cc93e3606c3079bf8cf13a0c4d04`).
-- Перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book), «Русский перевод: community edition», издание 3.1, коммит `69530e3a` (`69530e3a4336468d1d186799a33e37008884b1e8`), каталог `updates/v3.1/book`.
+- Перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book), «Русский перевод: community edition», издание 3.1, коммит `c492b1d1` (`c492b1d164efff16bef1c36886c5380c8f2a69a7`), каталог `updates/v3.1/book`.
 - Вложенная копия — `references/source-book/`: 13 файлов этого каталога, побайтно (сверка sha256 по каждому файлу).
 - Те же коммиты и каталог записаны в `scripts/build_source_lock.py`, `SOURCE.json` и `NOTICE` (в корне репозитория и в `plugins/developing-ai-agents/`) и в `README.md`.
 
@@ -74,7 +74,7 @@
 | Сжатие и KV-кэш | `references/source-book/chapter2.md:1032` | [ch02](chapters/ch02-context-engineering.md) |
 | Многоуровневое сжатие | `references/source-book/chapter2.md:1072` | [ch02](chapters/ch02-context-engineering.md) |
 | Принципы сжатия, документ о прогрессе | `references/source-book/chapter2.md:1086` | [ch02](chapters/ch02-context-engineering.md) |
-| Изоляция контекста дочернего агента | `references/source-book/chapter2.md:1097` | [ch02](chapters/ch02-context-engineering.md) |
+| Изоляция контекста субагента | `references/source-book/chapter2.md:1097` | [ch02](chapters/ch02-context-engineering.md) |
 | Строка состояния и точное управление контекстом в Coding-агенте | `references/source-book/chapter5.md:232` | [ch05](chapters/ch05-coding-agents.md) |
 
 ### Skills и промпты
@@ -197,7 +197,7 @@
 | Зачем асинхронность; инструменты событий и общения | `references/source-book/chapter6.md:38`, `references/source-book/chapter6.md:77`, `references/source-book/chapter6.md:93` | [ch06](chapters/ch06-interaction.md) |
 | Виртуальная идентичность и изолированная среда | `references/source-book/chapter6.md:111` | [ch06](chapters/ch06-interaction.md) |
 | Уровень приёма: конверт, потоки, дедупликация, подтверждение | `references/source-book/chapter6.md:135` | [ch06](chapters/ch06-interaction.md) |
-| Обработка событий: безопасная точка, основная сессия и исполнители | `references/source-book/chapter6.md:221` | [ch06](chapters/ch06-interaction.md) |
+| Обработка событий: безопасная точка, основная сессия и сессии выполнения | `references/source-book/chapter6.md:221` | [ch06](chapters/ch06-interaction.md) |
 | Почтовый цикл; совместимость без нативной асинхронности; нативная асинхронность | `references/source-book/chapter6.md:259`, `references/source-book/chapter6.md:288`, `references/source-book/chapter6.md:339` | [ch06](chapters/ch06-interaction.md) |
 | Надёжная обработка асинхронных задач | `references/source-book/chapter6.md:353` | [ch06](chapters/ch06-interaction.md) |
 | Голос: три парадигмы, каскад, потоковое восприятие, полный дуплекс | `references/source-book/chapter6.md:389`, `references/source-book/chapter6.md:403`, `references/source-book/chapter6.md:434`, `references/source-book/chapter6.md:473` | [ch06](chapters/ch06-interaction.md) |
@@ -252,9 +252,9 @@
 
 Команды запускаются из корня репозитория; `<скилл>` — каталог `plugins/developing-ai-agents/skills/developing-ai-agents`, `<перевод>` — клон репозитория перевода, `<коммит>` и `<каталог>` — коммит и каталог нового издания в нём.
 
-1. Записать новые коммиты оригинала и перевода и каталог издания в репозитории перевода.
+1. Выбрать в репозитории перевода новый `<коммит>` и `<каталог>` и узнать коммит оригинала, на котором построено издание (для 3.1 — поле `upstream` в `updates/v3.1/verification/edition.json`). Сохранить список изменённых строк книги: `git -C <перевод> diff -U0 --word-diff=plain <старый коммит> <коммит> -- '<каталог>/*.md'`, где старый коммит — `TRANSLATION_COMMIT` в `scripts/build_source_lock.py`.
 2. Заменить 13 файлов `<скилл>/references/source-book/` файлами нового каталога побайтно, по одному: `git -C <перевод> show <коммит>:<каталог>/chapter1.md > <скилл>/references/source-book/chapter1.md`. Сверить sha256 каждого файла с выводом `git -C <перевод> show <коммит>:<каталог>/<файл> | sha256sum`. Если набор файлов изменился, обновить и его перечни: `REQUIRED_PATHS` в `scripts/validate.py`, `bundled_sources.files` в обоих `SOURCE.json`, таблицу файлов в начале этой карты.
-3. Обновить пины: `UPSTREAM_COMMIT`, `TRANSLATION_COMMIT` и `TRANSLATION_DIRECTORY` в `scripts/build_source_lock.py`; `SOURCE.json` и `NOTICE` в корне и в `plugins/developing-ai-agents/`; короткие коммиты и каталог в `README.md`; ожидаемые значения в `tests/test_build_source_lock.py`. Валидатор требует, чтобы `NOTICE`, `SOURCE.json` и `README.md` называли те же коммиты и каталог, что `build_source_lock.py` (ошибка `missing attribution`). Номер издания заменить в поле `edition` обоих `SOURCE.json` и во всех местах, которые находит `grep -rnE '(издани[еяюи]|книги) 3\.1' --exclude-dir=source-book --exclude-dir=.git .`: SKILL.md, README.md, `NOTICE`, справочники, строка "Источник" 13 конспектов `<скилл>/references/chapters/` и фикстуры `tests/fixtures/minimal-skill/references/chapters/ch07-evaluation.md`.
+3. Обновить пины: `UPSTREAM_COMMIT`, `TRANSLATION_COMMIT` и `TRANSLATION_DIRECTORY` в `scripts/build_source_lock.py`; `SOURCE.json` и `NOTICE` в корне и в `plugins/developing-ai-agents/`; короткие коммиты и каталог в `README.md`; раздел "Откуда книга" этой карты; ожидаемые значения в `tests/test_build_source_lock.py`. Путь `counted_in` из `SOURCE.json` должен существовать на новом коммите: `git -C <перевод> cat-file -e <коммит>:<путь>`. Валидатор требует, чтобы `NOTICE`, `SOURCE.json` и `README.md` называли те же коммиты и каталог, что `build_source_lock.py` (ошибка `missing attribution`). Номер издания заменить в поле `edition` обоих `SOURCE.json` и во всех местах, которые находит `grep -rnE '(издани[еяюи]|книги) 3\.1' --exclude-dir=source-book --exclude-dir=.git .`: SKILL.md, README.md, `NOTICE`, справочники, строка "Источник" 13 конспектов `<скилл>/references/chapters/` и фикстуры `tests/fixtures/minimal-skill/references/chapters/ch07-evaluation.md`.
 4. До пересборки lock запустить `python3 scripts/validate.py`. Ошибки `anchor drift` перечисляют якоря, чья строка в книге изменилась или сдвинулась, — это список мест для пересмотра.
 5. Для каждого такого якоря найти раздел в новой редакции и исправить номер строки во всех файлах скилла: SKILL.md, конспекты, плейбуки, шаблоны, справочники, а также фикстура `tests/fixtures/minimal-skill/references/chapters/ch07-evaluation.md`. Если раздел изменился по смыслу, пересмотреть само утверждение, а не только номер.
 6. Пересобрать lock: `python3 scripts/build_source_lock.py`. Diff файла `<скилл>/references/source-map.lock.json` показывает каждый якорь, чья строка изменилась; его смотрят на ревью.
@@ -264,5 +264,8 @@
    - `section title mismatch` — заголовок записи конспекта не совпадает с заголовком книги на строке "Раздел";
    - `source anchor out of range` — номер строки за концом файла;
    - `anchor kind mismatch`, `anchor missing from lock` — lock не пересобран после правки ссылок.
-8. Сверить пометки: `grep -n 'Уточнение русского издания' <скилл>/references/source-book/*.md`; обновить таблицу пометок в этом файле, счётчики `editorial_corrections` в обоих `SOURCE.json` и записи "русское издание уточняет" в конспектах.
-9. Прогнать `python3 -m unittest discover -s tests` и `claude plugin validate . --strict`.
+
+   Цитату, которой больше нет, заменить новым текстом того же раздела — в конспекте и в копии ch07 фикстуры.
+8. Пересмотреть смысл по списку из шага 1. Валидатор видит только якоря (заголовки и строки пометок) и строки-цитаты конспектов; правку внутри раздела, на которую опирается пересказ, и цитаты в кавычках-ёлочках вне строк-цитат он не проверяет. Для каждой изменённой строки найти её раздел (ближайший заголовок выше) и все места скилла, которые ссылаются на этот раздел или пересказывают строку: конспекты, SKILL.md, плейбуки, шаблоны, справочники. Тезис, "Границы", шаги и гейты не должны быть сильнее или слабее нового текста: "рекомендует" и "предпочитает", "следует" и "можно", "только если" и "если" — разные утверждения. Если перевод сменил термин, сменить его во всём скилле и в glossary; то же слово в другом значении, которое книга сохранила, не трогать.
+9. Сверить пометки: `grep -n 'Уточнение русского издания' <скилл>/references/source-book/*.md`; обновить таблицу пометок в этом файле, счётчики `editorial_corrections` в обоих `SOURCE.json` и записи "русское издание уточняет" в конспектах.
+10. Прогнать `python3 -m unittest discover -s tests`, `claude plugin validate . --strict` и `claude plugin validate plugins/developing-ai-agents --strict`.

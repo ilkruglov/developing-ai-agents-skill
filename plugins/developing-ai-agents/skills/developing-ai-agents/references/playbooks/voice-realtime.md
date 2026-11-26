@@ -124,6 +124,6 @@
 
 - Конспект [главы 6](../chapters/ch06-interaction.md): голос, три парадигмы, потоковое восприятие, когнитивная последовательность, синтез речи; Computer Use.
 - [Послесловие](../chapters/ch11-afterword.md): взаимодействие в реальном времени как первая туча.
-- Основная сессия и исполнители — тот же принцип разделения для текстовых задач: [async-events](async-events.md).
+- Основная сессия и сессии выполнения — тот же принцип разделения для текстовых задач: [async-events](async-events.md).
 - Плейбуки: [design-agent](design-agent.md), [tool-design](tool-design.md), [build-evals](build-evals.md), [failure-recovery](failure-recovery.md).
 - Шаблон проекта агента: [agent-design](../templates/agent-design.md).

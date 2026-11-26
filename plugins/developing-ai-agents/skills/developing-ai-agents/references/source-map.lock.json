@@ -2,7 +2,7 @@
   "schema_version": 1,
   "book": {
     "upstream_commit": "40f4ce5778e6cc93e3606c3079bf8cf13a0c4d04",
-    "translation_commit": "69530e3a4336468d1d186799a33e37008884b1e8",
+    "translation_commit": "c492b1d164efff16bef1c36886c5380c8f2a69a7",
     "translation_directory": "updates/v3.1/book"
   },
   "anchors": {
@@ -342,8 +342,8 @@
       "kind": "heading"
     },
     "chapter2.md:1097": {
-      "line_sha256": "c5a0341ad57097a00a3eeaa7e2e55f2a0842d6dc2131b51b6946d134f794a26f",
-      "line_text": "### Изоляция контекста дочернего агента",
+      "line_sha256": "7ec1f89f95bff50df50e20ca52874caf1b9a5842a02ef53908398518d7a20769",
+      "line_text": "### Изоляция контекста субагента",
       "kind": "heading"
     },
     "chapter2.md:1107": {
@@ -1717,8 +1717,8 @@
       "kind": "heading"
     },
     "reference-answers.md:429": {
-      "line_sha256": "d53f2a16ab619f2754466e60c6e20e73e51154ad7ff59fafb8ced9a554a740bd",
-      "line_text": "## Глава десятая. Совместная работа нескольких AI-агентов {.unnumbered}",
+      "line_sha256": "f49b275a02f4ee9f964247609f09b03b6bd8249c2d670a6762a266f74d6484b4",
+      "line_text": "## Глава 10. Совместная работа нескольких AI-агентов {.unnumbered}",
       "kind": "heading"
     },
     "reference-answers.md:61": {
