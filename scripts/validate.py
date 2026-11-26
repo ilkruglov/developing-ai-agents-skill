@@ -1022,14 +1022,22 @@ def validate_benchmark_coverage(root: Path, errors: list[str]) -> None:
         errors.append("invalid benchmark: evals must be a list")
         return
 
-    covered: dict[str, int] = {}
-    for scenario in scenarios:
+    # Минимум считается в разных сценариях: повтор пути в одном сценарии
+    # иначе засчитывался бы как второй сценарий.
+    covered: dict[str, set[int]] = {}
+    for index, scenario in enumerate(scenarios):
+        name = scenario.get("name", "?")
         for target in scenario.get("covers", []):
-            covered[target] = covered.get(target, 0) + 1
+            if index in covered.get(target, set()):
+                errors.append(
+                    f"benchmark scenario covers a file twice: {target} "
+                    f"(scenario {name})"
+                )
+                continue
+            covered.setdefault(target, set()).add(index)
             if not (root / SKILL_DIRECTORY / target).is_file():
                 errors.append(
-                    f"benchmark covers a missing file: {target} "
-                    f"(scenario {scenario.get('name', '?')})"
+                    f"benchmark covers a missing file: {target} (scenario {name})"
                 )
 
     for group, minimum in (("playbooks", 2), ("templates", 1)):
@@ -1038,10 +1046,11 @@ def validate_benchmark_coverage(root: Path, errors: list[str]) -> None:
             continue
         for path in sorted(group_root.glob("*.md")):
             key = f"references/{group}/{path.name}"
-            if covered.get(key, 0) < minimum:
+            count = len(covered.get(key, set()))
+            if count < minimum:
                 errors.append(
                     f"insufficient benchmark coverage: {key} "
-                    f"covered by {covered.get(key, 0)} scenarios, need {minimum}"
+                    f"covered by {count} scenarios, need {minimum}"
                 )
 
 

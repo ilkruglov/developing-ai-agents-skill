@@ -22,6 +22,8 @@ from repository_fixture import (
 from source_anchors import anchor_kind
 
 CHAPTERS_DIRECTORY = SKILL_DIRECTORY / "references" / "chapters"
+PLAYBOOK_KEY = "references/playbooks/fixture-playbook.md"
+TEMPLATE_KEY = "references/templates/fixture-template.md"
 
 
 def book_lines(root: Path, name: str) -> list[str]:
@@ -1057,6 +1059,72 @@ class BenchmarkCoverageTests(unittest.TestCase):
 
         self.assertNotEqual(0, result.returncode)
         self.assertIn("benchmark covers a missing file", result.stdout)
+
+    @staticmethod
+    def rewrite_benchmark(root: Path, scenarios: list[dict]) -> None:
+        path = root / ACTIVE_BENCHMARK
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["evals"] = scenarios
+        path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    def test_rejects_path_repeated_within_one_scenario(self) -> None:
+        with fixture_repository() as copied_root:
+            self.rewrite_benchmark(
+                copied_root,
+                [
+                    {"name": "first", "covers": [PLAYBOOK_KEY, TEMPLATE_KEY]},
+                    {"name": "second", "covers": [PLAYBOOK_KEY, PLAYBOOK_KEY]},
+                ],
+            )
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(
+            f"benchmark scenario covers a file twice: {PLAYBOOK_KEY} (scenario second)",
+            result.stdout,
+        )
+
+    def test_counts_distinct_scenarios_not_occurrences(self) -> None:
+        # Один сценарий, дважды перечисливший плейбук, — это один сценарий:
+        # минимум в два сценария он не выполняет.
+        with fixture_repository() as copied_root:
+            self.rewrite_benchmark(
+                copied_root,
+                [
+                    {
+                        "name": "only",
+                        "covers": [PLAYBOOK_KEY, TEMPLATE_KEY, PLAYBOOK_KEY],
+                    }
+                ],
+            )
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(
+            f"insufficient benchmark coverage: {PLAYBOOK_KEY} "
+            "covered by 1 scenarios, need 2",
+            result.stdout,
+        )
+
+    def test_accepts_fixture_coverage_at_the_minimums(self) -> None:
+        with fixture_repository() as copied_root:
+            payload = json.loads(
+                (copied_root / ACTIVE_BENCHMARK).read_text(encoding="utf-8")
+            )
+
+            result = run_validator(copied_root)
+
+        scenarios_by_key = {
+            key: sum(key in scenario["covers"] for scenario in payload["evals"])
+            for key in (PLAYBOOK_KEY, TEMPLATE_KEY)
+        }
+        self.assertEqual({PLAYBOOK_KEY: 2, TEMPLATE_KEY: 1}, scenarios_by_key)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
