@@ -62,7 +62,6 @@ PENDING_FILES = frozenset(
         "references/chapters/ch01-agent-foundations.md",
         "references/chapters/ch02-context-engineering.md",
         "references/chapters/ch03-memory-and-knowledge.md",
-        "references/chapters/ch05-coding-agents.md",
         "references/chapters/ch06-interaction.md",
         "references/chapters/ch07-evaluation.md",
         "references/chapters/ch08-post-training.md",

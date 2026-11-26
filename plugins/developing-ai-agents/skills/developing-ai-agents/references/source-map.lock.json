@@ -636,6 +636,11 @@
       "line_text": "## Классификация инструментов",
       "kind": "heading"
     },
+    "chapter5.md:117": {
+      "line_sha256": "3becd2cbac972a6b1bffdbe34d27e6223a25b68a6a9902d7b4813875bd279feb",
+      "line_text": "### Практика Harness-инженерии в Coding-агентах",
+      "kind": "heading"
+    },
     "chapter5.md:13": {
       "line_sha256": "53bf467461744332149d761b6d6d4b1d8826c647e4973aac010ccd0c94b44ab7",
       "line_text": "## Coding-агент",
@@ -646,24 +651,24 @@
       "line_text": "Таблица 5-1. Четыре квадранта ясности задачи и автоматизации проверки",
       "kind": "inline"
     },
+    "chapter5.md:15": {
+      "line_sha256": "b05e14f3b20d7f5c542e53f121aae9ad864e88ed5c96b7b0fc0f65058e5c60d9",
+      "line_text": "### Написание кода — базовая способность AI-агента",
+      "kind": "heading"
+    },
+    "chapter5.md:167": {
+      "line_sha256": "4481cb19dc3b720ace0b66bcf0c915d55cd71ae6cb05d6272d2140ab2133814c",
+      "line_text": "### Восстановление после сбоев и ошибок",
+      "kind": "heading"
+    },
     "chapter5.md:17": {
       "line_sha256": "2003aa8e170e70bba8d1c1cfcf07fbfd931cf104240a0c43b0522c4b15008a10",
       "line_text": "**Автор считает генерацию кода базовой способностью универсального агента.** Математические вычисления можно поручить решателю, для обработки данных можно вызвать программную библиотеку, а повторяющие",
       "kind": "inline"
     },
-    "chapter5.md:175": {
-      "line_sha256": "9e82bd81150265919cd179c4304ffe1a772f0010e7320d103700f198cbed3457",
-      "line_text": "| Уровень | Типичные сбои | Основное направление действий |",
-      "kind": "inline"
-    },
     "chapter5.md:181": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
-      "kind": "inline"
-    },
-    "chapter5.md:19": {
-      "line_sha256": "41796e9c98aabe4d93101adca39249474678334a6ddb2f9ecd23b3905de41aaf",
-      "line_text": "Рассмотрим задачу: «Собрать все оставшиеся в репозитории комментарии TODO, классифицировать их по приоритету и создать issue». Сначала нужно найти TODO, прочитать код до и после каждого комментария и ",
       "kind": "inline"
     },
     "chapter5.md:196": {
@@ -676,75 +681,100 @@
       "line_text": "Ошибки инструментов могут передаваться в контекст как структурированные результаты. Например, можно вернуть имя отсутствующего инструмента, ошибочное поле и допустимые значения, чтобы модель могла исп",
       "kind": "inline"
     },
-    "chapter5.md:212": {
-      "line_sha256": "5f53a06ff42cab119820044d9a715d146c3b1ab6b498728da8342a308c5b190d",
-      "line_text": "> В этом эксперименте AI-агент запрашивает стоимость авиабилетов, проживания и питания, а также обменный курс, после чего рассчитывает общую сумму в юанях. После первых двух вызовов инструментов скрип",
-      "kind": "inline"
+    "chapter5.md:232": {
+      "line_sha256": "b28000a34dfb11a5cef13feb58fc60e42c4d92b622f3de21faea34ea0ccb2e4b",
+      "line_text": "### Приёмы реализации Coding-агента",
+      "kind": "heading"
     },
-    "chapter5.md:222": {
-      "line_sha256": "8d952e0966743bd14851349a3abb9c2404fe0a382150a0654899d463a14f6ac3",
-      "line_text": "> Конкретная ошибка возникла в параметре города: изначально требовалось сгенерировать «Токио», но в контрольной точке остался лишь фрагмент `{\"city\":\"То`, а продолжение закрыло его как `{\"city\":\"То\"}`",
-      "kind": "inline"
+    "chapter5.md:279": {
+      "line_sha256": "457b34087e60af00791f3f0e6ba7b209f3e39c982a053818db22eb0f987e43f7",
+      "line_text": "### Инструменты поиска в Coding-агенте",
+      "kind": "heading"
     },
-    "chapter5.md:240": {
-      "line_sha256": "e248cf75c4aa6052ed8abd011adc39a8d35f752bfb614ec31dc4faf7e8e8d0c9",
-      "line_text": "Поиск в коде, чтение конфигурации и просмотр журналов зачастую не зависят друг от друга. Когда модель генерирует такие вызовы в одном ответе, Harness может совместить генерацию вызовов с выполнением и",
-      "kind": "inline"
+    "chapter5.md:3": {
+      "line_sha256": "839008e57c0d695e6a460bcedff597b2c8259bc46707ea7f33c17f325de6a162",
+      "line_text": "# Coding Agent и универсальный агент",
+      "kind": "heading"
     },
-    "chapter5.md:29": {
-      "line_sha256": "9a8b5f8efcfbd06a0dac40187cb3e9bd6cef1c22451e10380044ac666b224d5d",
-      "line_text": "Эти семь инструментов главным образом обеспечивают возможности восприятия и выполнения из четвёртой главы. Средства совместной работы, событийного запуска и взаимодействия с пользователем можно подклю",
-      "kind": "inline"
-    },
-    "chapter5.md:310": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter5.md:314": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter5.md:328": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter5.md:307": {
+      "line_sha256": "092f1677dd44ffc3bf640f3cb323518a8eb56ad5b523f46434570815f22e0d50",
+      "line_text": "### Инструменты редактирования файлов в Coding-агенте",
+      "kind": "heading"
     },
     "chapter5.md:336": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
+    "chapter5.md:341": {
+      "line_sha256": "047939e4c407f45e0e587e257a36b7b9a748a148b9a3096c5ae0c73a85569eb3",
+      "line_text": "### Безопасность Coding-агента",
+      "kind": "heading"
+    },
     "chapter5.md:378": {
       "line_sha256": "f78c2ba9792eb6a2b64c7acd93f2c01a779b0491758134b03f344e4a88468d89",
       "line_text": "[^ch5-sandbox]: Anthropic, *Making Claude Code more secure and autonomous with sandboxing* и *How we contain Claude across products* — материалы о границах файловой системы, сети и изоляции продуктов.",
       "kind": "inline"
     },
-    "chapter5.md:517": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
+    "chapter5.md:381": {
+      "line_sha256": "f8bdf3d6be87f1b6122c42920153784932b50f17757e961a9ae4f4f6815c87ea",
+      "line_text": "## Код: метаспособность универсального AI-агента",
+      "kind": "heading"
     },
-    "chapter5.md:523": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter5.md:389": {
+      "line_sha256": "550f01b112700fbc2d7e96701973ad70ecf0f15cce4e0a0c2d176ec90da60693",
+      "line_text": "### Код как инструмент мышления",
+      "kind": "heading"
     },
-    "chapter5.md:613": {
-      "line_sha256": "d7b9435f57e3c58d9e5cb19b1d923f9619be84021fe43e9ae85d07bb09b7671e",
-      "line_text": "> Как проверить, что модель изменила только указанный размер? При сопоставлении экспортированных STL до и после изменения средний диаметр четырёх крепёжных отверстий увеличился с 5,499 mm до 6,499 mm.",
-      "kind": "inline"
+    "chapter5.md:41": {
+      "line_sha256": "040ad9ef82ea270b10cf5bb18a8743420b18893f5d8246a7d780461baca33b82",
+      "line_text": "### Пример: от Manus до OpenClaw — программное ядро универсального AI-агента",
+      "kind": "heading"
     },
-    "chapter5.md:617": {
-      "line_sha256": "7acef179c668ec4f1a7d78eb2c9a2cd10fc979631b1b03e153f2e417577ce389",
-      "line_text": "[^ch5-cad]: CadQuery, *Importing and Exporting Files*: описание форматов STEP, STL и других, а также указание на то, что полная параметрическая информация сохраняется в исходном коде CadQuery на Pytho",
-      "kind": "inline"
+    "chapter5.md:430": {
+      "line_sha256": "3c9a91070c77b50cf432ebb6be8229b4c01a57285ace7feac078bb68f2d01aac",
+      "line_text": "### Код как средство обеспечения бизнес-правил",
+      "kind": "heading"
+    },
+    "chapter5.md:524": {
+      "line_sha256": "6c1b2f8543389bd957910365c4419ef1428d6277bc6cee42f02b22e4f1515a00",
+      "line_text": "### Программная генерация мультимедиа",
+      "kind": "heading"
+    },
+    "chapter5.md:619": {
+      "line_sha256": "3daee4a7488145db7a1ba9a7bac6565e496dcb57ca8e2e73ade0dcf13d51fb0f",
+      "line_text": "### Код как системный адаптер",
+      "kind": "heading"
     },
     "chapter5.md:65": {
       "line_sha256": "d643eccd31a36f8b41ad23722456813c587125c67c194219cc635489aab1fec7",
       "line_text": "Промежуточные результаты полезны и в другом случае: если пользователь задаст связанный вопрос, работу можно продолжить с подходящего шага. Исследовательское подразделение Microsoft продемонстрировало ",
       "kind": "inline"
+    },
+    "chapter5.md:666": {
+      "line_sha256": "36b6cc8f7088ae29b8d7bfd745c8a0f508cdbf032b1dc5c9fe5719addb57f059",
+      "line_text": "### Код как генеративный UI",
+      "kind": "heading"
+    },
+    "chapter5.md:77": {
+      "line_sha256": "fd880c146e0bcaaf4b6f4ffa7e99f7f69a11aa754629b5c2da293ed3c6b68b8b",
+      "line_text": "### Общий процесс работы Coding-агента",
+      "kind": "heading"
+    },
+    "chapter5.md:790": {
+      "line_sha256": "d9a1ee9323c84107e1f63a534a1c30b43254a5e6e04690609d696972376b0c47",
+      "line_text": "### Код создаёт код: самозагрузка AI-агента",
+      "kind": "heading"
+    },
+    "chapter5.md:832": {
+      "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
+      "line_text": "## Итоги главы",
+      "kind": "heading"
+    },
+    "chapter5.md:842": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
     },
     "chapter6.md:105": {
       "line_sha256": "25b9381e2be4fe2bc0a242f8c29238ee51c437179ef67863a265db03ceb8cd39",
@@ -1750,6 +1780,11 @@
       "line_sha256": "57dbcc6f1c56f37c9361c84a4c013010936404865fa2948adeaa8e6279106079",
       "line_text": "> Можно также сочетать другие методы: организовать каталог по предметным областям и постоянно держать доступным небольшое число часто используемых инструментов; записать подробные инструкции в Skill и",
       "kind": "inline"
+    },
+    "reference-answers.md:173": {
+      "line_sha256": "39b2b4ee8ac29d7948a5dbb36a2230137058e9ea2c25cdade4b9afd0f9277959",
+      "line_text": "## Глава 5. Coding Agent и универсальный AI-агент {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:177": {
       "line_sha256": "5da602f7a870b553e4c79ac3462b4d09ddf1fe81c5248235a4676e33d4634669",
