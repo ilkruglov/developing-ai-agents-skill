@@ -416,35 +416,80 @@
       "line_text": "",
       "kind": "inline"
     },
-    "chapter2.md:1010": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter2.md:1001": {
+      "line_sha256": "9171c7a1c912830c67682e67d57eb6a4c82868516cb6e0b1c0dafb17e6d7dce7",
+      "line_text": "### Три цели сжатия",
+      "kind": "heading"
     },
-    "chapter2.md:1031": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter2.md:101": {
+      "line_sha256": "5989d3c1f1902ec2930a082feb517bec5c2802e8dc2c5ec5cd464536b0cb015f",
+      "line_text": "### Многоходовое взаимодействие с вызовами инструментов: основной цикл агента",
+      "kind": "heading"
+    },
+    "chapter2.md:1011": {
+      "line_sha256": "3f9a27bd04d3edb7f5889635d2c3e42d95c20cb7086ad55faff76eb43fbda25c",
+      "line_text": "### Преобразование результатов повторных вычислений в пригодные для использования знания",
+      "kind": "heading"
+    },
+    "chapter2.md:1032": {
+      "line_sha256": "647406d30bb106b7f499989af65d15b6b64f0cd0d8f87a991e9c03c53b32563d",
+      "line_text": "### Компромиссы между сжатием и KV-кэшем",
+      "kind": "heading"
     },
     "chapter2.md:1069": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter2.md:1079": {
-      "line_sha256": "4cfafa7b018c0c7b47bc1bcf35ab0c90f38acbe7008547463885b4a7013e4261",
-      "line_text": "4. **Архивное резюмирование**. Цели, действия, результаты и незавершённые вопросы записываются по раундам или этапам задачи с сохранением порядка выполнения. Это можно рассматривать как журнал изменен",
-      "kind": "inline"
+    "chapter2.md:1072": {
+      "line_sha256": "f4516211b51195badb2877ae84472fa6c6e17fb272bc51616a34b8f6bc55874d",
+      "line_text": "### Многоуровневый механизм сжатия промышленного уровня",
+      "kind": "heading"
+    },
+    "chapter2.md:1086": {
+      "line_sha256": "fffabc02e86eecb41dfc10348f119255d443eee788fe3e4548601d70c352cbf6",
+      "line_text": "### Принципы проектирования стратегии сжатия",
+      "kind": "heading"
     },
     "chapter2.md:1092": {
       "line_sha256": "c44ecf1da944394bfc56764d5f5b9123b1c4c5f69d87a7d571c6fab291c2118e",
       "line_text": "- **Организуйте содержимое вокруг последующих вопросов**. Для задачи «найти список соучредителей» требуется полный охват людей, а для задачи «изучить биографию человека» — опыт, хронология и источники",
       "kind": "inline"
     },
+    "chapter2.md:1097": {
+      "line_sha256": "c5a0341ad57097a00a3eeaa7e2e55f2a0842d6dc2131b51b6946d134f794a26f",
+      "line_text": "### Изоляция контекста дочернего агента",
+      "kind": "heading"
+    },
+    "chapter2.md:1107": {
+      "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
+      "line_text": "## Итоги главы",
+      "kind": "heading"
+    },
+    "chapter2.md:1115": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
+    },
+    "chapter2.md:267": {
+      "line_sha256": "2115d795515793eee7179d1f6a78b8f51a018ea06563c054558b23f4030cf18d",
+      "line_text": "### Реализация основного цикла агента в коде",
+      "kind": "heading"
+    },
+    "chapter2.md:3": {
+      "line_sha256": "13aec5bb55799a6554f80338a458367aaa2b76909d2dac3761fc5283066e7058",
+      "line_text": "# Инженерия контекста",
+      "kind": "heading"
+    },
     "chapter2.md:372": {
       "line_sha256": "f1b901847390b0ed7e374e7c1e464ec17b46a427c487a5ad6cbd2906405083d5",
       "line_text": "```",
       "kind": "inline"
+    },
+    "chapter2.md:407": {
+      "line_sha256": "c024d7f75111888a9e3188b813cffc3edaecd99fe2e2146c73f82e521bad692e",
+      "line_text": "### Состав контекста с точки зрения API",
+      "kind": "heading"
     },
     "chapter2.md:43": {
       "line_sha256": "9fb1e2060f9eb7ffbbc7ee6d5a8036df0e3222dd150f2ecc0c8cadc316a485f3",
@@ -456,25 +501,105 @@
       "line_text": ">",
       "kind": "inline"
     },
+    "chapter2.md:454": {
+      "line_sha256": "811ced979c9ebd42839a3cf7eaf1f9319f0d364015fd0f63a18afe7f0c9add5d",
+      "line_text": "## Проектирование контекста с учётом KV-кэша",
+      "kind": "heading"
+    },
+    "chapter2.md:47": {
+      "line_sha256": "35ee102b694aed639e4606c88fb4408d9534134816abfbd385cb246814bf7ba2",
+      "line_text": "### Четыре роли сообщений в примере",
+      "kind": "heading"
+    },
+    "chapter2.md:509": {
+      "line_sha256": "7d525312bfcf5033feb43ffe2cf172a105d16d81a130bb5eb2f7918e066ae058",
+      "line_text": "### От сообщений API к токенам модели: Chat Template",
+      "kind": "heading"
+    },
+    "chapter2.md:548": {
+      "line_sha256": "ac1c4eac7f5357b5532a9929dd55d45f2f4d5ece8e50715ed3fc0dbe1e9f9575",
+      "line_text": "### Принцип работы и ограничения KV-кэша",
+      "kind": "heading"
+    },
     "chapter2.md:562": {
       "line_sha256": "ec44833be9ef436a5c9a5364b6e729248fc236846dac862eed39d39fc4c4ac5b",
       "line_text": "**Почему изменение входных данных влияет на последующий кэш?** Слои Transformer последовательно обрабатывают скрытые представления, причём у каждого слоя есть собственные K и V. После вычисления внима",
       "kind": "inline"
+    },
+    "chapter2.md:584": {
+      "line_sha256": "205b6aa3ae0e6cdb7f84a8beb3f7afba0fb7b0711132bd8a9d944d775ab2be38",
+      "line_text": "### KV-кэш и Prompt Cache: два уровня кэширования",
+      "kind": "heading"
+    },
+    "chapter2.md:594": {
+      "line_sha256": "ca04019f23396bbbff5010655a1898db1d0972b04c3831559a0465a99fb7365c",
+      "line_text": "### Кэш как архитектурное ограничение",
+      "kind": "heading"
     },
     "chapter2.md:604": {
       "line_sha256": "56c8c8bc30d78959ae3da66fcb4d4a5b79caf43b73ef6a5d15543e40bd4c54ad",
       "line_text": "**Сохранение рассуждений также требует соблюдения ограничений протокола.** Конкретным примером служит механизм preserved thinking в Claude. Согласно документации, он применяется для защиты от дистилля",
       "kind": "inline"
     },
+    "chapter2.md:614": {
+      "line_sha256": "92b179e79dcd4aff7b2af61e354c4d99e5c23395ae867c3863e936be1a12d60b",
+      "line_text": "### Расширение исследования: редактируемый и компонуемый KV-кэш",
+      "kind": "heading"
+    },
+    "chapter2.md:62": {
+      "line_sha256": "c41f50ef9849272b996e351349620d8c8572b73b3260c99213c4f8225a9e0d4f",
+      "line_text": "### Одноходовый диалог: простейший вызов API",
+      "kind": "heading"
+    },
+    "chapter2.md:630": {
+      "line_sha256": "d9a9c2b4b9acfa62f03af2dff594ebff6745275d1712cdf44169d7cca2f21474",
+      "line_text": "### От механизма кэширования к проектированию содержимого контекста",
+      "kind": "heading"
+    },
+    "chapter2.md:638": {
+      "line_sha256": "0f7be142c4e66b366db26c7c62311ba31f3ee2f8b3fb7b9f1d84aa1b057c808b",
+      "line_text": "## Промпт-инжиниринг: оптимизация системного промпта",
+      "kind": "heading"
+    },
+    "chapter2.md:642": {
+      "line_sha256": "1d0080cded547c2c2f39c8aa87c4663e8632b085c2dbe1319577f894fc4c0b69",
+      "line_text": "### Тон и стиль: как обращаться к пользователю",
+      "kind": "heading"
+    },
+    "chapter2.md:648": {
+      "line_sha256": "e8ef152ad172afc81e8de62c737788c61712c5fde0f59fa3345248d426b96cd8",
+      "line_text": "### Структурированные промпты: иерархия и границы содержимого",
+      "kind": "heading"
+    },
+    "chapter2.md:673": {
+      "line_sha256": "90218d1868aa401ba58962e02168f89c69fe29af33c46e3693f7481cdc40eb54",
+      "line_text": "### Организация правил в виде процесса",
+      "kind": "heading"
+    },
     "chapter2.md:702": {
       "line_sha256": "10d0bc428a9222843e98fb0b0040c6bb22f8e5e6e986a5dc8a479420a703c04d",
       "line_text": "### Детализация бизнес-правил: однозначное описание продуктовых договорённостей",
+      "kind": "heading"
+    },
+    "chapter2.md:722": {
+      "line_sha256": "d4baf9d540973f38f595549b11490f5c1460a1d379c068e46366f767f27c4960",
+      "line_text": "### Few-shot-примеры: демонстрация ожидаемого поведения",
+      "kind": "heading"
+    },
+    "chapter2.md:730": {
+      "line_sha256": "11138e0d574d610dbcbe1da175a75ec887205b8e95983763f1a46483d94fe8e7",
+      "line_text": "### Проектирование определений инструментов",
       "kind": "heading"
     },
     "chapter2.md:732": {
       "line_sha256": "e90bd279936e23d11dc97cfa264da0f193409bed931a7a5667556aa1caf3741e",
       "line_text": "Определение инструмента — это руководство по его использованию для агента. По названию и описанию модель должна определить, когда вызывать инструмент, а затем заполнить запрос в соответствии со структ",
       "kind": "inline"
+    },
+    "chapter2.md:762": {
+      "line_sha256": "5dd8710baff907ee1ccd7b7fb6118bc8edbd40435a7c09b81f37c6c15b78cc4c",
+      "line_text": "### Инъекция в промпт: основная угроза безопасности контекста",
+      "kind": "heading"
     },
     "chapter2.md:767": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -486,30 +611,85 @@
       "line_text": "[^ch2-injection-defense]: Anthropic, How we contain Claude across products.",
       "kind": "inline"
     },
+    "chapter2.md:790": {
+      "line_sha256": "f792376ae9c589e07fb099354ed50f656cd007648a6b9083d2d662a140ab842a",
+      "line_text": "## Динамические промпты и Agent Skills",
+      "kind": "heading"
+    },
+    "chapter2.md:798": {
+      "line_sha256": "f465393079c8fa081146b2ec89b79704b99508aac97fb79813979ef172669b73",
+      "line_text": "### Skills: компонуемые единицы предметных компетенций",
+      "kind": "heading"
+    },
     "chapter2.md:816": {
       "line_sha256": "64c44118a16661e5d787fe52d11aeaa8096354d1a220b4a2209df897c1dcc09e",
       "line_text": "[^ch2-codex-skills]: OpenAI, Build skills; реализация Skills в общедоступном репозитории OpenAI Codex.",
       "kind": "inline"
+    },
+    "chapter2.md:819": {
+      "line_sha256": "9bc4238903f90808b1b5e89b5f22337b87a7b59ebc99b8d1b0f8528a0242abe0",
+      "line_text": "### Как написать пригодный к использованию Skill",
+      "kind": "heading"
+    },
+    "chapter2.md:840": {
+      "line_sha256": "4a544e8994e8070a30b92a6ec0d572caa8735064687e2aa855df3165d6cbcc46",
+      "line_text": "### Место Skills в контексте",
+      "kind": "heading"
+    },
+    "chapter2.md:854": {
+      "line_sha256": "78cecf114c5766153639ee2f07e2388c6feee94cca5aee85fd21df3cee462285",
+      "line_text": "### Связь Skills с инструментами",
+      "kind": "heading"
     },
     "chapter2.md:860": {
       "line_sha256": "a1bb2e6c4f4f02a5f86bbbbcc8b18ac79b0cce2266b768ca04603377271c8eed",
       "line_text": "> **Эксперимент 2-6 ★★: создание презентации из научной статьи с помощью Agent Skills**",
       "kind": "inline"
     },
+    "chapter2.md:876": {
+      "line_sha256": "0f74f740e1731aec3db5799f2522a281f6da69fd253578b2ba368e40ceb06f44",
+      "line_text": "## Панель состояния AI-агента: улучшение управления траекторией агента с помощью метаданных",
+      "kind": "heading"
+    },
+    "chapter2.md:884": {
+      "line_sha256": "8d37d4939e79991ab43759aa393463f77dfb1aaaa1c779cddaa933470e589359",
+      "line_text": "### От исходных записей к явному состоянию",
+      "kind": "heading"
+    },
+    "chapter2.md:9": {
+      "line_sha256": "3fd846a2ab0cef47a15d063d089d46e9963fa8d2cd4cb0053223065d4ff6d234",
+      "line_text": "## Контекст: применение возможностей модели к конкретной задаче",
+      "kind": "heading"
+    },
     "chapter2.md:911": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
       "kind": "inline"
+    },
+    "chapter2.md:918": {
+      "line_sha256": "ae2d1fdeb971cf2eced05e984c758039db9c082a2963a67d5de6b137c259782f",
+      "line_text": "### Состав панели состояния агента",
+      "kind": "heading"
     },
     "chapter2.md:923": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
+    "chapter2.md:930": {
+      "line_sha256": "9623ede1681977eb745c925e0ad10998d3b0387d746acea55965c20bee3ebec4",
+      "line_text": "### Конкретное положение панели состояния агента в контексте",
+      "kind": "heading"
+    },
     "chapter2.md:954": {
       "line_sha256": "c3567b384d68b5a7960fbda74015829b105d81c2d4062f7eb69bb602f9e1f0c3",
       "line_text": "      - TODO: [1] Cancel plan (in_progress)",
       "kind": "inline"
+    },
+    "chapter2.md:963": {
+      "line_sha256": "0f8e31e4b6bb0ebd2aa48e0e3fed370e0e9a93369734f7284ae35496cc46e925",
+      "line_text": "### Два способа обновления состояния и их влияние на кэш",
+      "kind": "heading"
     },
     "chapter2.md:97": {
       "line_sha256": "f1b901847390b0ed7e374e7c1e464ec17b46a427c487a5ad6cbd2906405083d5",
@@ -521,10 +701,10 @@
       "line_text": "",
       "kind": "inline"
     },
-    "chapter2.md:998": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter2.md:997": {
+      "line_sha256": "9693c0114dba1ac4aa0214d47a7db476ae1cce78cee33cccb4d967c86fcc1349",
+      "line_text": "## Стратегии сжатия контекста",
+      "kind": "heading"
     },
     "chapter3.md:17": {
       "line_sha256": "c144ee7c3b91cf127db1837112fe1e08222cf9ea4c89333a759fc98d2b62e1fc",
@@ -1975,6 +2155,11 @@
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
+    },
+    "reference-answers.md:61": {
+      "line_sha256": "048694dd9a384e3c5c5bb771651c292ebe8f89524ea00f1ac5933912c1e697fa",
+      "line_text": "## Глава 2. Инженерия контекста {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:63": {
       "line_sha256": "755105f1b7056d9c58e930566065f32780e9d0ddc25eaf020b014c57734fc603",

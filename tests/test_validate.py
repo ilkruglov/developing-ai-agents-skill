@@ -58,7 +58,6 @@ PENDING_FILES = frozenset(
         "references/cheatsheet.md",
         "references/antipatterns.md",
         "references/glossary.md",
-        "references/chapters/ch02-context-engineering.md",
         "references/chapters/ch03-memory-and-knowledge.md",
         "references/chapters/ch04-tools.md",
         "references/chapters/ch05-coding-agents.md",
