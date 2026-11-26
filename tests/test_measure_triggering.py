@@ -1,0 +1,610 @@
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import measure_triggering as mt
+
+CANDIDATE = "developing-ai-agents"
+NEIGHBOR = "designing-ai-infra"
+
+
+def init_event(
+    plugins: Mapping[str, Path | str], model: str = "claude-test"
+) -> dict[str, object]:
+    entries: list[dict[str, str]] = [
+        {"name": name, "path": str(path), "source": f"{name}@inline"}
+        for name, path in plugins.items()
+    ]
+    entries.append(
+        {"name": "cc-plugin-privacy", "path": "builtin", "source": "x@builtin"}
+    )
+    return {
+        "type": "system",
+        "subtype": "init",
+        "model": model,
+        "plugins": entries,
+        "skills": [f"{name}:{name}" for name in plugins] + ["dataviz"],
+    }
+
+
+def skill_event(name: str) -> dict[str, object]:
+    return {
+        "type": "assistant",
+        "message": {
+            "content": [{"type": "tool_use", "name": "Skill", "input": {"skill": name}}]
+        },
+    }
+
+
+RESULT_OK: dict[str, object] = {
+    "type": "result",
+    "subtype": "success",
+    "is_error": False,
+}
+
+
+def stream(*events: Mapping[str, object]) -> str:
+    return "\n".join(json.dumps(event) for event in events) + "\n"
+
+
+EXPECTED = {CANDIDATE: Path("/plugins/cand"), NEIGHBOR: Path("/plugins/nb")}
+
+
+def inspect(returncode: int | None, *events: Mapping[str, object]) -> mt.Attempt:
+    return mt.inspect_run(returncode, stream(*events), EXPECTED)
+
+
+def ok_attempt(triggered: bool) -> mt.Attempt:
+    return mt.Attempt(ok=True, triggered=triggered, skills=[], exit_code=0)
+
+
+def failed_attempt() -> mt.Attempt:
+    return mt.Attempt(ok=False, triggered=None, skills=[], exit_code=1, error="x")
+
+
+def query(identifier: str, should_trigger: bool, borderline: bool = False) -> mt.Query:
+    return mt.Query(
+        id=identifier,
+        query=f"запрос {identifier}",
+        should_trigger=should_trigger,
+        reason="r",
+        borderline=borderline,
+        group="g",
+    )
+
+
+class InspectRunTests(unittest.TestCase):
+    def test_skill_call_after_clean_exit_counts_as_triggered(self) -> None:
+        attempt = inspect(
+            0, init_event(EXPECTED), skill_event(f"{CANDIDATE}:{CANDIDATE}"), RESULT_OK
+        )
+
+        self.assertTrue(attempt.ok)
+        self.assertIs(True, attempt.triggered)
+        self.assertEqual("claude-test", attempt.model)
+
+    def test_bare_skill_name_also_counts(self) -> None:
+        attempt = inspect(0, init_event(EXPECTED), skill_event(CANDIDATE), RESULT_OK)
+
+        self.assertIs(True, attempt.triggered)
+
+    def test_clean_exit_without_skill_call_is_not_triggered(self) -> None:
+        attempt = inspect(0, init_event(EXPECTED), RESULT_OK)
+
+        self.assertTrue(attempt.ok)
+        self.assertIs(False, attempt.triggered)
+
+    def test_neighbor_skill_is_recorded_but_does_not_count(self) -> None:
+        attempt = inspect(
+            0, init_event(EXPECTED), skill_event(f"{NEIGHBOR}:{NEIGHBOR}"), RESULT_OK
+        )
+
+        self.assertIs(False, attempt.triggered)
+        self.assertEqual([f"{NEIGHBOR}:{NEIGHBOR}"], attempt.skills)
+
+    def test_nonzero_exit_without_skill_is_failure_not_miss(self) -> None:
+        attempt = inspect(1, init_event(EXPECTED), RESULT_OK)
+
+        self.assertFalse(attempt.ok)
+        self.assertIsNone(attempt.triggered)
+        self.assertEqual(1, attempt.exit_code)
+
+    def test_nonzero_exit_with_skill_is_still_failure(self) -> None:
+        attempt = inspect(
+            1, init_event(EXPECTED), skill_event(f"{CANDIDATE}:{CANDIDATE}"), RESULT_OK
+        )
+
+        self.assertFalse(attempt.ok)
+        self.assertIsNone(attempt.triggered)
+
+    def test_missing_result_event_is_failure(self) -> None:
+        attempt = inspect(0, init_event(EXPECTED), skill_event(CANDIDATE))
+
+        self.assertFalse(attempt.ok)
+
+    def test_result_with_error_flag_is_failure(self) -> None:
+        # Так выглядит блокировка сети: subtype success, но is_error true.
+        result = {"type": "result", "subtype": "success", "is_error": True}
+
+        attempt = inspect(0, init_event(EXPECTED), result)
+
+        self.assertFalse(attempt.ok)
+
+    def test_timeout_is_failure(self) -> None:
+        attempt = mt.inspect_run(None, "", EXPECTED)
+
+        self.assertFalse(attempt.ok)
+        self.assertIn("timeout", attempt.error or "")
+
+    def test_garbage_lines_are_skipped(self) -> None:
+        text = "not json\n" + stream(init_event(EXPECTED), RESULT_OK)
+
+        attempt = mt.inspect_run(0, text, EXPECTED)
+
+        self.assertTrue(attempt.ok)
+
+    def test_missing_init_event_breaks_isolation(self) -> None:
+        attempt = inspect(0, RESULT_OK)
+
+        self.assertFalse(attempt.ok)
+        self.assertIn("isolation", attempt.error or "")
+
+    def test_extra_installed_plugin_breaks_isolation(self) -> None:
+        plugins = {**EXPECTED, "duck-factory": Path("/home/u/.claude/plugins/df")}
+
+        attempt = inspect(0, init_event(plugins), RESULT_OK)
+
+        self.assertFalse(attempt.ok)
+        self.assertIn("isolation", attempt.error or "")
+
+    def test_installed_copy_instead_of_candidate_breaks_isolation(self) -> None:
+        plugins = {**EXPECTED, CANDIDATE: Path("/home/u/.claude/plugins/cache/x")}
+
+        attempt = inspect(0, init_event(plugins), RESULT_OK)
+
+        self.assertFalse(attempt.ok)
+        self.assertIn("isolation", attempt.error or "")
+
+
+class SlotTests(unittest.TestCase):
+    def test_failure_is_retried_until_success(self) -> None:
+        attempts = iter([failed_attempt(), ok_attempt(True)])
+
+        slot = mt.run_slot(lambda: next(attempts), max_retries=2)
+
+        self.assertEqual([False, True], [a.ok for a in slot])
+
+    def test_no_more_than_two_retries(self) -> None:
+        calls: list[int] = []
+
+        def attempt() -> mt.Attempt:
+            calls.append(1)
+            return failed_attempt()
+
+        slot = mt.run_slot(attempt, max_retries=2)
+
+        self.assertEqual(3, len(calls))
+        self.assertFalse(any(a.ok for a in slot))
+
+
+class QueryResultTests(unittest.TestCase):
+    def test_borderline_majority_of_three_with_all_outcomes(self) -> None:
+        slots = [[ok_attempt(True)], [ok_attempt(False)], [ok_attempt(True)]]
+
+        result = mt.query_result(query("b1", True, borderline=True), slots)
+
+        self.assertEqual([True, False, True], result["outcomes"])
+        self.assertIs(True, result["triggered"])
+        self.assertIs(True, result["complete"])
+
+    def test_borderline_counts_only_successful_runs(self) -> None:
+        slots = [
+            [failed_attempt(), ok_attempt(True)],
+            [ok_attempt(False)],
+            [ok_attempt(False)],
+        ]
+
+        result = mt.query_result(query("b2", False, borderline=True), slots)
+
+        self.assertEqual([True, False, False], result["outcomes"])
+        self.assertIs(False, result["triggered"])
+        self.assertIs(True, result["pass"])
+        self.assertEqual(1, result["failed_attempts"])
+
+    def test_slot_without_success_makes_query_incomplete(self) -> None:
+        slots = [[failed_attempt(), failed_attempt(), failed_attempt()]]
+
+        result = mt.query_result(query("p1", True), slots)
+
+        self.assertIs(False, result["complete"])
+        self.assertIsNone(result["triggered"])
+        self.assertIsNone(result["pass"])
+
+    def test_runs_required_follows_borderline_flag(self) -> None:
+        self.assertEqual(1, mt.runs_required(query("p", True)))
+        self.assertEqual(3, mt.runs_required(query("b", True, borderline=True)))
+
+
+def results_for(positive_hits: int, negative_hits: int) -> list[dict[str, object]]:
+    results = []
+    for index in range(25):
+        slots = [[ok_attempt(index < positive_hits)]]
+        results.append(mt.query_result(query(f"p{index}", True), slots))
+    for index in range(25):
+        slots = [[ok_attempt(index < negative_hits)]]
+        results.append(mt.query_result(query(f"n{index}", False), slots))
+    return results
+
+
+class SummaryTests(unittest.TestCase):
+    def test_gate_passes_at_threshold(self) -> None:
+        summary = mt.summarize(results_for(23, 1), min_positive=23, max_negative=1)
+
+        self.assertEqual({"triggered": 23, "total": 25}, summary["positive"])
+        self.assertEqual({"triggered": 1, "total": 25}, summary["negative"])
+        self.assertIs(True, summary["gate_passed"])
+
+    def test_too_few_positive_fails_gate(self) -> None:
+        summary = mt.summarize(results_for(22, 0), min_positive=23, max_negative=1)
+
+        self.assertIs(False, summary["gate_passed"])
+        self.assertEqual(3, len(summary["misses"]))
+
+    def test_too_many_negative_fails_gate(self) -> None:
+        summary = mt.summarize(results_for(25, 2), min_positive=23, max_negative=1)
+
+        self.assertIs(False, summary["gate_passed"])
+        self.assertEqual(["n0", "n1"], summary["false_triggers"])
+
+    def test_incomplete_query_fails_gate_even_with_good_counts(self) -> None:
+        results = results_for(25, 0)
+        results[-1] = mt.query_result(query("n24", False), [[failed_attempt()] * 3])
+
+        summary = mt.summarize(results, min_positive=23, max_negative=1)
+
+        self.assertEqual(["n24"], summary["incomplete"])
+        self.assertEqual(3, summary["failed_attempts"])
+        self.assertIs(False, summary["gate_passed"])
+
+
+class EvalSetTests(unittest.TestCase):
+    def write(self, queries: list[dict[str, object]]) -> Path:
+        directory = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, directory)
+        path = directory / "set.json"
+        path.write_text(json.dumps({"queries": queries}), encoding="utf-8")
+        return path
+
+    def valid(self, identifier: str) -> dict[str, object]:
+        return {
+            "id": identifier,
+            "query": "q",
+            "should_trigger": True,
+            "reason": "r",
+            "borderline": False,
+            "group": "g",
+        }
+
+    def test_loads_valid_set(self) -> None:
+        queries = mt.load_eval_set(self.write([self.valid("a"), self.valid("b")]))
+
+        self.assertEqual(["a", "b"], [q.id for q in queries])
+
+    def test_missing_field_is_rejected(self) -> None:
+        entry = self.valid("a")
+        del entry["borderline"]
+
+        with self.assertRaises(mt.EvalSetError):
+            mt.load_eval_set(self.write([entry]))
+
+    def test_non_bool_flag_is_rejected(self) -> None:
+        entry = self.valid("a")
+        entry["should_trigger"] = "yes"
+
+        with self.assertRaises(mt.EvalSetError):
+            mt.load_eval_set(self.write([entry]))
+
+    def test_duplicate_id_is_rejected(self) -> None:
+        with self.assertRaises(mt.EvalSetError):
+            mt.load_eval_set(self.write([self.valid("a"), self.valid("a")]))
+
+
+class IsolationTests(unittest.TestCase):
+    def test_command_uses_only_given_plugins_without_user_settings(self) -> None:
+        command = mt.build_command("q", [Path("/c"), Path("/n")], model=None)
+
+        self.assertEqual(["claude", "-p", "q"], command[:3])
+        index = command.index("--setting-sources")
+        self.assertEqual("", command[index + 1])
+        self.assertIn("--strict-mcp-config", command)
+        self.assertIn("--no-session-persistence", command)
+        self.assertNotIn("--safe-mode", command)
+        plugin_dirs = [
+            command[i + 1] for i, arg in enumerate(command) if arg == "--plugin-dir"
+        ]
+        self.assertEqual(["/c", "/n"], plugin_dirs)
+        self.assertNotIn("--model", command)
+
+    def test_model_is_passed_when_given(self) -> None:
+        command = mt.build_command("q", [Path("/c")], model="claude-x")
+
+        self.assertEqual("claude-x", command[command.index("--model") + 1])
+
+    def test_env_drops_parent_session_variables_and_keeps_network(self) -> None:
+        environ = {
+            "CLAUDECODE": "1",
+            "CLAUDE_EFFORT": "xhigh",
+            "CLAUDE_CODE_SESSION_ID": "s",
+            "CODEX_COMPANION_SESSION_ID": "c",
+            "HTTPS_PROXY": "http://proxy",
+            "PATH": "/bin",
+        }
+
+        env = mt.isolated_env(environ)
+
+        self.assertEqual({"HTTPS_PROXY": "http://proxy", "PATH": "/bin"}, env)
+
+    def test_neutral_base_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            base = Path(raw) / "a" / "b"
+            base.mkdir(parents=True)
+
+            mt.check_neutral(base, stop=Path(raw))
+
+    def test_git_repository_is_not_neutral(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            (Path(raw) / ".git").mkdir()
+            base = Path(raw) / "work"
+            base.mkdir()
+
+            with self.assertRaises(mt.NotNeutralError):
+                mt.check_neutral(base, stop=Path(raw))
+
+    def test_claude_md_in_ancestor_is_not_neutral(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            (Path(raw) / "CLAUDE.md").write_text("x", encoding="utf-8")
+            base = Path(raw) / "work"
+            base.mkdir()
+
+            with self.assertRaises(mt.NotNeutralError):
+                mt.check_neutral(base, stop=Path(raw))
+
+
+def git(repo: Path, *arguments: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), *arguments],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def make_plugin_repo(root: Path, name: str, version: str, description: str) -> Path:
+    repo = root / f"{name}-repo"
+    plugin = repo / "plugins" / name
+    (plugin / ".claude-plugin").mkdir(parents=True)
+    (plugin / ".claude-plugin" / "plugin.json").write_text(
+        json.dumps({"name": name, "version": version}), encoding="utf-8"
+    )
+    skill = plugin / "skills" / name
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text(
+        f"---\nname: {name}\ndescription: {description}\n---\n\n# Body\n",
+        encoding="utf-8",
+    )
+    git(repo.parent, "init", "-q", str(repo))
+    git(repo, "add", ".")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@e", "commit", "-qm", "init")
+    return repo
+
+
+class FakeClaude:
+    """Подставной запускатель: отвечает как claude -p, не обращаясь к API."""
+
+    def __init__(
+        self,
+        triggers: Mapping[str, bool],
+        failures: Mapping[str, int] | None = None,
+        leftover: str | None = None,
+    ) -> None:
+        self.triggers = triggers
+        self.failures = dict(failures or {})
+        self.leftover = leftover
+        self.calls: list[tuple[list[str], Path, dict[str, str]]] = []
+        self.descriptions: list[str] = []
+
+    def __call__(
+        self,
+        command: Sequence[str],
+        cwd: Path,
+        env: Mapping[str, str],
+        timeout: float,
+    ) -> mt.Completed:
+        self.calls.append((list(command), cwd, dict(env)))
+        if list(command) == ["claude", "--version"]:
+            return mt.Completed(0, "9.9.9 (Claude Code)\n", "")
+        text = command[2]
+        plugin_dirs = [
+            Path(command[i + 1])
+            for i, arg in enumerate(command)
+            if arg == "--plugin-dir"
+        ]
+        skill_md = plugin_dirs[0] / "skills" / CANDIDATE / "SKILL.md"
+        self.descriptions.append(skill_md.read_text(encoding="utf-8"))
+        if self.leftover:
+            (cwd / self.leftover).write_text("x", encoding="utf-8")
+        if self.failures.get(text, 0) > 0:
+            self.failures[text] -= 1
+            return mt.Completed(1, "", "boom")
+        events: list[Mapping[str, object]] = [
+            init_event({CANDIDATE: plugin_dirs[0], NEIGHBOR: plugin_dirs[1]})
+        ]
+        if self.triggers[text]:
+            events.append(skill_event(f"{CANDIDATE}:{CANDIDATE}"))
+        events.append(RESULT_OK)
+        return mt.Completed(0, stream(*events), "")
+
+
+def no_check(base: Path) -> None:
+    return None
+
+
+class MainTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.temp)
+        self.repo = make_plugin_repo(self.temp, CANDIDATE, "9.0.0", "Committed text")
+        self.neighbor = make_plugin_repo(self.temp, NEIGHBOR, "1.2.3", "Infra text")
+        self.base = self.temp / "work"
+        self.base.mkdir()
+        self.output = self.temp / "out.json"
+        self.eval_set = self.temp / "set.json"
+        queries = [
+            {
+                "id": "p1",
+                "query": "нужный",
+                "should_trigger": True,
+                "reason": "r",
+                "borderline": False,
+                "group": "g",
+            },
+            {
+                "id": "n1",
+                "query": "лишний",
+                "should_trigger": False,
+                "reason": "r",
+                "borderline": True,
+                "group": "g",
+            },
+        ]
+        self.eval_set.write_text(json.dumps({"queries": queries}), encoding="utf-8")
+
+    def run_main(
+        self, runner: Callable[..., mt.Completed], *extra: str
+    ) -> tuple[int, dict[str, Any]]:
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = self.main(runner, *extra)
+        return code, json.loads(self.output.read_text(encoding="utf-8"))
+
+    def main(self, runner: Callable[..., mt.Completed], *extra: str) -> int:
+        return mt.main(
+            [
+                "--repo",
+                str(self.repo),
+                "--candidate",
+                "HEAD",
+                "--neighbor-repo",
+                str(self.neighbor),
+                "--neighbor-commit",
+                "HEAD",
+                "--eval-set",
+                str(self.eval_set),
+                "--output",
+                str(self.output),
+                "--workdir-base",
+                str(self.base),
+                "--min-positive",
+                "1",
+                "--max-negative",
+                "0",
+                "--workers",
+                "2",
+                *extra,
+            ],
+            runner=runner,
+            neutral_check=no_check,
+        )
+
+    def test_candidate_comes_from_commit_not_working_tree(self) -> None:
+        skill_md = self.repo / "plugins" / CANDIDATE / "skills" / CANDIDATE / "SKILL.md"
+        skill_md.write_text(
+            "---\nname: x\ndescription: Uncommitted\n---\n", encoding="utf-8"
+        )
+        fake = FakeClaude({"нужный": True, "лишний": False})
+
+        code, payload = self.run_main(fake)
+
+        self.assertEqual(0, code)
+        self.assertTrue(all("Committed text" in d for d in fake.descriptions))
+        candidate = payload["meta"]["candidate"]
+        self.assertEqual(git(self.repo, "rev-parse", "HEAD"), candidate["commit"])
+        self.assertEqual("9.0.0", candidate["version"])
+        self.assertEqual(
+            hashlib.sha256(b"Committed text").hexdigest(),
+            candidate["description_sha256"],
+        )
+        skill_dir = f"HEAD:plugins/{CANDIDATE}/skills/{CANDIDATE}"
+        self.assertEqual(
+            git(self.repo, "rev-parse", skill_dir), candidate["skill_tree"]
+        )
+        neighbor = payload["meta"]["neighbor"]
+        self.assertEqual(git(self.neighbor, "rev-parse", "HEAD"), neighbor["commit"])
+        self.assertEqual("1.2.3", neighbor["version"])
+        self.assertEqual("9.9.9 (Claude Code)", payload["meta"]["claude_version"])
+        self.assertEqual(["claude-test"], payload["meta"]["models_seen"])
+        self.assertIn("date_started", payload["meta"])
+
+    def test_runs_in_fresh_neutral_directories_with_clean_env(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False})
+
+        self.run_main(fake)
+
+        runs = [call for call in fake.calls if call[0][:2] == ["claude", "-p"]]
+        directories = {cwd for _, cwd, _ in runs}
+        self.assertEqual(4, len(runs))  # 1 обычный + 3 пограничных
+        self.assertEqual(4, len(directories))
+        self.assertTrue(all(cwd.parent == self.base for cwd in directories))
+        self.assertTrue(all("CLAUDECODE" not in env for _, _, env in runs))
+        self.assertEqual([], list(self.base.iterdir()))
+
+    def test_gate_failure_gives_exit_code_one(self) -> None:
+        fake = FakeClaude({"нужный": False, "лишний": False})
+
+        code, payload = self.run_main(fake)
+
+        self.assertEqual(1, code)
+        self.assertIs(False, payload["summary"]["gate_passed"])
+
+    def test_failed_run_is_retried_and_recorded(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False}, failures={"нужный": 1})
+
+        code, payload = self.run_main(fake)
+
+        self.assertEqual(0, code)
+        self.assertEqual(1, payload["summary"]["failed_attempts"])
+
+    def test_query_without_successful_run_fails_gate(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False}, failures={"нужный": 3})
+
+        code, payload = self.run_main(fake)
+
+        self.assertEqual(1, code)
+        self.assertEqual(["p1"], payload["summary"]["incomplete"])
+
+    def test_leftover_files_are_recorded_and_kept(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False}, leftover="notes.md")
+
+        _, payload = self.run_main(fake, "--ids", "p1")
+
+        attempt = payload["results"][0]["attempts"][0][0]
+        self.assertEqual(["notes.md"], attempt["leftovers"])
+        self.assertTrue(Path(attempt["workdir_kept"]).is_dir())
+        self.assertEqual([attempt["workdir_kept"]], payload["summary"]["leftover_dirs"])
+
+
+if __name__ == "__main__":
+    unittest.main()

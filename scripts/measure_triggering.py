@@ -1,33 +1,190 @@
 #!/usr/bin/env python3
-"""Измерить, срабатывает ли установленный skill на запросах из trigger-набора.
+"""Измерить, включается ли skill-кандидат на запросах trigger-набора.
 
-Скрипт запускает `claude -p` на каждом запросе из корня репозитория и смотрит,
-вызвал ли Claude инструмент Skill с нужным именем. Проверяется именно
-установленный плагин, а не временная копия описания: только так измерение
-отражает то, что произойдёт у пользователя.
+Кандидат берётся из коммита (`git archive`), а не из установленного плагина:
+иначе замер показывает установленную версию. Рядом подаётся соседний плагин
+designing-ai-infra — описания двух скиллов делят запросы между собой.
 
-Запускать из корня репозитория — рабочий каталог определяет, какой проект
-видит Claude, и запуск из чужого каталога даёт ложный ноль.
+Изоляция проверена опытом на Claude Code 2.1.332:
+- `--setting-sources ""` не грузит пользовательские настройки: ни
+  установленные плагины, ни ~/.claude/CLAUDE.md;
+- `--strict-mcp-config` убирает MCP-серверы, в том числе коннекторы claude.ai;
+- `--plugin-dir` подаёт только кандидата и соседа;
+- `--safe-mode` не подходит: он гасит и скиллы из `--plugin-dir`;
+- переменные `CLAUDE*` родительской сессии (например CLAUDE_EFFORT)
+  убираются, сетевые (прокси) остаются;
+- каждый запуск идёт в новом пустом каталоге вне git-репозитория и без
+  CLAUDE.md: путь и git status каталога тоже подсказывают модели.
+
+Засчитывается только успешный запуск: код 0 и событие `result` без ошибки.
+Сбой повторяется не больше двух раз; пограничные запросы — три успешных
+запуска, итог по большинству. Код выхода 1, если гейт не пройден.
+
+Пример:
+
+    python3 scripts/measure_triggering.py --candidate HEAD \\
+        --neighbor-repo ../designing-ai-infra-skill --neighbor-commit main \\
+        --output .tmp/trigger.json
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
+import time
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
+ROOT = Path(__file__).resolve().parents[1]
 SKILL_ID = "developing-ai-agents"
-# Запрос без вызова инструментов укладывается в 30-40 с; запас нужен на
-# случаи, когда Claude успевает прочитать несколько reference-файлов.
-QUERY_TIMEOUT = 420
+NEIGHBOR_ID = "designing-ai-infra"
+TRIGGER_NAMES = frozenset({SKILL_ID, f"{SKILL_ID}:{SKILL_ID}"})
+# Запрос без чтения файлов укладывается в 30-60 с; запас — на случай, когда
+# Claude после вызова скилла успевает поработать несколько шагов.
+QUERY_TIMEOUT = 420.0
+MAX_RETRIES = 2
+BORDERLINE_RUNS = 3
+DEFAULT_WORKDIR_BASE = Path("/var/tmp")
+# Файлы и каталоги, которые Claude Code подхватывает из рабочего каталога и
+# его предков: инструкции проекта, настройки, git status.
+CONTEXT_MARKERS = (".git", "CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", ".claude")
+ISOLATION_FLAGS = ("--setting-sources", "", "--strict-mcp-config")
+QUERY_FIELDS: dict[str, type] = {
+    "id": str,
+    "query": str,
+    "should_trigger": bool,
+    "reason": str,
+    "borderline": bool,
+    "group": str,
+}
 
 
-def triggered(query: str, root: Path, model: str | None) -> bool | None:
-    """True — skill вызван, False — нет, None — запуск не удался."""
+class EvalSetError(ValueError):
+    pass
+
+
+class NotNeutralError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class Query:
+    id: str
+    query: str
+    should_trigger: bool
+    reason: str
+    borderline: bool
+    group: str
+
+
+@dataclass(frozen=True)
+class Completed:
+    """Итог процесса; returncode None — процесс убит по таймауту."""
+
+    returncode: int | None
+    stdout: str
+    stderr: str
+
+
+Runner = Callable[[Sequence[str], Path, Mapping[str, str], float], Completed]
+
+
+@dataclass
+class Attempt:
+    ok: bool
+    triggered: bool | None
+    skills: list[str]
+    exit_code: int | None
+    error: str | None = None
+    model: str | None = None
+    seconds: float = 0.0
+    leftovers: list[str] = field(default_factory=list)
+    workdir_kept: str | None = None
+
+
+@dataclass(frozen=True)
+class PluginInfo:
+    path: Path
+    source: str
+    commit: str | None
+    version: str | None
+    description: str
+    description_sha256: str
+    # Хеш дерева skills/<name> в git: связывает замер с любым коммитом, где
+    # скилл тот же, даже если рядом поменялись benchmarks или evals.
+    skill_tree: str | None = None
+
+    def to_json(self) -> dict[str, object]:
+        data = asdict(self)
+        data["path"] = str(self.path)
+        return data
+
+
+def run_subprocess(
+    command: Sequence[str], cwd: Path, env: Mapping[str, str], timeout: float
+) -> Completed:
+    try:
+        result = subprocess.run(
+            list(command),
+            cwd=cwd,
+            env=dict(env),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return Completed(None, "", "")
+    return Completed(result.returncode, result.stdout, result.stderr)
+
+
+def load_eval_set(path: Path) -> list[Query]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    raw = data.get("queries") if isinstance(data, dict) else None
+    if not isinstance(raw, list) or not raw:
+        raise EvalSetError(f"{path}: нет списка queries")
+    queries: list[Query] = []
+    seen: set[str] = set()
+    for index, entry in enumerate(raw):
+        if not isinstance(entry, dict):
+            raise EvalSetError(f"{path}: запрос {index} — не объект")
+        for name, kind in QUERY_FIELDS.items():
+            if not isinstance(entry.get(name), kind):
+                raise EvalSetError(
+                    f"{path}: запрос {index}: поле {name} должно быть {kind.__name__}"
+                )
+        if entry["id"] in seen:
+            raise EvalSetError(f"{path}: повтор id {entry['id']}")
+        seen.add(entry["id"])
+        queries.append(Query(**{name: entry[name] for name in QUERY_FIELDS}))
+    return queries
+
+
+def isolated_env(environ: Mapping[str, str]) -> dict[str, str]:
+    """Убрать переменные родительской сессии Claude Code и Codex."""
+    return {
+        key: value
+        for key, value in environ.items()
+        if not key.startswith(("CLAUDE", "CODEX_COMPANION"))
+    }
+
+
+def build_command(
+    query: str, plugin_dirs: Sequence[Path], model: str | None
+) -> list[str]:
     command = [
         "claude",
         "-p",
@@ -35,109 +192,425 @@ def triggered(query: str, root: Path, model: str | None) -> bool | None:
         "--output-format",
         "stream-json",
         "--verbose",
+        *ISOLATION_FLAGS,
+        "--no-session-persistence",
     ]
+    for directory in plugin_dirs:
+        command += ["--plugin-dir", str(directory)]
     if model:
         command += ["--model", model]
+    return command
 
-    # CLAUDECODE мешает вложенному запуску claude внутри сессии Claude Code.
-    environment = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
 
-    try:
-        result = subprocess.run(
-            command,
-            cwd=root,
-            env=environment,
-            capture_output=True,
-            text=True,
-            timeout=QUERY_TIMEOUT,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
-        return None
+def check_neutral(base: Path, stop: Path | None = None) -> None:
+    """Убедиться, что ни каталог, ни его предки не дают Claude контекста проекта."""
+    home_claude = Path.home() / ".claude"
+    current = base.resolve()
+    limit = stop.resolve() if stop else None
+    while True:
+        for marker in CONTEXT_MARKERS:
+            candidate = current / marker
+            if candidate.exists() and candidate != home_claude:
+                raise NotNeutralError(f"{candidate}: каталог запуска не нейтрален")
+        if current == limit or current.parent == current:
+            return
+        current = current.parent
 
-    for line in result.stdout.splitlines():
+
+def _events(stdout: str) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
+    for line in stdout.splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if isinstance(event, dict):
+            events.append(event)
+    return events
+
+
+def _isolation_error(
+    init: Mapping[str, Any] | None, expected: Mapping[str, Path]
+) -> str | None:
+    if init is None:
+        return "isolation: нет события init"
+    loaded = {
+        plugin.get("name"): str(Path(str(plugin.get("path"))).resolve())
+        for plugin in init.get("plugins", [])
+        if plugin.get("path") != "builtin"
+    }
+    wanted = {name: str(path.resolve()) for name, path in expected.items()}
+    if loaded != wanted:
+        return f"isolation: загружены плагины {loaded}, ожидались {wanted}"
+    skills = set(init.get("skills", []))
+    missing = [name for name in expected if f"{name}:{name}" not in skills]
+    if missing:
+        return f"isolation: нет скиллов {missing}"
+    return None
+
+
+def inspect_run(
+    returncode: int | None, stdout: str, expected_plugins: Mapping[str, Path]
+) -> Attempt:
+    """Разобрать вывод stream-json одного запуска."""
+    events = _events(stdout)
+    init = next(
+        (e for e in events if e.get("type") == "system" and e.get("subtype") == "init"),
+        None,
+    )
+    skills: list[str] = []
+    for event in events:
         if event.get("type") != "assistant":
             continue
         for block in event.get("message", {}).get("content", []):
-            if block.get("type") != "tool_use" or block.get("name") != "Skill":
-                continue
-            if SKILL_ID in str(block.get("input", {}).get("skill", "")):
-                return True
-    return False
+            if block.get("type") == "tool_use" and block.get("name") == "Skill":
+                skills.append(str(block.get("input", {}).get("skill", "")))
+    model = init.get("model") if init else None
+    result = next((e for e in events if e.get("type") == "result"), None)
+
+    error: str | None
+    if returncode is None:
+        error = "timeout"
+    elif returncode != 0:
+        error = f"exit code {returncode}"
+    elif result is None:
+        error = "нет события result"
+    elif result.get("is_error") is not False or result.get("subtype") != "success":
+        error = f"result с ошибкой: {str(result.get('result', ''))[:200]}"
+    else:
+        error = _isolation_error(init, expected_plugins)
+
+    if error:
+        return Attempt(
+            ok=False,
+            triggered=None,
+            skills=skills,
+            exit_code=returncode,
+            error=error,
+            model=model,
+        )
+    return Attempt(
+        ok=True,
+        triggered=any(name in TRIGGER_NAMES for name in skills),
+        skills=skills,
+        exit_code=returncode,
+        model=model,
+    )
 
 
-def main() -> int:
+def run_slot(attempt: Callable[[], Attempt], max_retries: int) -> list[Attempt]:
+    """Запускать до первого успеха; сбой повторяется не больше max_retries раз."""
+    attempts: list[Attempt] = []
+    for _ in range(1 + max_retries):
+        outcome = attempt()
+        attempts.append(outcome)
+        if outcome.ok:
+            break
+    return attempts
+
+
+def runs_required(query: Query) -> int:
+    return BORDERLINE_RUNS if query.borderline else 1
+
+
+def query_result(query: Query, slots: list[list[Attempt]]) -> dict[str, Any]:
+    outcomes = [attempt.triggered for slot in slots for attempt in slot if attempt.ok]
+    complete = all(any(attempt.ok for attempt in slot) for slot in slots)
+    triggered: bool | None = None
+    if complete:
+        triggered = sum(1 for o in outcomes if o) * 2 > len(outcomes)
+    return {
+        "id": query.id,
+        "query": query.query,
+        "should_trigger": query.should_trigger,
+        "borderline": query.borderline,
+        "group": query.group,
+        "reason": query.reason,
+        "runs_required": len(slots),
+        "outcomes": outcomes,
+        "failed_attempts": sum(1 for slot in slots for a in slot if not a.ok),
+        "complete": complete,
+        "triggered": triggered,
+        "pass": None if triggered is None else triggered == query.should_trigger,
+        "attempts": [[asdict(attempt) for attempt in slot] for slot in slots],
+    }
+
+
+def summarize(
+    results: Sequence[Mapping[str, Any]], min_positive: int, max_negative: int
+) -> dict[str, Any]:
+    positive = [r for r in results if r["should_trigger"]]
+    negative = [r for r in results if not r["should_trigger"]]
+    positive_hits = sum(1 for r in positive if r["triggered"] is True)
+    negative_hits = sum(1 for r in negative if r["triggered"] is True)
+    incomplete = [r["id"] for r in results if not r["complete"]]
+    leftover_dirs = [
+        attempt["workdir_kept"]
+        for r in results
+        for slot in r["attempts"]
+        for attempt in slot
+        if attempt["workdir_kept"]
+    ]
+    return {
+        "positive": {"triggered": positive_hits, "total": len(positive)},
+        "negative": {"triggered": negative_hits, "total": len(negative)},
+        "failed_attempts": sum(r["failed_attempts"] for r in results),
+        "incomplete": incomplete,
+        "misses": [r["id"] for r in positive if r["triggered"] is False],
+        "false_triggers": [r["id"] for r in negative if r["triggered"] is True],
+        "borderline_split": [
+            r["id"] for r in results if r["borderline"] and len(set(r["outcomes"])) > 1
+        ],
+        "leftover_dirs": leftover_dirs,
+        "min_positive": min_positive,
+        "max_negative": max_negative,
+        "gate_passed": not incomplete
+        and positive_hits >= min_positive
+        and negative_hits <= max_negative,
+    }
+
+
+def _git(repo: Path, *arguments: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), *arguments],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _describe(
+    path: Path,
+    name: str,
+    source: str,
+    commit: str | None,
+    skill_tree: str | None = None,
+) -> PluginInfo:
+    manifest = json.loads(
+        (path / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
+    )
+    skill_md = (path / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+    description = _frontmatter_description(skill_md)
+    return PluginInfo(
+        path=path,
+        source=source,
+        commit=commit,
+        version=manifest.get("version"),
+        description=description,
+        description_sha256=hashlib.sha256(description.encode("utf-8")).hexdigest(),
+        skill_tree=skill_tree,
+    )
+
+
+def _frontmatter_description(text: str) -> str:
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("SKILL.md без frontmatter")
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if line.startswith("description:"):
+            value = line.removeprefix("description:").strip()
+            if not value or value[0] in "|>":
+                raise ValueError("description должен быть одной строкой")
+            return value
+    raise ValueError("в frontmatter нет description")
+
+
+def export_plugin(repo: Path, commit: str, name: str, dest: Path) -> PluginInfo:
+    """Распаковать plugins/<name> из коммита — рабочее дерево не участвует."""
+    full = _git(repo, "rev-parse", "--verify", f"{commit}^{{commit}}")
+    subdir = f"plugins/{name}"
+    archive = subprocess.run(
+        ["git", "-C", str(repo), "archive", "--format=tar", full, subdir],
+        check=True,
+        capture_output=True,
+    ).stdout
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        tar.extractall(dest, filter="data")
+    tree = _git(repo, "rev-parse", f"{full}:{subdir}/skills/{name}")
+    return _describe(dest / subdir, name, f"{repo.resolve()}@{full}", full, tree)
+
+
+def plugin_from_dir(path: Path, name: str) -> PluginInfo:
+    commit: str | None = None
+    try:
+        commit = _git(path, "rev-parse", "HEAD")
+        if _git(path, "status", "--porcelain", "--", "."):
+            commit += "+dirty"
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        commit = None
+    return _describe(path.resolve(), name, str(path.resolve()), commit)
+
+
+def _attempt_once(
+    query: Query,
+    plugins: Mapping[str, Path],
+    model: str | None,
+    base: Path,
+    env: Mapping[str, str],
+    runner: Runner,
+) -> Attempt:
+    workdir = Path(tempfile.mkdtemp(dir=base))
+    command = build_command(query.query, list(plugins.values()), model)
+    started = time.monotonic()
+    completed = runner(command, workdir, env, QUERY_TIMEOUT)
+    attempt = inspect_run(completed.returncode, completed.stdout, plugins)
+    attempt.seconds = round(time.monotonic() - started, 1)
+    if not attempt.ok and completed.stderr:
+        attempt.error = f"{attempt.error}; stderr: {completed.stderr.strip()[:300]}"
+    attempt.leftovers = sorted(
+        str(p.relative_to(workdir)) for p in workdir.rglob("*") if p.is_file()
+    )
+    if attempt.leftovers:
+        attempt.workdir_kept = str(workdir)
+    else:
+        shutil.rmtree(workdir)
+    return attempt
+
+
+def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Measure skill triggering")
+    parser.add_argument("--repo", type=Path, default=ROOT)
+    parser.add_argument("--candidate", required=True, help="коммит кандидата")
+    neighbor = parser.add_mutually_exclusive_group(required=True)
+    neighbor.add_argument("--neighbor-dir", type=Path)
+    neighbor.add_argument("--neighbor-repo", type=Path)
+    parser.add_argument("--neighbor-commit", default=None)
     parser.add_argument(
         "--eval-set",
         type=Path,
-        default=Path("plugins/developing-ai-agents/evals/trigger-evals.json"),
+        default=ROOT / "plugins/developing-ai-agents/evals/trigger-evals.json",
     )
-    parser.add_argument("--output", type=Path, default=None)
-    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--workdir-base", type=Path, default=DEFAULT_WORKDIR_BASE)
+    parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--model", default=None)
+    parser.add_argument("--ids", default=None, help="id через запятую")
     parser.add_argument("--limit", type=int, default=None)
-    arguments = parser.parse_args()
+    parser.add_argument("--min-positive", type=int, default=23)
+    parser.add_argument("--max-negative", type=int, default=1)
+    arguments = parser.parse_args(argv)
+    if arguments.neighbor_repo and not arguments.neighbor_commit:
+        parser.error("--neighbor-repo требует --neighbor-commit")
+    if not 1 <= arguments.workers <= 6:
+        parser.error("--workers: от 1 до 6")
+    return arguments
 
-    root = Path.cwd()
-    if not (root / "plugins").is_dir():
-        print("Запускать из корня репозитория", file=sys.stderr)
+
+def main(
+    argv: Sequence[str] | None = None,
+    runner: Runner = run_subprocess,
+    neutral_check: Callable[[Path], None] = check_neutral,
+) -> int:
+    arguments = parse_args(argv)
+    try:
+        queries = load_eval_set(arguments.eval_set)
+        neutral_check(arguments.workdir_base)
+    except (EvalSetError, NotNeutralError) as error:
+        print(error, file=sys.stderr)
         return 2
-
-    queries = json.loads(arguments.eval_set.read_text(encoding="utf-8"))["queries"]
+    if arguments.ids:
+        wanted = set(arguments.ids.split(","))
+        queries = [q for q in queries if q.id in wanted]
     if arguments.limit:
         queries = queries[: arguments.limit]
 
-    with ThreadPoolExecutor(max_workers=arguments.workers) as pool:
-        outcomes = list(
-            pool.map(lambda q: triggered(q["query"], root, arguments.model), queries)
+    env = isolated_env(os.environ)
+    started = datetime.now(UTC).isoformat(timespec="seconds")
+    with tempfile.TemporaryDirectory(prefix="trigger-plugins-") as raw:
+        plugin_root = Path(raw)
+        candidate = export_plugin(
+            arguments.repo, arguments.candidate, SKILL_ID, plugin_root / "candidate"
         )
+        if arguments.neighbor_dir:
+            neighbor = plugin_from_dir(arguments.neighbor_dir, NEIGHBOR_ID)
+        else:
+            neighbor = export_plugin(
+                arguments.neighbor_repo,
+                arguments.neighbor_commit,
+                NEIGHBOR_ID,
+                plugin_root / "neighbor",
+            )
+        plugins = {SKILL_ID: candidate.path, NEIGHBOR_ID: neighbor.path}
+        version = runner(["claude", "--version"], arguments.workdir_base, env, 60.0)
 
-    results = [
+        tasks = [(q, slot) for q in queries for slot in range(runs_required(q))]
+
+        def run_task(task: tuple[Query, int]) -> list[Attempt]:
+            query = task[0]
+            return run_slot(
+                lambda: _attempt_once(
+                    query,
+                    plugins,
+                    arguments.model,
+                    arguments.workdir_base,
+                    env,
+                    runner,
+                ),
+                MAX_RETRIES,
+            )
+
+        with ThreadPoolExecutor(max_workers=arguments.workers) as pool:
+            slots = list(pool.map(run_task, tasks))
+
+    by_query: dict[str, list[list[Attempt]]] = {q.id: [] for q in queries}
+    for (query, _), slot in zip(tasks, slots, strict=True):
+        by_query[query.id].append(slot)
+    results = [query_result(q, by_query[q.id]) for q in queries]
+    summary = summarize(results, arguments.min_positive, arguments.max_negative)
+    models = sorted(
         {
-            "id": q["id"],
-            "query": q["query"],
-            "should_trigger": q["should_trigger"],
-            "triggered": outcome,
-            "pass": outcome == q["should_trigger"],
+            attempt.model
+            for slot in slots
+            for attempt in slot
+            if attempt.model is not None
         }
-        for q, outcome in zip(queries, outcomes)
-    ]
-
-    positive = [r for r in results if r["should_trigger"]]
-    negative = [r for r in results if not r["should_trigger"]]
-    failed = [r for r in results if r["triggered"] is None]
-    recall = sum(1 for r in positive if r["triggered"]) / max(len(positive), 1)
-    false_rate = sum(1 for r in negative if r["triggered"]) / max(len(negative), 1)
-
-    summary = {
-        "total": len(results),
-        "positive": len(positive),
-        "negative": len(negative),
-        "recall": round(recall, 3),
-        "false_trigger_rate": round(false_rate, 3),
-        "runs_failed": len(failed),
+    )
+    meta = {
+        "date_started": started,
+        "date_finished": datetime.now(UTC).isoformat(timespec="seconds"),
+        "claude_version": version.stdout.strip(),
+        "model_requested": arguments.model,
+        "models_seen": models,
+        "candidate": candidate.to_json(),
+        "neighbor": neighbor.to_json(),
+        "eval_set": {
+            "path": str(arguments.eval_set),
+            "sha256": hashlib.sha256(arguments.eval_set.read_bytes()).hexdigest(),
+            "queries": len(queries),
+        },
+        "isolation": {
+            "flags": [*ISOLATION_FLAGS, "--no-session-persistence", "--plugin-dir x2"],
+            "workdir_base": str(arguments.workdir_base),
+            "env_removed": sorted(set(os.environ) - set(env)),
+        },
+        "workers": arguments.workers,
+        "max_retries": MAX_RETRIES,
+        "borderline_runs": BORDERLINE_RUNS,
+        "timeout_seconds": QUERY_TIMEOUT,
+        "claude_runs": sum(len(slot) for slot in slots),
     }
-    payload = {"summary": summary, "results": results}
+    payload = {"meta": meta, "summary": summary, "results": results}
+    arguments.output.parent.mkdir(parents=True, exist_ok=True)
+    arguments.output.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
-    if arguments.output:
-        arguments.output.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-
-    print(f"срабатывание на целевых запросах: {recall * 100:.0f}%")
-    print(f"ложные срабатывания: {false_rate * 100:.0f}%")
-    if failed:
-        print(f"не завершились: {len(failed)}")
-    for r in results:
-        if not r["pass"]:
-            mark = "пропуск" if r["should_trigger"] else "ложное"
-            print(f"  [{mark}] {r['id']}: {r['query'][:80]}")
-    return 0
+    print(f"кандидат {candidate.commit[:12] if candidate.commit else '?'}")
+    print(f"нужные: {summary['positive']['triggered']}/{summary['positive']['total']}")
+    print(f"лишние: {summary['negative']['triggered']}/{summary['negative']['total']}")
+    print(f"сбои запусков: {summary['failed_attempts']}")
+    if summary["incomplete"]:
+        print(f"без успешного запуска: {', '.join(summary['incomplete'])}")
+    for result in results:
+        if result["pass"] is False:
+            mark = "пропуск" if result["should_trigger"] else "ложное"
+            print(
+                f"  [{mark}] {result['id']} {result['outcomes']}: {result['query'][:90]}"
+            )
+    print(f"гейт: {'пройден' if summary['gate_passed'] else 'НЕ пройден'}")
+    return 0 if summary["gate_passed"] else 1
 
 
 if __name__ == "__main__":
