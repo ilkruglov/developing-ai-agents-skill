@@ -706,10 +706,30 @@
       "line_text": "## Стратегии сжатия контекста",
       "kind": "heading"
     },
+    "chapter3.md:123": {
+      "line_sha256": "7078163eb4b7c85f7dff22a635e9374b00f046db7928b4657f987383930e1abc",
+      "line_text": "### Расширенная форма представления знаний: исполняемый код",
+      "kind": "heading"
+    },
+    "chapter3.md:13": {
+      "line_sha256": "82028327c2d4a8105a4f116dec9073e050105f5af9b283b06b1b60f040e34ddf",
+      "line_text": "## Система памяти пользователя",
+      "kind": "heading"
+    },
     "chapter3.md:17": {
       "line_sha256": "c144ee7c3b91cf127db1837112fe1e08222cf9ea4c89333a759fc98d2b62e1fc",
       "line_text": "Рассмотрим также авиабилеты. Если пользователь скажет: «В прошлый раз билет за 1250 оказался дороже, чем я ожидал», система может сохранить как минимум предложенную тогда цену, имевшийся бюджет, обсто",
       "kind": "inline"
+    },
+    "chapter3.md:206": {
+      "line_sha256": "38b32a058e4acd0cb922d24ee2e68a6b97a8ca7c6d7d711cd0e9d8d34d673162",
+      "line_text": "### Когнитивно-научные основы пользовательской памяти",
+      "kind": "heading"
+    },
+    "chapter3.md:228": {
+      "line_sha256": "7f2676e528bd4f95ddd9039b13cd76e5937ff3aedad9c61e7251e1e867a25c1b",
+      "line_text": "### Примеры фреймворков памяти",
+      "kind": "heading"
     },
     "chapter3.md:235": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -721,35 +741,160 @@
       "line_text": "",
       "kind": "inline"
     },
+    "chapter3.md:264": {
+      "line_sha256": "66d5704b09c55adfdd807f51df61718196e7d1e604eb85ffbb0700f6a6481a30",
+      "line_text": "### Механизмы сжатия и упорядочивания памяти",
+      "kind": "heading"
+    },
+    "chapter3.md:272": {
+      "line_sha256": "e3dd0e8377ba6454ad6485e1eb6f3b3ccd3f5ce217d722120cfcab1605eb9d99",
+      "line_text": "### Защита конфиденциальности: обезличивание журналов",
+      "kind": "heading"
+    },
+    "chapter3.md:288": {
+      "line_sha256": "286de6e664fa42e31995b46f71c4698ea9d26de9ff5f28f5c9b99da958987281",
+      "line_text": "## Основы RAG: построение конвейера получения знаний AI-агентом",
+      "kind": "heading"
+    },
+    "chapter3.md:3": {
+      "line_sha256": "3a91ae1cbe00a01faee898ca1bbc06e61e166e99da80426901c74a998b0b56bf",
+      "line_text": "# Память пользователя и база знаний",
+      "kind": "heading"
+    },
+    "chapter3.md:309": {
+      "line_sha256": "e23a936ec9107751caf76a9f9beb96cd5daf46b9597325108c9f28582b5270e1",
+      "line_text": "### Разбиение документов на фрагменты (Chunking)",
+      "kind": "heading"
+    },
+    "chapter3.md:325": {
+      "line_sha256": "9721fbc26d314bd59bf93e41f72049801a56002ffdf7594d568492fff43d7702",
+      "line_text": "### Плотные эмбеддинги: представление текста векторами",
+      "kind": "heading"
+    },
+    "chapter3.md:347": {
+      "line_sha256": "2a6002ca16297a100c43e9fd9c2f4fc476cc70bdee94499a8b4c39aaffe7306f",
+      "line_text": "#### От Word2Vec к контекстно-зависимым представлениям",
+      "kind": "heading"
+    },
     "chapter3.md:389": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
+    },
+    "chapter3.md:390": {
+      "line_sha256": "db170e7b17bb5b753ac53daada15d03bdb10c579c52a53b9810085424549b22d",
+      "line_text": "### Разреженное представление: от ключевых слов к оценке релевантности",
+      "kind": "heading"
+    },
+    "chapter3.md:396": {
+      "line_sha256": "6ee82cf7d29a64d8b272bb7cf620d982f828a4d2e2fe30edd1af74fd8a5d023f",
+      "line_text": "#### От TF-IDF к BM25",
+      "kind": "heading"
+    },
+    "chapter3.md:440": {
+      "line_sha256": "0ac037d9b2af337e34439a96d46bacb091b61a890bdfa3edbcd19b4ad3c292ff",
+      "line_text": "### Гибридный поиск: объединение результатов двух методов с последующим переранжированием",
+      "kind": "heading"
     },
     "chapter3.md:47": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
+    "chapter3.md:486": {
+      "line_sha256": "6512b7e37726ccb2d92a7d97d9bbe101d1cf1cb1bbd681e6f0bda8c3cc90ad2e",
+      "line_text": "## Организация и поиск знаний",
+      "kind": "heading"
+    },
+    "chapter3.md:50": {
+      "line_sha256": "bb1cef81e5fe868ddb221b285718ea25148a6d88989c5b27fb020909c9aa8bc3",
+      "line_text": "### Оценка памяти: трёхуровневая система",
+      "kind": "heading"
+    },
+    "chapter3.md:508": {
+      "line_sha256": "ab3941bb36b1f5bb5104456f0d300c4fa0bcf9e1921cb52a06d98d2c7e4fd860",
+      "line_text": "### Структурированный индекс: построение иерархии и связей",
+      "kind": "heading"
+    },
+    "chapter3.md:547": {
+      "line_sha256": "1658d27332b9d4c52dacd7a22c9727ab75a3c402eeaaf1b40117f7a874ba9a69",
+      "line_text": "### Файловая парадигма: организация знаний с помощью структуры каталогов",
+      "kind": "heading"
+    },
     "chapter3.md:548": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
+    },
+    "chapter3.md:575": {
+      "line_sha256": "356bb400947837b85d22d1d65430d51da96745457b6aaa00866c523c07ce8799",
+      "line_text": "### Как должны обновляться знания",
+      "kind": "heading"
+    },
+    "chapter3.md:579": {
+      "line_sha256": "760eacc672df473b306d8221df4516e677cc1533924784ff8ddd5c4236b5d9ce",
+      "line_text": "#### Инкрементальные обновления пользовательской памяти и базы знаний",
+      "kind": "heading"
+    },
+    "chapter3.md:598": {
+      "line_sha256": "a19b869577fd42bb83f6398b515769a12b05ce90bf9d7940f55e3513566455db",
+      "line_text": "#### Периодическая реорганизация пользовательской памяти и базы знаний",
+      "kind": "heading"
     },
     "chapter3.md:600": {
       "line_sha256": "6cb8fcad0892def9aaab3acda56b4112a9ca5a77fb58318025c4eaea63c1820a",
       "line_text": "После множества локальных обновлений один и тот же факт может оказаться разбросан по нескольким файлам, а старые и новые формулировки — существовать одновременно. Периодическая реорганизация выявляет ",
       "kind": "inline"
     },
+    "chapter3.md:614": {
+      "line_sha256": "e045edb0387590664992025dfe9a6efa2a36a774e08244e5194c9150a955c28b",
+      "line_text": "### Агентный RAG: управление процессом поиска с помощью AI-агента",
+      "kind": "heading"
+    },
+    "chapter3.md:652": {
+      "line_sha256": "5eb34178e4d0eb5391b5935024202b5a454d0664261dc953d75e891eb6a2aca5",
+      "line_text": "### Контекстно-зависимый поиск: добавление фоновой информации к фрагментам",
+      "kind": "heading"
+    },
+    "chapter3.md:692": {
+      "line_sha256": "f98039ee114bc482d00713c9e2796015241ebf419705e1d67499b7eb3eafd261",
+      "line_text": "### Извлечение знаний из набора данных: от примеров к структурированному представлению",
+      "kind": "heading"
+    },
+    "chapter3.md:722": {
+      "line_sha256": "b1c837eabcaf0ab247e6c8bb1eb67683365767a8964e681f8c998655fae135a1",
+      "line_text": "### Передний край исследований: мультимодальная и параметрическая память",
+      "kind": "heading"
+    },
+    "chapter3.md:742": {
+      "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
+      "line_text": "## Итоги главы",
+      "kind": "heading"
+    },
+    "chapter3.md:752": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
+    },
     "chapter3.md:76": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
       "kind": "inline"
     },
+    "chapter3.md:85": {
+      "line_sha256": "62bfc8e073120f035c7a9b159d138975b358168bd0cdef68514d14990e2fbed0",
+      "line_text": "### Иерархия памяти",
+      "kind": "heading"
+    },
     "chapter3.md:92": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
+    },
+    "chapter3.md:97": {
+      "line_sha256": "5f2188476ce79b48f6dbf1fbc8441529a30c3a3e7f9c1fdc8e004679a3b1c5da",
+      "line_text": "### Четыре формата хранения пользовательской памяти",
+      "kind": "heading"
     },
     "chapter4.md:104": {
       "line_sha256": "8fdaeffbc3fc984ec4dd524238fd9fdb86ca55b4557da3bffcdaa104515de441",
