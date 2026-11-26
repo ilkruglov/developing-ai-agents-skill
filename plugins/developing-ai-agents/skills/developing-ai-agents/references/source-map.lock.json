@@ -101,6 +101,11 @@
       "line_text": "",
       "kind": "inline"
     },
+    "chapter1.md:636": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
+    },
     "chapter10.md:114": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
@@ -366,6 +371,11 @@
       "line_text": "- **Организуйте содержимое вокруг последующих вопросов**. Для задачи «найти список соучредителей» требуется полный охват людей, а для задачи «изучить биографию человека» — опыт, хронология и источники",
       "kind": "inline"
     },
+    "chapter2.md:1115": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
+    },
     "chapter2.md:372": {
       "line_sha256": "f1b901847390b0ed7e374e7c1e464ec17b46a427c487a5ad6cbd2906405083d5",
       "line_text": "```",
@@ -486,6 +496,11 @@
       "line_text": "После множества локальных обновлений один и тот же факт может оказаться разбросан по нескольким файлам, а старые и новые формулировки — существовать одновременно. Периодическая реорганизация выявляет ",
       "kind": "inline"
     },
+    "chapter3.md:752": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
+    },
     "chapter3.md:76": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
@@ -560,6 +575,11 @@
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
+    },
+    "chapter4.md:516": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
     },
     "chapter4.md:74": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -675,6 +695,11 @@
       "line_sha256": "d643eccd31a36f8b41ad23722456813c587125c67c194219cc635489aab1fec7",
       "line_text": "Промежуточные результаты полезны и в другом случае: если пользователь задаст связанный вопрос, работу можно продолжить с подходящего шага. Исследовательское подразделение Microsoft продемонстрировало ",
       "kind": "inline"
+    },
+    "chapter5.md:842": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
     },
     "chapter6.md:105": {
       "line_sha256": "25b9381e2be4fe2bc0a242f8c29238ee51c437179ef67863a265db03ceb8cd39",
@@ -859,6 +884,11 @@
     "chapter6.md:77": {
       "line_sha256": "72e96f1270be1560f51826decf499ed73e0d74d55f0ea2f58157195490948fad",
       "line_text": "### Инструменты запуска по событию",
+      "kind": "heading"
+    },
+    "chapter6.md:889": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
       "kind": "heading"
     },
     "chapter6.md:89": {
@@ -1145,6 +1175,11 @@
       "line_sha256": "165728bc49b472e2d55165b11bfa87d25cff75f9279f2b5b996bffc0c9fb2262",
       "line_text": "Неудачи также указывают направление для следующего цикла обучения. Если сотрудник службы поддержки всегда находит заказ, но раз за разом неверно заполняет один и тот же параметр инструмента, можно сна",
       "kind": "inline"
+    },
+    "chapter7.md:869": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
     },
     "chapter7.md:873": {
       "line_sha256": "0627ae63a58143f358bfc47d719dba1433d1b4328d2ea18deeca05ab6a5a23a1",
@@ -1511,6 +1546,11 @@
       "line_text": "[^ch8-11]: Li, Bojie, and Noah Shi, “Agents That Sense Physical Time: Urgency, Persistence, and Vigilance as Missing Controls for LLM Agents”, 2026.",
       "kind": "inline"
     },
+    "chapter8.md:960": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
+    },
     "chapter8.md:97": {
       "line_sha256": "e353d2e008a4187a7b6b3a03f46dc3ff09f2ed5ce0df853128b7eaaca67ac2d3",
       "line_text": "| Ресурсные особенности | Офлайн-демонстрации можно непосредственно использовать многократно | Основные затраты могут приходиться на онлайн-генерацию и выполнение среды |",
@@ -1601,6 +1641,11 @@
       "line_text": "- **Связывать выводы с источниками.** Раздельно фиксировать доказательства для цитат, чисел, методов и умозаключений. В ScientistOne архитектура Chain-of-Evidence связывает утверждения с проверяемыми ",
       "kind": "inline"
     },
+    "chapter9.md:450": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
+    },
     "chapter9.md:58": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
@@ -1636,215 +1681,50 @@
       "line_text": "## Глава 3. Пользовательская память и база знаний {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:109": {
-      "line_sha256": "06bc424f545667ecb617dbbeaac61a2f84918d8ba62ef9884281d867d01f2d8d",
-      "line_text": "> Если пользователь явно исправляет опечатку, следует изменить соответствующую запись, сохранив основание для исправления. Если две записи содержат разные адреса для одного назначения и одного периода",
-      "kind": "inline"
+    "reference-answers.md:147": {
+      "line_sha256": "817df61f70b47efbaaf203cf7e4dd09a8b09a88441a6a641ec293d33a3c23741",
+      "line_text": "## Глава 4. Инструменты {.unnumbered}",
+      "kind": "heading"
     },
-    "reference-answers.md:111": {
-      "line_sha256": "b5fbc6520d55f7721cd7dd0aa60e6a3c61b404e56bbe6219ac30904b6b38adec",
-      "line_text": "**2. (★★) Если исходный документ содержит противоречивые сведения, контекстный префикс может записать в индекс и ошибку. Как вы будете хранить источники, версии и неопределённые сведения и использоват",
-      "kind": "inline"
+    "reference-answers.md:173": {
+      "line_sha256": "39b2b4ee8ac29d7948a5dbb36a2230137058e9ea2c25cdade4b9afd0f9277959",
+      "line_text": "## Глава 5. Coding Agent и универсальный AI-агент {.unnumbered}",
+      "kind": "heading"
     },
-    "reference-answers.md:129": {
-      "line_sha256": "f8592a563310ccf9099a506703cee76b874af5a703d6de8b5c0799a383db3f49",
-      "line_text": "**6. (★) Какие запросы поддерживают многоуровневые сводки RAPTOR, а какие — связи между сущностями и сводки сообществ GraphRAG? Приведите по одному примеру для общего обзора, локальных подробностей и ",
-      "kind": "inline"
+    "reference-answers.md:215": {
+      "line_sha256": "6c7490cad5b3557cb9296831b5f34f3833da61af566d544385e15e68cf128200",
+      "line_text": "## Глава 6. Взаимодействие: расширение пространства наблюдений и действий {.unnumbered}",
+      "kind": "heading"
     },
-    "reference-answers.md:143": {
-      "line_sha256": "ba909c2065c6f070a3543ee171ac7bfd33795fb3b6beb1ab982dfbb28220dc83",
-      "line_text": "**9. (★★★) Разработайте для базы пользовательской памяти в Markdown процесс инкрементального обновления и периодической реорганизации. Какие ошибки легко пропустить, если проверяющий и автор предложен",
-      "kind": "inline"
+    "reference-answers.md:283": {
+      "line_sha256": "c3caf6180d3dee0603e6c06db2da1c6f1a996a2bf052520492d549a49dd7f526",
+      "line_text": "## Глава 7. Оценка AI-агентов {.unnumbered}",
+      "kind": "heading"
     },
-    "reference-answers.md:153": {
-      "line_sha256": "ef92d85d7832c4169575d38d5ebcfc66f78993bde116a3c36bb00109012ecaa9",
-      "line_text": "> Можно закрыть окно, в котором отображается ход выполнения, а затем вновь открыть задачу по сохранённому номеру. Если после этого по-прежнему удаётся получить её актуальное состояние, значит, жизненн",
-      "kind": "inline"
-    },
-    "reference-answers.md:157": {
-      "line_sha256": "1e9e6ff0c8e249e3b4738b1f47f0bca267efd6ba40e48b3f23bf7b1efca12697",
-      "line_text": "> Предположим, что служба каталога возвращает краткое содержание, а архивная служба предоставляет полный текст. Хост может назначить этим двум инструментам псевдонимы `catalog.summary` и `archive.read",
-      "kind": "inline"
-    },
-    "reference-answers.md:17": {
-      "line_sha256": "6cae19568d573027b7abdfbd1559208dcc4c7c2ca16b10304c7f4dd5b3c35518",
-      "line_text": "> По-прежнему учитываем только историю сообщений из предыдущего примера. Предположим, что начиная со второго раунда сервис может полностью использовать ввод предыдущего раунда. Тогда на втором раунде ",
-      "kind": "inline"
-    },
-    "reference-answers.md:171": {
-      "line_sha256": "57dbcc6f1c56f37c9361c84a4c013010936404865fa2948adeaa8e6279106079",
-      "line_text": "> Можно также сочетать другие методы: организовать каталог по предметным областям и постоянно держать доступным небольшое число часто используемых инструментов; записать подробные инструкции в Skill и",
-      "kind": "inline"
-    },
-    "reference-answers.md:177": {
-      "line_sha256": "5da602f7a870b553e4c79ac3462b4d09ddf1fe81c5248235a4676e33d4634669",
-      "line_text": "> Сначала следует перечислить необходимый для задачи доступ: рабочая копия проекта доступна для записи, справочные материалы — только для чтения, зависимости загружаются из одобренных источников. Проц",
-      "kind": "inline"
-    },
-    "reference-answers.md:195": {
-      "line_sha256": "1fb5444737d7597f625f84872d47bf35de60effb48f9428e69dfa7a43207a985",
-      "line_text": "> Для каждого правила следует фиксировать источник, область применимости, проверочные сценарии и время последней проверки. Дублирующиеся правила объединяются, утратившие силу архивируются вместе с соо",
-      "kind": "inline"
-    },
-    "reference-answers.md:213": {
-      "line_sha256": "3704c09ab7956cc5167990ac257284d49b71957f6bca49f22576de65d8e5e2a2",
-      "line_text": "> Согласно примеру политики из основного текста, сначала следует зафиксировать остальные условия: экономкласс, страховка отсутствует, рейс выполняется штатно, ни один сегмент маршрута не использован. ",
-      "kind": "inline"
-    },
-    "reference-answers.md:217": {
-      "line_sha256": "067c3ec1c88faedd6772240695e6c8f7f10d94901c06401467123d7ae625d0e9",
-      "line_text": "**1. (★★) Когда асинхронный AI-агент получает новое событие, ему необходимо определить его приоритет относительно текущей задачи. Если такое решение требует семантического понимания — например, нужно ",
-      "kind": "inline"
-    },
-    "reference-answers.md:223": {
-      "line_sha256": "c789635932a691c72c687e6a707edd3176e527b0cebd1e1c5a62b4cc6bf18c1a",
-      "line_text": "**2. (★★) В очереди накопилось 20 событий: 10 результатов инструментов, 5 пользовательских сообщений и 5 системных напоминаний. Как организовать их порядок, формат и состояния обработки, чтобы модель ",
-      "kind": "inline"
-    },
-    "reference-answers.md:226": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:232": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:238": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:248": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:254": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:260": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:274": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:280": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:286": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:292": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:296": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "reference-answers.md:3": {
+      "line_sha256": "23060c743ee2494732d7c2901e430bf2632f643ad116f955503078597f649674",
+      "line_text": "# Справочные ответы на вопросы для размышления {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:300": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "reference-answers.md:306": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:312": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:330": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:346": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "reference-answers.md:333": {
+      "line_sha256": "06d200efc70dcf999ce4fbfc171702717ed4f91b695554fc8080a9e3d9fc963c",
+      "line_text": "## Глава 8. Постобучение моделей {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:348": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "reference-answers.md:35": {
-      "line_sha256": "ce35282bc81a136ede61a10195faaceff4062fefe380f9a765c917223820f0e9",
-      "line_text": "**6. (★★) Спроектируйте процесс для службы поддержки по бронированию авиабилетов: какие этапы лучше реализовать как рабочий процесс, а какие — поручить автономному агенту? Как обе части должны взаимод",
-      "kind": "inline"
-    },
-    "reference-answers.md:354": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:364": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:370": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:380": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:386": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:392": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:398": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:404": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:41": {
-      "line_sha256": "30f6f0e36d5fa271a58260f814d0b1a0516c9da4ec08be3e214d5ba30665bc65",
-      "line_text": "> При оценке риска необходимо одновременно учитывать тип инструмента, параметры, целевой ресурс, личность вызывающей стороны и последствия операции. Сначала серверная часть должна разобрать и нормализ",
-      "kind": "inline"
-    },
-    "reference-answers.md:410": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:420": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "reference-answers.md:395": {
+      "line_sha256": "ab4a6e32efe09507ed057ff9ccd6da492b473e66dcf3de146382a5b9e1a59107",
+      "line_text": "## Глава 9. Непрерывная эволюция AI-агента {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:422": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1856,55 +1736,15 @@
       "line_text": "## Глава десятая. Совместная работа нескольких AI-агентов {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:440": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:454": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:47": {
-      "line_sha256": "70096816d9a7969ed593cadedf4c7d0c6ee25ebbcdb7c5185f7116dc1b7fca88",
-      "line_text": "**9. (★★) Когда агенту требуется подтверждение человека, пользователь может быть не в сети, отвечать медленно или давать неоднозначные указания. Какое состояние должна сохранять система, какую работу ",
-      "kind": "inline"
-    },
-    "reference-answers.md:472": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:478": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:63": {
-      "line_sha256": "755105f1b7056d9c58e930566065f32780e9d0ddc25eaf020b014c57734fc603",
-      "line_text": "**1. (★★★) Изучите журнал работы скользящего окна из эксперимента 2-3: что делал каждый из пяти вызовов инструментов? Какие дополнительные данные необходимо записывать и какое сравнение провести, чтоб",
-      "kind": "inline"
-    },
-    "reference-answers.md:69": {
-      "line_sha256": "796f1376c45c4b72205931c4640d8e48552a1da8e0e766c01da1cf0aba9f6e28",
-      "line_text": "**2. (★★) Chat Template модели Qwen3 обрабатывает предыдущие рассуждения с учётом положения последнего реального пользовательского запроса. Как управлять постепенно разрастающимися рассуждениями, если",
-      "kind": "inline"
+    "reference-answers.md:61": {
+      "line_sha256": "048694dd9a384e3c5c5bb771651c292ebe8f89524ea00f1ac5933912c1e697fa",
+      "line_text": "## Глава 2. Инженерия контекста {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:7": {
       "line_sha256": "92e4424e713c560d64a746b7a828a546f99c38eebf7326f44de811ec8639c6ad",
       "line_text": "## Глава 1. Введение в AI-агентов {.unnumbered}",
       "kind": "heading"
-    },
-    "reference-answers.md:75": {
-      "line_sha256": "f269536854fec772ec6f26c3a3fbc2aba6e43a21be75cba0617687731ac0133c",
-      "line_text": "> Следует сохранить сведения о людях, времени, организациях, связях, ключевых доказательствах и нерешённых вопросах, а также без изменений оставить идентификаторы, используемые для поиска исходных дан",
-      "kind": "inline"
-    },
-    "reference-answers.md:81": {
-      "line_sha256": "a6833728701680f4a82071dafd12af04257db16426e40bb2b239f8c8e7973698",
-      "line_text": "> Например, после принятия вызова A исполнитель дважды доставил одно и то же уведомление «A принят». При объединении по идентификатору вызова два уведомления расходуют бюджет только один раз. Если бюд",
-      "kind": "inline"
     }
   },
   "allowed_inline": []
