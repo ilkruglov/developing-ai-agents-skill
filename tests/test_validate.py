@@ -73,41 +73,22 @@ def first_code_line(lines: list[str], prefix: str) -> int:
 
 
 # Файлы скилла, ещё не переписанные под издание 3.1: они ссылаются на строки
-# издания 2.0. Инструкция — в is_pending_content_error.
-PENDING_FILES = frozenset(
-    f"{SKILL_DIRECTORY}/{name}"
-    for name in (
-        "SKILL.md",
-        "references/source-map.md",
-        "references/patterns.md",
-        "references/cheatsheet.md",
-        "references/antipatterns.md",
-        "references/glossary.md",
-        "references/playbooks/build-evals.md",
-        "references/playbooks/design-agent.md",
-        "references/playbooks/diagnose-trace.md",
-        "references/playbooks/harness-review.md",
-        "references/playbooks/memory-design.md",
-        "references/playbooks/multi-agent-choice.md",
-        "references/playbooks/realtime-latency.md",
-        "references/templates/agent-design.md",
-        "references/templates/eval-plan.md",
-        "references/templates/harness-spec.md",
-        "references/templates/memory-policy.md",
-        "references/templates/tool-contract.md",
-        "references/templates/trace-diagnosis.md",
-    )
-)
+# издания 2.0. Инструкция — в is_pending_content_error. После этапа 3 список
+# пуст: прежнее содержимое переписано или удалено. Механизм остаётся до
+# этапа 5, пока репозиторий не проходит валидацию без набора v4.
+PENDING_FILES: frozenset[str] = frozenset()
 # Путь файла скилла в тексте ошибки: конспект, «referenced in» и т. п.
 SKILL_FILE = re.compile(re.escape(f"{SKILL_DIRECTORY}/") + r"[^\s:;)]+")
 
 
-def is_pending_content_error(error: str) -> bool:
+def is_pending_content_error(
+    error: str, pending: frozenset[str] = PENDING_FILES
+) -> bool:
     """Ошибка файла скилла, который ещё не переписан под издание 3.1.
 
     Выпуск 0.9.0 переписывает содержимое скилла по этапам, и до конца работ
     репозиторий целиком валидацию не проходит. Ошибка ожидаема, только если все
-    файлы скилла, которые она называет, есть в PENDING_FILES; отдельно ожидаемо
+    файлы скилла, которые она называет, есть в pending; отдельно ожидаемо
     отсутствие набора сценариев v4 до этапа 5.
 
     Этап, который переписал или удалил файл, убирает его из PENDING_FILES.
@@ -119,7 +100,7 @@ def is_pending_content_error(error: str) -> bool:
     if error == f"missing required file: {ACTIVE_BENCHMARK}":
         return True
     files = SKILL_FILE.findall(error)
-    return bool(files) and all(path in PENDING_FILES for path in files)
+    return bool(files) and all(path in pending for path in files)
 
 
 def pending_files_with_source_line(
@@ -143,11 +124,12 @@ def pending_files_with_source_line(
 
 
 class PendingContentFilterTests(unittest.TestCase):
-    """Фильтр ожидаемых ошибок пропускает только файлы из PENDING_FILES."""
+    """Фильтр ожидаемых ошибок пропускает только файлы из списка pending."""
 
-    # Пример файла, который остаётся в PENDING_FILES до этапа 3: конспекты
-    # глав из списка убирает этап 2.
-    PENDING_FILE = f"{SKILL_DIRECTORY}/references/patterns.md"
+    # PENDING_FILES после этапа 3 пуст, поэтому фильтр проверяется на своём
+    # списке из одного условного файла.
+    PENDING_FILE = f"{SKILL_DIRECTORY}/references/pending-example.md"
+    PENDING = frozenset({PENDING_FILE})
     NEW_PLAYBOOK = f"{SKILL_DIRECTORY}/references/playbooks/context-design.md"
 
     def test_passes_errors_of_files_pending_rewrite(self) -> None:
@@ -162,13 +144,13 @@ class PendingContentFilterTests(unittest.TestCase):
             ),
             (
                 "source anchor out of range: references/source-book/chapter7.md:904 "
-                f"(file has 887 lines; referenced in {SKILL_DIRECTORY}/SKILL.md)"
+                f"(file has 887 lines; referenced in {self.PENDING_FILE})"
             ),
             f"section title mismatch: {self.PENDING_FILE}:12: entry",
             f"missing required file: {ACTIVE_BENCHMARK}",
         ):
             with self.subTest(error=error):
-                self.assertTrue(is_pending_content_error(error))
+                self.assertTrue(is_pending_content_error(error, self.PENDING))
 
     def test_rejects_errors_of_rewritten_or_new_files(self) -> None:
         new_chapter = f"{SKILL_DIRECTORY}/references/chapters/ch00-preface.md"
@@ -189,7 +171,7 @@ class PendingContentFilterTests(unittest.TestCase):
             "missing required file: README.md",
         ):
             with self.subTest(error=error):
-                self.assertFalse(is_pending_content_error(error))
+                self.assertFalse(is_pending_content_error(error, self.PENDING))
 
     def test_pending_files_exist(self) -> None:
         # Удалённый или переименованный файл убирают из списка вместе с ним.

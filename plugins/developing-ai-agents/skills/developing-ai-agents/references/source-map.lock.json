@@ -21,11 +21,6 @@
       "line_text": "## Совместная эволюция модели и AI-агента {.unnumbered}",
       "kind": "heading"
     },
-    "chapter1.md:13": {
-      "line_sha256": "513fc18e33cc502042ff01df8668694804fb8bc6ac481becd0566e0540101f53",
-      "line_text": "- **LLM — мозг агента**, отвечающий за понимание задачи, планирование шагов и выбор действий. Предобучение даёт модели языковые способности и знания о мире, а постобучение дополнительно формирует таки",
-      "kind": "inline"
-    },
     "chapter1.md:130": {
       "line_sha256": "386e366b483cad79ffe65ef4d6e9c98c5267b71209b8c99c425eb13a893df055",
       "line_text": "### LLM: мозг AI-агента",
@@ -41,11 +36,6 @@
       "line_text": "#### Механизмы обучения агента: от адаптации к контексту до устойчивого обновления",
       "kind": "heading"
     },
-    "chapter1.md:164": {
-      "line_sha256": "d61818f01f87fe98e3250cb2bd19233b2a86f51d0086d8bb77bdbd3fa29e3f79",
-      "line_text": "Один и тот же сбой можно сначала использовать для исправления текущей операции, а затем оформить как проектную документацию, доступную следующему агенту. Если ошибки одного типа неоднократно возникают",
-      "kind": "inline"
-    },
     "chapter1.md:166": {
       "line_sha256": "19dcf79cf49554f879f8f4345a9a525daaab558148853023e9ca7f48570f3189",
       "line_text": "### Контекст: текущее поле принятия решений AI-агента",
@@ -56,11 +46,6 @@
       "line_text": "### Цикл ReAct",
       "kind": "heading"
     },
-    "chapter1.md:266": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter1.md:3": {
       "line_sha256": "44222723cbe0e1f66e3b1412af4fb8d9d28dad6bcb6a3dd221bcba4cec5ad3d0",
       "line_text": "# Введение в AI-агентов",
@@ -70,21 +55,6 @@
       "line_sha256": "b0e5f21a5da778391a6de6021ee9d8970846090acd335a00aca21b2fe33c00c6",
       "line_text": "## Инженерия Harness: конкурентоспособность за пределами модели",
       "kind": "heading"
-    },
-    "chapter1.md:324": {
-      "line_sha256": "264d5177c005db61c0e13ddc65d59350aeebf14017a8ba6355989a66628dfd8e",
-      "line_text": "Генерация фразы моделью и изменение состояния платёжной системой — две разные операции, каждую из которых необходимо проверять отдельно. Современные LLM используют коннекционистский подход на основе н",
-      "kind": "inline"
-    },
-    "chapter1.md:344": {
-      "line_sha256": "b9331e86b01f743281462aceb1a96153e23bd36cafaa7375b5c11914449f5845",
-      "line_text": "| **Constrain (ограничения)** | Предоставление возможностей по принципу минимальных привилегий и проверка операции, параметров и границ авторизации перед выполнением | Область доступа к файлам, верхни",
-      "kind": "inline"
-    },
-    "chapter1.md:375": {
-      "line_sha256": "fe588df651ece926aca352b972d052a2f8e7b278f34a5d4c2be21e4fd41ea7aa",
-      "line_text": "            result = Harness.correct(call, result, verdict)",
-      "kind": "inline"
     },
     "chapter1.md:395": {
       "line_sha256": "987627b491f49932acf56af89ab66ddca0a8c23dcaba73ff9c0baa4f9d8dad46",
@@ -116,20 +86,10 @@
       "line_text": "#### Режим рабочего процесса: предопределённая оркестрация",
       "kind": "heading"
     },
-    "chapter1.md:469": {
-      "line_sha256": "490fee40979024b8094ad91af8d8ebbfc36329b721724e6d802bdf56ccfa6346",
-      "line_text": "1. **Проверить личность пользователя**: подтвердить учётную запись и полномочия на выполнение операции через службу идентификации.",
-      "kind": "inline"
-    },
     "chapter1.md:501": {
       "line_sha256": "db75691348ba9b18fdd30d391a7b7170494ebd71922f083f8d7d47f0c8e2c20e",
       "line_text": "#### Автономный AI-агент: динамическое принятие решений",
       "kind": "heading"
-    },
-    "chapter1.md:509": {
-      "line_sha256": "a19cb133acfeecefcf436ee0e589b653ae9a9a4cfced484285a7e871ed46eaff",
-      "line_text": "![Рисунок 1-6. Цикл выполнения автономного AI-агента](images/revised/fig1-6.svg)",
-      "kind": "inline"
     },
     "chapter1.md:513": {
       "line_sha256": "02fbf1fdf96a510ee0c5da8d0e9940d868d9daeb6533b9e8e061ba233d55e8cf",
@@ -181,11 +141,6 @@
       "line_text": "## Современный AI-агент = LLM + контекст + инструменты",
       "kind": "heading"
     },
-    "chapter10.md:114": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
     "chapter10.md:117": {
       "line_sha256": "0f3f5cfa23dda18400440d0c3a7d42a9402f2e433b61e03a5ad73e57fbee762d",
       "line_text": "## Мультиагентное взаимодействие без общего контекста",
@@ -201,11 +156,6 @@
       "line_text": "### Файловая система с точки зрения AI-агента",
       "kind": "heading"
     },
-    "chapter10.md:149": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter10.md:17": {
       "line_sha256": "557fa471a536897624e75712ef72088d25cb8680dd5187a63980f930f451d424",
       "line_text": "### Аспект 1: общий ли контекст",
@@ -216,11 +166,6 @@
       "line_text": "### Коммуникация и управление между AI-агентами",
       "kind": "heading"
     },
-    "chapter10.md:186": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter10.md:211": {
       "line_sha256": "ef707487c3b73f52a771e9807f66b37b0bb2ed2463c982d77df0e9387c4d9ffc",
       "line_text": "### Одноранговое взаимодействие: взаимная проверка и итеративное улучшение",
@@ -230,11 +175,6 @@
       "line_sha256": "243dcd2eae084c892356d1fea3226924454aaf60f2ee74c897da3dfa130f9d02",
       "line_text": "#### Инженерия циклов",
       "kind": "heading"
-    },
-    "chapter10.md:222": {
-      "line_sha256": "128d685d6d4819f3b773f255c345cd319a0199dd99937c3d784ef962bee8100e",
-      "line_text": "- **Преждевременный отказ после неудачи на одном пути.** Продавец может потребовать отправить материалы через форму или получить вложения по указанному адресу электронной почты. Получив такой ответ, м",
-      "kind": "inline"
     },
     "chapter10.md:249": {
       "line_sha256": "0105dc7388d20898fecaa61c1d02bf4a6bee6311c179eb47f162d1493e3d38a9",
@@ -266,20 +206,10 @@
       "line_text": "### Режим управляющего: централизованная координация",
       "kind": "heading"
     },
-    "chapter10.md:322": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter10.md:35": {
       "line_sha256": "e787512f6ec3da914edb6a3cc7f13118bba5dcc29c03641b821ffa7739825fa8",
       "line_text": "### Аспект 2: топология взаимодействия",
       "kind": "heading"
-    },
-    "chapter10.md:36": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter10.md:457": {
       "line_sha256": "d39201b6b5b05b891346f262c7027882c626bb04984e7c8c65c466b037d7bd66",
@@ -291,25 +221,10 @@
       "line_text": "## Когда несколько AI-агентов превосходят одного агента",
       "kind": "heading"
     },
-    "chapter10.md:48": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter10.md:489": {
-      "line_sha256": "2ac7b582ce8c0921929f01062907243dc9a926442622e634b184239299a0efbd",
-      "line_text": "**OpenAI Swarm: передача управления посредством handoff.** В Swarm для ролей настраиваются инструкции и инструменты. После вызова ролью настроенной функции передачи среда выполнения переключается на ц",
-      "kind": "inline"
-    },
     "chapter10.md:511": {
       "line_sha256": "91678442559e3b213c1101ec6649b03bcd5fb265b90acd3b8a4c6f933198c24d",
       "line_text": "### Межорганизационное взаимодействие: протокол A2A",
       "kind": "heading"
-    },
-    "chapter10.md:52": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter10.md:544": {
       "line_sha256": "92f1e0b29aae572214a7eafca24f8be2827f6ce9221cd74c828509e7d92e0f96",
@@ -331,11 +246,6 @@
       "line_text": "### Режим отказа 3: однородная конвергенция",
       "kind": "heading"
     },
-    "chapter10.md:579": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter10.md:584": {
       "line_sha256": "95ff6d3cab3bff81b8f9ed4d2d73a8986df42bbfd8d8c55f424f1ca50a0394c8",
       "line_text": "### Режим отказа 4: споры об обязанностях и конфликт целей",
@@ -346,11 +256,6 @@
       "line_text": "### Режим отказа 5: неуправляемый цикл",
       "kind": "heading"
     },
-    "chapter10.md:599": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter10.md:604": {
       "line_sha256": "86979dbb43d6c2d294ae4b2dd2e006fb02da61c853a28d50dc20fba3ddd27b81",
       "line_text": "### Режим отказа 6: долг понимания и когнитивная капитуляция",
@@ -360,11 +265,6 @@
       "line_sha256": "2c133b6a7a421ecab600584e807fff98e78c20a7fc30a0104413af2f15d87403",
       "line_text": "## Общество AI-агентов",
       "kind": "heading"
-    },
-    "chapter10.md:615": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter10.md:622": {
       "line_sha256": "c8e46cffb387022fa872862eb19be4ad2e7dc4a96128c1470e66c5fe2e5fb9a2",
@@ -406,20 +306,10 @@
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
     },
-    "chapter10.md:77": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter10.md:86": {
       "line_sha256": "a272c08f564a2bfd282d2784895c08147f7fddcaf599a7bcfbc0a17b759865b4",
       "line_text": "## Мультиагентное взаимодействие с общим контекстом",
       "kind": "heading"
-    },
-    "chapter10.md:89": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter2.md:1001": {
       "line_sha256": "9171c7a1c912830c67682e67d57eb6a4c82868516cb6e0b1c0dafb17e6d7dce7",
@@ -441,11 +331,6 @@
       "line_text": "### Компромиссы между сжатием и KV-кэшем",
       "kind": "heading"
     },
-    "chapter2.md:1069": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter2.md:1072": {
       "line_sha256": "f4516211b51195badb2877ae84472fa6c6e17fb272bc51616a34b8f6bc55874d",
       "line_text": "### Многоуровневый механизм сжатия промышленного уровня",
@@ -455,11 +340,6 @@
       "line_sha256": "fffabc02e86eecb41dfc10348f119255d443eee788fe3e4548601d70c352cbf6",
       "line_text": "### Принципы проектирования стратегии сжатия",
       "kind": "heading"
-    },
-    "chapter2.md:1092": {
-      "line_sha256": "c44ecf1da944394bfc56764d5f5b9123b1c4c5f69d87a7d571c6fab291c2118e",
-      "line_text": "- **Организуйте содержимое вокруг последующих вопросов**. Для задачи «найти список соучредителей» требуется полный охват людей, а для задачи «изучить биографию человека» — опыт, хронология и источники",
-      "kind": "inline"
     },
     "chapter2.md:1097": {
       "line_sha256": "c5a0341ad57097a00a3eeaa7e2e55f2a0842d6dc2131b51b6946d134f794a26f",
@@ -486,11 +366,6 @@
       "line_text": "# Инженерия контекста",
       "kind": "heading"
     },
-    "chapter2.md:372": {
-      "line_sha256": "f1b901847390b0ed7e374e7c1e464ec17b46a427c487a5ad6cbd2906405083d5",
-      "line_text": "```",
-      "kind": "inline"
-    },
     "chapter2.md:407": {
       "line_sha256": "c024d7f75111888a9e3188b813cffc3edaecd99fe2e2146c73f82e521bad692e",
       "line_text": "### Состав контекста с точки зрения API",
@@ -500,11 +375,6 @@
       "line_sha256": "9fb1e2060f9eb7ffbbc7ee6d5a8036df0e3222dd150f2ecc0c8cadc316a485f3",
       "line_text": "## Как AI-агент вызывает большую языковую модель: структура контекста API",
       "kind": "heading"
-    },
-    "chapter2.md:437": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
     },
     "chapter2.md:454": {
       "line_sha256": "811ced979c9ebd42839a3cf7eaf1f9319f0d364015fd0f63a18afe7f0c9add5d",
@@ -526,11 +396,6 @@
       "line_text": "### Принцип работы и ограничения KV-кэша",
       "kind": "heading"
     },
-    "chapter2.md:562": {
-      "line_sha256": "ec44833be9ef436a5c9a5364b6e729248fc236846dac862eed39d39fc4c4ac5b",
-      "line_text": "**Почему изменение входных данных влияет на последующий кэш?** Слои Transformer последовательно обрабатывают скрытые представления, причём у каждого слоя есть собственные K и V. После вычисления внима",
-      "kind": "inline"
-    },
     "chapter2.md:584": {
       "line_sha256": "205b6aa3ae0e6cdb7f84a8beb3f7afba0fb7b0711132bd8a9d944d775ab2be38",
       "line_text": "### KV-кэш и Prompt Cache: два уровня кэширования",
@@ -540,11 +405,6 @@
       "line_sha256": "ca04019f23396bbbff5010655a1898db1d0972b04c3831559a0465a99fb7365c",
       "line_text": "### Кэш как архитектурное ограничение",
       "kind": "heading"
-    },
-    "chapter2.md:604": {
-      "line_sha256": "56c8c8bc30d78959ae3da66fcb4d4a5b79caf43b73ef6a5d15543e40bd4c54ad",
-      "line_text": "**Сохранение рассуждений также требует соблюдения ограничений протокола.** Конкретным примером служит механизм preserved thinking в Claude. Согласно документации, он применяется для защиты от дистилля",
-      "kind": "inline"
     },
     "chapter2.md:614": {
       "line_sha256": "92b179e79dcd4aff7b2af61e354c4d99e5c23395ae867c3863e936be1a12d60b",
@@ -596,25 +456,10 @@
       "line_text": "### Проектирование определений инструментов",
       "kind": "heading"
     },
-    "chapter2.md:732": {
-      "line_sha256": "e90bd279936e23d11dc97cfa264da0f193409bed931a7a5667556aa1caf3741e",
-      "line_text": "Определение инструмента — это руководство по его использованию для агента. По названию и описанию модель должна определить, когда вызывать инструмент, а затем заполнить запрос в соответствии со структ",
-      "kind": "inline"
-    },
     "chapter2.md:762": {
       "line_sha256": "5dd8710baff907ee1ccd7b7fb6118bc8edbd40435a7c09b81f37c6c15b78cc4c",
       "line_text": "### Инъекция в промпт: основная угроза безопасности контекста",
       "kind": "heading"
-    },
-    "chapter2.md:767": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter2.md:778": {
-      "line_sha256": "f2fdfdd9e90682ace7c47fe77b67c26a1939e0125a404b6b62e2ea6b8b96fef7",
-      "line_text": "[^ch2-injection-defense]: Anthropic, How we contain Claude across products.",
-      "kind": "inline"
     },
     "chapter2.md:790": {
       "line_sha256": "f792376ae9c589e07fb099354ed50f656cd007648a6b9083d2d662a140ab842a",
@@ -625,11 +470,6 @@
       "line_sha256": "f465393079c8fa081146b2ec89b79704b99508aac97fb79813979ef172669b73",
       "line_text": "### Skills: компонуемые единицы предметных компетенций",
       "kind": "heading"
-    },
-    "chapter2.md:816": {
-      "line_sha256": "64c44118a16661e5d787fe52d11aeaa8096354d1a220b4a2209df897c1dcc09e",
-      "line_text": "[^ch2-codex-skills]: OpenAI, Build skills; реализация Skills в общедоступном репозитории OpenAI Codex.",
-      "kind": "inline"
     },
     "chapter2.md:819": {
       "line_sha256": "9bc4238903f90808b1b5e89b5f22337b87a7b59ebc99b8d1b0f8528a0242abe0",
@@ -646,11 +486,6 @@
       "line_text": "### Связь Skills с инструментами",
       "kind": "heading"
     },
-    "chapter2.md:860": {
-      "line_sha256": "a1bb2e6c4f4f02a5f86bbbbcc8b18ac79b0cce2266b768ca04603377271c8eed",
-      "line_text": "> **Эксперимент 2-6 ★★: создание презентации из научной статьи с помощью Agent Skills**",
-      "kind": "inline"
-    },
     "chapter2.md:876": {
       "line_sha256": "0f74f740e1731aec3db5799f2522a281f6da69fd253578b2ba368e40ceb06f44",
       "line_text": "## Панель состояния AI-агента: улучшение управления траекторией агента с помощью метаданных",
@@ -666,45 +501,20 @@
       "line_text": "## Контекст: применение возможностей модели к конкретной задаче",
       "kind": "heading"
     },
-    "chapter2.md:911": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
     "chapter2.md:918": {
       "line_sha256": "ae2d1fdeb971cf2eced05e984c758039db9c082a2963a67d5de6b137c259782f",
       "line_text": "### Состав панели состояния агента",
       "kind": "heading"
-    },
-    "chapter2.md:923": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter2.md:930": {
       "line_sha256": "9623ede1681977eb745c925e0ad10998d3b0387d746acea55965c20bee3ebec4",
       "line_text": "### Конкретное положение панели состояния агента в контексте",
       "kind": "heading"
     },
-    "chapter2.md:954": {
-      "line_sha256": "c3567b384d68b5a7960fbda74015829b105d81c2d4062f7eb69bb602f9e1f0c3",
-      "line_text": "      - TODO: [1] Cancel plan (in_progress)",
-      "kind": "inline"
-    },
     "chapter2.md:963": {
       "line_sha256": "0f8e31e4b6bb0ebd2aa48e0e3fed370e0e9a93369734f7284ae35496cc46e925",
       "line_text": "### Два способа обновления состояния и их влияние на кэш",
       "kind": "heading"
-    },
-    "chapter2.md:97": {
-      "line_sha256": "f1b901847390b0ed7e374e7c1e464ec17b46a427c487a5ad6cbd2906405083d5",
-      "line_text": "```",
-      "kind": "inline"
-    },
-    "chapter2.md:994": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter2.md:997": {
       "line_sha256": "9693c0114dba1ac4aa0214d47a7db476ae1cce78cee33cccb4d967c86fcc1349",
@@ -721,11 +531,6 @@
       "line_text": "## Система памяти пользователя",
       "kind": "heading"
     },
-    "chapter3.md:17": {
-      "line_sha256": "c144ee7c3b91cf127db1837112fe1e08222cf9ea4c89333a759fc98d2b62e1fc",
-      "line_text": "Рассмотрим также авиабилеты. Если пользователь скажет: «В прошлый раз билет за 1250 оказался дороже, чем я ожидал», система может сохранить как минимум предложенную тогда цену, имевшийся бюджет, обсто",
-      "kind": "inline"
-    },
     "chapter3.md:206": {
       "line_sha256": "38b32a058e4acd0cb922d24ee2e68a6b97a8ca7c6d7d711cd0e9d8d34d673162",
       "line_text": "### Когнитивно-научные основы пользовательской памяти",
@@ -735,16 +540,6 @@
       "line_sha256": "7f2676e528bd4f95ddd9039b13cd76e5937ff3aedad9c61e7251e1e867a25c1b",
       "line_text": "### Примеры фреймворков памяти",
       "kind": "heading"
-    },
-    "chapter3.md:235": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter3.md:247": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter3.md:264": {
       "line_sha256": "66d5704b09c55adfdd807f51df61718196e7d1e604eb85ffbb0700f6a6481a30",
@@ -781,11 +576,6 @@
       "line_text": "#### От Word2Vec к контекстно-зависимым представлениям",
       "kind": "heading"
     },
-    "chapter3.md:389": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter3.md:390": {
       "line_sha256": "db170e7b17bb5b753ac53daada15d03bdb10c579c52a53b9810085424549b22d",
       "line_text": "### Разреженное представление: от ключевых слов к оценке релевантности",
@@ -800,11 +590,6 @@
       "line_sha256": "0ac037d9b2af337e34439a96d46bacb091b61a890bdfa3edbcd19b4ad3c292ff",
       "line_text": "### Гибридный поиск: объединение результатов двух методов с последующим переранжированием",
       "kind": "heading"
-    },
-    "chapter3.md:47": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter3.md:486": {
       "line_sha256": "6512b7e37726ccb2d92a7d97d9bbe101d1cf1cb1bbd681e6f0bda8c3cc90ad2e",
@@ -826,11 +611,6 @@
       "line_text": "### Файловая парадигма: организация знаний с помощью структуры каталогов",
       "kind": "heading"
     },
-    "chapter3.md:548": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter3.md:575": {
       "line_sha256": "356bb400947837b85d22d1d65430d51da96745457b6aaa00866c523c07ce8799",
       "line_text": "### Как должны обновляться знания",
@@ -845,11 +625,6 @@
       "line_sha256": "a19b869577fd42bb83f6398b515769a12b05ce90bf9d7940f55e3513566455db",
       "line_text": "#### Периодическая реорганизация пользовательской памяти и базы знаний",
       "kind": "heading"
-    },
-    "chapter3.md:600": {
-      "line_sha256": "6cb8fcad0892def9aaab3acda56b4112a9ca5a77fb58318025c4eaea63c1820a",
-      "line_text": "После множества локальных обновлений один и тот же факт может оказаться разбросан по нескольким файлам, а старые и новые формулировки — существовать одновременно. Периодическая реорганизация выявляет ",
-      "kind": "inline"
     },
     "chapter3.md:614": {
       "line_sha256": "e045edb0387590664992025dfe9a6efa2a36a774e08244e5194c9150a955c28b",
@@ -881,55 +656,25 @@
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
     },
-    "chapter3.md:76": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
     "chapter3.md:85": {
       "line_sha256": "62bfc8e073120f035c7a9b159d138975b358168bd0cdef68514d14990e2fbed0",
       "line_text": "### Иерархия памяти",
       "kind": "heading"
-    },
-    "chapter3.md:92": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter3.md:97": {
       "line_sha256": "5f2188476ce79b48f6dbf1fbc8441529a30c3a3e7f9c1fdc8e004679a3b1c5da",
       "line_text": "### Четыре формата хранения пользовательской памяти",
       "kind": "heading"
     },
-    "chapter4.md:104": {
-      "line_sha256": "8fdaeffbc3fc984ec4dd524238fd9fdb86ca55b4557da3bffcdaa104515de441",
-      "line_text": "[^ch4-tool-examples]: Anthropic, *Introducing advanced tool use on the Claude Developer Platform*, 24 ноября 2025 года, раздел Tool Use Examples.",
-      "kind": "inline"
-    },
     "chapter4.md:108": {
       "line_sha256": "daad631e905822be7670de48bf4e0a39614cac06ec0dcd86d9b9b047fb957538",
       "line_text": "### Точность передачи параметров",
       "kind": "heading"
     },
-    "chapter4.md:11": {
-      "line_sha256": "2eab091469381397f4986f4fd0f931fc8d2a245f7eb288ee6091453fab3fa5a4",
-      "line_text": "Рассмотрим проверку электронной почты. Модель выбирает следующее действие, Harness проверяет параметры и разрешения и отправляет запрос, а почтовый сервис непосредственно читает или записывает данные.",
-      "kind": "inline"
-    },
     "chapter4.md:120": {
       "line_sha256": "9c1ac499b10642cceeb72aab6bda31bd3c8cdd645fb024042a21374a6e77e326",
       "line_text": "## Экосистема инструментов: MCP и Skill Hub",
       "kind": "heading"
-    },
-    "chapter4.md:137": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter4.md:141": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter4.md:165": {
       "line_sha256": "356ce2d9e975365eae9b087f1d39b19965f51301fddbd804190d3a80a233fef0",
@@ -946,11 +691,6 @@
       "line_text": "### Нативное для модели активное обнаружение инструментов",
       "kind": "heading"
     },
-    "chapter4.md:230": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
     "chapter4.md:237": {
       "line_sha256": "cfd0d7a726fbf71be929b8a4dc9382bee261b7180fc9c1a48bc5c5a209dcdd11",
       "line_text": "### Skills: обнаружение инструментов как «обращение по мере необходимости»",
@@ -960,11 +700,6 @@
       "line_sha256": "98e281e1759b18b87ecf11815ca08a2240c5dd8eca8c1d567ca8e55d1fcd2301",
       "line_text": "## Инструменты восприятия",
       "kind": "heading"
-    },
-    "chapter4.md:282": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
     },
     "chapter4.md:285": {
       "line_sha256": "365cd7565d48e30c2e362f4b108daefac63e3052f7d885ac5a70b8b183c3e12b",
@@ -1000,21 +735,6 @@
       "line_sha256": "c42f3967aa3b810f1f3085b987e24b89962dfe13b594c72649ba8e1ebf08fc49",
       "line_text": "## Общие принципы проектирования инструментов",
       "kind": "heading"
-    },
-    "chapter4.md:38": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter4.md:398": {
-      "line_sha256": "7b190cc4b31adb654f666a95c591ddf6726f3330f648f29dac9932a24bc55a32",
-      "line_text": "- Сохранить последние 50 строк с итоговым состоянием или последней ошибкой.",
-      "kind": "inline"
-    },
-    "chapter4.md:42": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter4.md:43": {
       "line_sha256": "87a649be02bbd0a34dac747bec412d3fcadf272fa4b727586de5c5f15c1beadf",
@@ -1056,11 +776,6 @@
       "line_text": "## Coding-агент",
       "kind": "heading"
     },
-    "chapter5.md:134": {
-      "line_sha256": "1b82b0c8592e04b0711ea3f1c0bbfca1816b68a61e9a599995bd4d49bb76efff",
-      "line_text": "Таблица 5-1. Четыре квадранта ясности задачи и автоматизации проверки",
-      "kind": "inline"
-    },
     "chapter5.md:15": {
       "line_sha256": "b05e14f3b20d7f5c542e53f121aae9ad864e88ed5c96b7b0fc0f65058e5c60d9",
       "line_text": "### Написание кода — базовая способность AI-агента",
@@ -1070,26 +785,6 @@
       "line_sha256": "4481cb19dc3b720ace0b66bcf0c915d55cd71ae6cb05d6272d2140ab2133814c",
       "line_text": "### Восстановление после сбоев и ошибок",
       "kind": "heading"
-    },
-    "chapter5.md:17": {
-      "line_sha256": "2003aa8e170e70bba8d1c1cfcf07fbfd931cf104240a0c43b0522c4b15008a10",
-      "line_text": "**Автор считает генерацию кода базовой способностью универсального агента.** Математические вычисления можно поручить решателю, для обработки данных можно вызвать программную библиотеку, а повторяющие",
-      "kind": "inline"
-    },
-    "chapter5.md:181": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter5.md:196": {
-      "line_sha256": "941bcf61f56193ee876d21b828400da1aeea7c62732fa52bc634e02d548f642b",
-      "line_text": "3. **Информирование о ходе восстановления.** Во время автоматического восстановления можно показывать сообщения «Повторная попытка» или «Переключение сервиса», сохраняя в журнале каждую ошибку. После ",
-      "kind": "inline"
-    },
-    "chapter5.md:200": {
-      "line_sha256": "14d8d89d2fca955fbf04682277f09b5432d5c918d90674c5aa2345a8a3f1f93e",
-      "line_text": "Ошибки инструментов могут передаваться в контекст как структурированные результаты. Например, можно вернуть имя отсутствующего инструмента, ошибочное поле и допустимые значения, чтобы модель могла исп",
-      "kind": "inline"
     },
     "chapter5.md:232": {
       "line_sha256": "b28000a34dfb11a5cef13feb58fc60e42c4d92b622f3de21faea34ea0ccb2e4b",
@@ -1111,20 +806,10 @@
       "line_text": "### Инструменты редактирования файлов в Coding-агенте",
       "kind": "heading"
     },
-    "chapter5.md:336": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter5.md:341": {
       "line_sha256": "047939e4c407f45e0e587e257a36b7b9a748a148b9a3096c5ae0c73a85569eb3",
       "line_text": "### Безопасность Coding-агента",
       "kind": "heading"
-    },
-    "chapter5.md:378": {
-      "line_sha256": "f78c2ba9792eb6a2b64c7acd93f2c01a779b0491758134b03f344e4a88468d89",
-      "line_text": "[^ch5-sandbox]: Anthropic, *Making Claude Code more secure and autonomous with sandboxing* и *How we contain Claude across products* — материалы о границах файловой системы, сети и изоляции продуктов.",
-      "kind": "inline"
     },
     "chapter5.md:381": {
       "line_sha256": "f8bdf3d6be87f1b6122c42920153784932b50f17757e961a9ae4f4f6815c87ea",
@@ -1156,11 +841,6 @@
       "line_text": "### Код как системный адаптер",
       "kind": "heading"
     },
-    "chapter5.md:65": {
-      "line_sha256": "d643eccd31a36f8b41ad23722456813c587125c67c194219cc635489aab1fec7",
-      "line_text": "Промежуточные результаты полезны и в другом случае: если пользователь задаст связанный вопрос, работу можно продолжить с подходящего шага. Исследовательское подразделение Microsoft продемонстрировало ",
-      "kind": "inline"
-    },
     "chapter5.md:666": {
       "line_sha256": "36b6cc8f7088ae29b8d7bfd745c8a0f508cdbf032b1dc5c9fe5719addb57f059",
       "line_text": "### Код как генеративный UI",
@@ -1186,30 +866,15 @@
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
     },
-    "chapter6.md:105": {
-      "line_sha256": "25b9381e2be4fe2bc0a242f8c29238ee51c437179ef67863a265db03ceb8cd39",
-      "line_text": "Мгновенные сообщения, SMS, электронная почта, телефонные звонки и push-уведомления приложений подходят для разных степеней срочности и форм содержимого. Агент может выбирать канал с учётом срочности, ",
-      "kind": "inline"
-    },
     "chapter6.md:111": {
       "line_sha256": "6023e1d326bad83368d929db7d5acb14fd4ad40036d6c10817e17174b40e4b3a",
       "line_text": "### Виртуальная идентичность и изолированная среда выполнения",
       "kind": "heading"
     },
-    "chapter6.md:119": {
-      "line_sha256": "b1bae1b932f78e9aeb1efe1dff3116784cabedafc529580e58d9448b71a2526a",
-      "line_text": "Когда автор, находясь в Пекине, перевыпускал кредитную карту американского банка, Pine связался с банком, организовал срочный перевыпуск карты и добился отмены комиссии за срочность в размере 15 долла",
-      "kind": "inline"
-    },
     "chapter6.md:135": {
       "line_sha256": "6989e61a4cfa13c0c25cc4e097cbb67e8f094adf7be7e1cbe16f2506eb2f0aff",
       "line_text": "### Уровень приёма: разные источники, единое событие",
       "kind": "heading"
-    },
-    "chapter6.md:206": {
-      "line_sha256": "94dc7a48a82bb3accbfa22e104065d72239dbc1e7cd2a345e420e8100e624377",
-      "line_text": "- **Обратное давление.** Источники, из которых данные извлекаются, можно опрашивать медленнее, оставляя накопившиеся события в источнике. Источники с push-доставкой нельзя попросить приостановиться, п",
-      "kind": "inline"
     },
     "chapter6.md:221": {
       "line_sha256": "af0119d7238cbd769efa5fb489a7bd0a21ab6ba739f1df2bb851cb20a39e5483",
@@ -1221,45 +886,15 @@
       "line_text": "### Построение базового цикла на основе почтовых событий",
       "kind": "heading"
     },
-    "chapter6.md:280": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "chapter6.md:285": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter6.md:288": {
       "line_sha256": "d977c5de19fdf2649e8700c79a34371a1bb2eecb19257c3b6b960a013b754425",
       "line_text": "### Совместимость при отсутствии встроенной поддержки асинхронности",
       "kind": "heading"
     },
-    "chapter6.md:299": {
-      "line_sha256": "1da7a7ed04908e28c1be303d511bc762d9860ca0ed775f90fcafb2f693e54c7d",
-      "line_text": "4. **Упорядочивать сообщения после прерывания.** Если продолжение в процессе выполнения не поддерживается, следует отменить незавершённую генерацию, сохранить подтверждённые завершённые сообщения и со",
-      "kind": "inline"
-    },
     "chapter6.md:3": {
       "line_sha256": "119a0c7090f0adad7ee9f71c59db1c735704b7b9b9b1308c74e09149a124387d",
       "line_text": "# Взаимодействие: расширение пространства наблюдений и действий",
       "kind": "heading"
-    },
-    "chapter6.md:31": {
-      "line_sha256": "9eb156ebf7c45117662bd8e20221082f10a68135abb50e2eeb2199dfa32e1002",
-      "line_text": "| Доли секунды — секунды | Computer Use | Экран непрерывно меняется | После действия состояние интерфейса запрашивается заново |",
-      "kind": "inline"
-    },
-    "chapter6.md:323": {
-      "line_sha256": "95b5d6a93f495f60f6662f0d1a1ebb99d41f096f6dc447713321de1969244a73",
-      "line_text": "В сводке пакета можно указать: «1 результат инструмента, 2 сообщения пользователя, 1 системное напоминание». Среда выполнения дополнительно связывает события с ограничениями задачи: условие по региону",
-      "kind": "inline"
-    },
-    "chapter6.md:337": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
     },
     "chapter6.md:339": {
       "line_sha256": "d80d29d1205eb75b98c66bc7358c8126b5752b64b26223bdf8dcbec066d10cd0",
@@ -1276,11 +911,6 @@
       "line_text": "### Надёжная обработка асинхронных задач",
       "kind": "heading"
     },
-    "chapter6.md:368": {
-      "line_sha256": "7bd5872602b6c257fc024aa48ae134558bf8ec42ce55ae504addb3c4bcabec98",
-      "line_text": "> | B | 900 | 12 |",
-      "kind": "inline"
-    },
     "chapter6.md:38": {
       "line_sha256": "9c99b0063f36c2d94c47a7113cf844df7a157cfa5e4282d7beef9d0abee6b873",
       "line_text": "### Зачем нужна асинхронность",
@@ -1296,35 +926,15 @@
       "line_text": "### Последовательность взаимодействия: от каскада к полному дуплексу",
       "kind": "heading"
     },
-    "chapter6.md:402": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter6.md:403": {
       "line_sha256": "5b57cc32d46685e020e491036143af6cab4c9c65668c600fc6366f50c2abd41c",
       "line_text": "### Парадигма 1 · Каскадный конвейер (Cascading)",
       "kind": "heading"
     },
-    "chapter6.md:417": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter6.md:429": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
     "chapter6.md:434": {
       "line_sha256": "c58e89b2937e7b4d9979f9e7affd9d8122fb782f789648f077156784a5ab5de4",
       "line_text": "#### От последовательной обработки к потоковому восприятию",
       "kind": "heading"
-    },
-    "chapter6.md:453": {
-      "line_sha256": "bdf1e331242577e0471891974dadc225e27161d520e7fa38c74b4409b1efb547",
-      "line_text": "> В этом запуске локальной квантованной модели сохранены результаты инференса для 13 префиксов; каждый запуск занимал около 8–11 секунд. Пауза в середине реплики привела к разбиению в контрольном вари",
-      "kind": "inline"
     },
     "chapter6.md:457": {
       "line_sha256": "c1b6373f1c62ecbb5117d1c42b2488532b062e6110f03c2b16724ca29bf3b3f8",
@@ -1336,20 +946,10 @@
       "line_text": "### Парадигма 3 · Полнодуплексная модель взаимодействия",
       "kind": "heading"
     },
-    "chapter6.md:477": {
-      "line_sha256": "5d514d575eb3f9c0b4fbcc61c7d319cb52bce88d9d9611189436b4e62ab186fe",
-      "line_text": "Выпущенная Kyutai в 2024 году **Moshi** раздельно моделирует аудиопотоки пользователя и модели, представляя одновременную речь и прерывания с помощью параллельных потоков[^ch6-moshi]. Если сохранить э",
-      "kind": "inline"
-    },
     "chapter6.md:488": {
       "line_sha256": "9c15801e5142a5125d850caef269cfb87bdcda28c7de08b72ca932175c9239c6",
       "line_text": "### Когнитивная последовательность: взаимодействие в реальном времени и глубокое мышление",
       "kind": "heading"
-    },
-    "chapter6.md:515": {
-      "line_sha256": "597058d4ab6f9c8ef4f4ac46e68af10e156fea6a3c0176fcbeb1e69921dce873",
-      "line_text": "Фраза быстрой модели «Сейчас проверю» сообщает сотруднику поддержки, что ассистент правильно понял запрос. Когда можно будет назвать цену билета, зависит от того, как поиск и рассуждение согласованы с",
-      "kind": "inline"
     },
     "chapter6.md:519": {
       "line_sha256": "01d74f3b4fd128a81a360add3e5a000c0e0f0b3c9ecc1c2d070a5f56ea233bdc",
@@ -1381,11 +981,6 @@
       "line_text": "### Более человечный синтез речи",
       "kind": "heading"
     },
-    "chapter6.md:577": {
-      "line_sha256": "a9add1c87de81e2084f97b669837ea444f1dfd709e06a7385f34182c23bc59a0",
-      "line_text": "> **Эксперимент 6-8 ★★: TTS на основе Fish Audio, управляемый метками**",
-      "kind": "inline"
-    },
     "chapter6.md:585": {
       "line_sha256": "5097b33cde232d0cc2e4f00ed95a923ab9abe4323dddd7cd3be42cf396924bbe",
       "line_text": "## Computer Use: AI-агент автоматизации GUI",
@@ -1396,20 +991,10 @@
       "line_text": "### Проектирование пространства действий",
       "kind": "heading"
     },
-    "chapter6.md:606": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter6.md:615": {
       "line_sha256": "704c618310c5153b66d486ef9375abe07e72f7f45268ff2494967bc40e4b43f0",
       "line_text": "### Визуальная локализация (Grounding)",
       "kind": "heading"
-    },
-    "chapter6.md:649": {
-      "line_sha256": "6ce6c5aa2f4ac570994e218380ae75e62a9555393c8bd63925b682f636a22bed",
-      "line_text": "x = 683 \\times \\frac{2560}{1366} = 1280,\\qquad",
-      "kind": "inline"
     },
     "chapter6.md:672": {
       "line_sha256": "575b19e95e2f0fc17901952dc1c7561a22c5bbb538f6780335ce69860b93050b",
@@ -1421,20 +1006,10 @@
       "line_text": "### Модель мира для Computer Use",
       "kind": "heading"
     },
-    "chapter6.md:689": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter6.md:710": {
       "line_sha256": "37f2cd5fb7da7de2ef7153286a81c6a0275951b4f2caa6e914bc4b3bb2d5fd31",
       "line_text": "### Мобильные устройства: технические интерфейсы и взаимодействие в экосистеме",
       "kind": "heading"
-    },
-    "chapter6.md:714": {
-      "line_sha256": "7d4a661f5caee6a43cf5823726c6f0416caca286dc705cb59276174443bc1847",
-      "line_text": "Android `AccessibilityService` позволяет в пределах предоставленных разрешений считывать сведения об интерфейсе и выполнять соответствующие действия; для интерфейса жестов также необходимо заявить соо",
-      "kind": "inline"
     },
     "chapter6.md:722": {
       "line_sha256": "8ac7657d5028b8c6686fde5bd73da7b80301dac00863a7d0f21285181a819718",
@@ -1491,11 +1066,6 @@
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
     },
-    "chapter6.md:89": {
-      "line_sha256": "8127eda7d58a2e5d738a30d8f3311ab2b63bdaf6c4794fe4ddea59c478906311",
-      "line_text": "**Каналы внешних событий (`connect_channel`)** используются для подписки на электронную почту, мгновенные сообщения или обратные вызовы API. Адаптер канала проверяет источник, сопоставляет собственные",
-      "kind": "inline"
-    },
     "chapter6.md:9": {
       "line_sha256": "3bf7bda4b20feaffcdf1b24e6f932eb2578c3937e87183eab2b29b417c5e73e3",
       "line_text": "## Расширение модальностей и моментов срабатывания",
@@ -1516,30 +1086,10 @@
       "line_text": "### Пять компонентов",
       "kind": "heading"
     },
-    "chapter7.md:136": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter7.md:140": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter7.md:147": {
       "line_sha256": "67539a403b7ca856de03ff01a2ce8b9d50df6f574e0b31e9d7b49adc609d4890",
       "line_text": "### Среды оценки с взаимодействием человека и агента и с вызовами инструментов",
       "kind": "heading"
-    },
-    "chapter7.md:154": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter7.md:169": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter7.md:170": {
       "line_sha256": "4d1a9785c71a70e9a811d32d4722f475d24a538ac066a3c03ad62f634e84afe1",
@@ -1556,11 +1106,6 @@
       "line_text": "### Валидаторы",
       "kind": "heading"
     },
-    "chapter7.md:212": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter7.md:215": {
       "line_sha256": "4d122e5abc3639048432c43beac6e4e3fcdfbbc5340e2ba2a81a3e85d5afd963",
       "line_text": "### Разделение задач по сложности",
@@ -1576,25 +1121,10 @@
       "line_text": "## Оценка на примере одной задачи: область telecom в τ²-bench",
       "kind": "heading"
     },
-    "chapter7.md:231": {
-      "line_sha256": "de77ce17586fa5ec82d8e2188861920d31fe7953ede9e3da75b4bf1585f88a68",
-      "line_text": "**Идентификаторы-канарейки.** В файлы бенчмарка можно встраивать уникальные canary GUID, помогающие обнаруживать признаки копирования данных или их попадания в другие корпуса. Такие метки используются",
-      "kind": "inline"
-    },
     "chapter7.md:233": {
       "line_sha256": "44950f61a2040293aa0b49d3f54fdf908b854960d7b93c5be8d23964f2d87602",
       "line_text": "### Контроль качества и долгосрочное сопровождение",
       "kind": "heading"
-    },
-    "chapter7.md:245": {
-      "line_sha256": "bb63e1002d88e1990170d47ef310e56e418f9fa04a7f2572ff5c79fa0d314174",
-      "line_text": "**OSWorld-Verified демонстрирует сопровождение после публикации.** Примерно через 15 месяцев после выхода первоначальной версии проект систематизировал и исправил более 300 замечаний; команда примерно",
-      "kind": "inline"
-    },
-    "chapter7.md:255": {
-      "line_sha256": "0aca0c1e043c0dc4aa9d9f1e0bf8b1ba0d327e69a45901e497e7a6a3dbd6e427",
-      "line_text": "> После выполнения проанализируйте: допускает ли задача несколько разумных толкований, охватывает ли валидатор эти толкования и какие действия после получения правильного промежуточного результата ещё",
-      "kind": "inline"
     },
     "chapter7.md:257": {
       "line_sha256": "7d4233ae219e75055b1909d19a3a8a2f7ee5d0c61cd6d1c206bd7170abf4d9fc",
@@ -1616,30 +1146,10 @@
       "line_text": "### Четыре составляющие определения задачи",
       "kind": "heading"
     },
-    "chapter7.md:293": {
-      "line_sha256": "98573d974022f048ff89663cf9f22f451b6b30b46684fcec10308cae9e4b046c",
-      "line_text": "Оценивающую модель необходимо предварительно откалибровать. Одна из распространённых проблем — **смещение в пользу длины**: при сопоставимом содержании более длинный ответ может получить более высокую",
-      "kind": "inline"
-    },
     "chapter7.md:3": {
       "line_sha256": "49e34eb5779e3aad1c10126a6c5b09e601e90eb4576290850c7391b8fb1b12be",
       "line_text": "# Оценка AI-агента",
       "kind": "heading"
-    },
-    "chapter7.md:307": {
-      "line_sha256": "d1ae41ec46a92f1a733f89a505b0216638af62f8bb601aaa15a3185b31998b21",
-      "line_text": "Ниже приведён полный Rubric для вопроса о памяти между сеансами. В первом фрагменте истории сказано: «Мою дочь зовут Лили», а во втором: «Педиатр Лили — доктор Чен, сегодня я водил её на повторный при",
-      "kind": "inline"
-    },
-    "chapter7.md:31": {
-      "line_sha256": "79092b55a1d7f38f4864ade1b00ce29ea3167eb74ddc00b2883ae7e4698bf541",
-      "line_text": "Чтобы другой агент службы поддержки мог решить ту же задачу, необходимо сначала воспроизвести состояние телефона и учётной записи, заставить симулятор пользователя выполнять диагностику в соответствии",
-      "kind": "inline"
-    },
-    "chapter7.md:331": {
-      "line_sha256": "341e6f153509abd3249c61c66b4423444a39c0a428820927b6794949d9e4d510",
-      "line_text": "> При анализе результатов эксперимента сначала проверяйте, пройдена ли задача, а затем — сколько баллов она получила. Задача считается пройденной, если фактическая правильность, полнота фактов и прави",
-      "kind": "inline"
     },
     "chapter7.md:382": {
       "line_sha256": "91f81e6eefcba493896ec6e37d7232237ff5a548027d9a2614671f7176a5463f",
@@ -1666,20 +1176,10 @@
       "line_text": "### Сквозные регрессионные задачи и регрессионные задачи по префиксу траектории",
       "kind": "heading"
     },
-    "chapter7.md:469": {
-      "line_sha256": "c118742fdc567a50a09a09381f01fd27c0238979377a118caf10302b959a516f",
-      "line_text": "**Регрессионная задача по префиксу траектории** предоставляет существующий диалог, наблюдения инструментов, состояние задачи и сведения о версиях, после чего агент должен выдать следующее действие или",
-      "kind": "inline"
-    },
     "chapter7.md:497": {
       "line_sha256": "68d10e96a56c994f69c60225de675eff9ccccaffd27201b29ff9dbd110c01b76",
       "line_text": "### Парные сравнения и рейтинг моделей",
       "kind": "heading"
-    },
-    "chapter7.md:499": {
-      "line_sha256": "9544cba0f21728125de65b38df6069427b1c65eea07747e62841c953905cb510",
-      "line_text": "Прочитав два ответа на один и тот же открытый вопрос, люди обычно могут сказать, какой из них им нравится больше. Собрав множество таких **парных сравнений**, можно оценить относительные рейтинги моде",
-      "kind": "inline"
     },
     "chapter7.md:50": {
       "line_sha256": "1303981f779ce7822a1f6808af4f3e5ca5b572f9dd0085bb1168aa71b05cb296",
@@ -1696,11 +1196,6 @@
       "line_text": "### Ключевые параметры выбора",
       "kind": "heading"
     },
-    "chapter7.md:550": {
-      "line_sha256": "e474cd2fb35c3884caca878aab3f02f37af6b5259b9712b265c465adc7c0a302",
-      "line_text": "| Сквозная задержка | От начала запроса или задачи до завершения | Совместный вклад нескольких вызовов модели, выполнения инструментов, повторных попыток и восстановления состояния |",
-      "kind": "inline"
-    },
     "chapter7.md:565": {
       "line_sha256": "f7419674dfa6c4c2b81b6f299098cab0f80f5037ecf1e9d4b64ffa2e3807d2ba",
       "line_text": "### Поведенческая стратегия модели",
@@ -1711,25 +1206,10 @@
       "line_text": "### Анализ затрат агентной системы",
       "kind": "heading"
     },
-    "chapter7.md:597": {
-      "line_sha256": "d84dc86c8e298a3aabcbe8efa3df0a7775a2848bab65a63dd33795aa167411be",
-      "line_text": "| Вариант | Входные токены | Кэшированные токены | Стоимость модели | Экономия относительно базового варианта |",
-      "kind": "inline"
-    },
     "chapter7.md:620": {
       "line_sha256": "555bd777e1b96d1b309ce5872927e6639ddbcd5a62cae8f6e124484e9a9b82ee",
       "line_text": "### Непрерывная итерация на основе оценки",
       "kind": "heading"
-    },
-    "chapter7.md:627": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "chapter7.md:643": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
     },
     "chapter7.md:649": {
       "line_sha256": "320d02a1e2cb015e5063d55224406f0c1d8fbb35514286130fd4b2724e673d74",
@@ -1751,11 +1231,6 @@
       "line_text": "### Как читать отчёт: поиск сконцентрированных паттернов неудач",
       "kind": "heading"
     },
-    "chapter7.md:716": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter7.md:721": {
       "line_sha256": "1fabd2df91d25ebae5b7489b1b0b5e2f7f432954cf1f5346d48a890a1aeb1e13",
       "line_text": "### От данных к гипотезам: последовательное сужение области проблемы",
@@ -1771,20 +1246,10 @@
       "line_text": "### Непрерывные итерации: перенос локального улучшения в полное регрессионное тестирование",
       "kind": "heading"
     },
-    "chapter7.md:746": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter7.md:763": {
       "line_sha256": "cbab00af477e1fb7b995ccd09ffabc154c5a481b691906a092120d0165512cb5",
       "line_text": "## От внешней оценки к внутренней: инфраструктура оценки AI-агентов промышленного уровня",
       "kind": "heading"
-    },
-    "chapter7.md:766": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter7.md:767": {
       "line_sha256": "827e234722e1151ca6b96bbcaed8543c4dd896b946f0fc787da4fb3ddb826350",
@@ -1821,21 +1286,6 @@
       "line_text": "## Среды симуляции: мост от оценки к постобучению",
       "kind": "heading"
     },
-    "chapter7.md:827": {
-      "line_sha256": "e00b9a3ec97fe2eed0a5c1713da364142e77d4c492322cc29a3ddeb97ba05c3f",
-      "line_text": "При выборе среды оценки прежде всего следует спросить, ошибки какого типа требуется выявить. В задаче возврата средств слева на рисунке 7-9 для обнаружения повторного возврата достаточно смоделированн",
-      "kind": "inline"
-    },
-    "chapter7.md:831": {
-      "line_sha256": "9581ac55a27c9f7f4ef9d5f1178e0e0371b9fc7a146dcabf1d7154c58f7c4ec7",
-      "line_text": "**Цифровые среды** позволяют помещать сервисы инструментов, файловую систему и состояние приложений в управляемую среду выполнения. В примере инструментальной среды AWorld для GAIA предоставляются 26 ",
-      "kind": "inline"
-    },
-    "chapter7.md:837": {
-      "line_sha256": "5e7828c0831e3e079c7926f740f5302337908681fe78cc34299c10fc09434f39",
-      "line_text": "> **Эксперимент 7-14 ★★: настройка среды воплощённого интеллекта OpenVLA и RoboTwin2**",
-      "kind": "inline"
-    },
     "chapter7.md:84": {
       "line_sha256": "cb308d042776866804cb8b15350d5d9ec7d475c4057741ab0510d08e620729c3",
       "line_text": "### Техническое чудо: оценка возможностей при нескольких попытках с помощью Pass@k",
@@ -1851,25 +1301,10 @@
       "line_text": "## Итоги главы",
       "kind": "heading"
     },
-    "chapter7.md:861": {
-      "line_sha256": "88166536e4c20032affcf4dc5ed4249976eeda9cc149dfaba5a51e9001d108ae",
-      "line_text": "Если и служба поддержки, и пользователь говорят «исправлено», означает ли это, что задача выполнена успешно? Вернёмся к проблеме с роумингом из начала главы: при приёмке нужно проверить, достиг ли рез",
-      "kind": "inline"
-    },
-    "chapter7.md:867": {
-      "line_sha256": "165728bc49b472e2d55165b11bfa87d25cff75f9279f2b5b996bffc0c9fb2262",
-      "line_text": "Неудачи также указывают направление для следующего цикла обучения. Если сотрудник службы поддержки всегда находит заказ, но раз за разом неверно заполняет один и тот же параметр инструмента, можно сна",
-      "kind": "inline"
-    },
     "chapter7.md:869": {
       "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
-    },
-    "chapter7.md:877": {
-      "line_sha256": "47d774b877091baad64f304bbbc762dd6b07cd2ef6a6ee2122b826bf9bbe375c",
-      "line_text": "7. ★★ Как при ограниченном бюджете распределить небольшие диагностические проверки, парные сравнения и повторные запуски, а затем провести последнюю проверку на задачах, не участвовавших в выборе реше",
-      "kind": "inline"
     },
     "chapter7.md:94": {
       "line_sha256": "a72a7185817bc4f220350655bee16496dfe3a348f1d9ecaeac2cb9544067ecc4",
@@ -1881,20 +1316,10 @@
       "line_text": "## От классического RL-агента к современному AI-агенту `[Необязательное чтение]`",
       "kind": "heading"
     },
-    "chapter8.md:113": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter8.md:114": {
       "line_sha256": "dbde2e43dadb5e7fdf65d83118ab1be2bdc1af5f4f844203ba644d7d866e9ed7",
       "line_text": "### Взаимодействие агента со средой",
       "kind": "heading"
-    },
-    "chapter8.md:115": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter8.md:150": {
       "line_sha256": "4a9b20aff85c15c185fbd7ae405cbe5cd7568cc7fbdafb0a69fa6cd2267fe23c",
@@ -1931,30 +1356,10 @@
       "line_text": "### Предобучение: изучение закономерностей текста по следующему токену",
       "kind": "heading"
     },
-    "chapter8.md:31": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter8.md:318": {
       "line_sha256": "f1a17d6d20b13f2c460ea18381dfc3211059f6d4d0cb239e8d5b790c44ca48eb",
       "line_text": "## SFT (дообучение с учителем)",
       "kind": "heading"
-    },
-    "chapter8.md:325": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter8.md:336": {
-      "line_sha256": "090a10d590e5f83a8aa9b7e056a2a465cc2c5de75ed38e4aec78fef402e06ba4",
-      "line_text": "> Данные должны охватывать достаточное количество сочетаний говорящих, типов предложений и эмоций. Если говорящих слишком мало, вывод может тяготеть к одному тембру. Если определённый маркер всегда св",
-      "kind": "inline"
-    },
-    "chapter8.md:365": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
     },
     "chapter8.md:374": {
       "line_sha256": "fdb41be4964cc92b9d4b65ed1a8a1384c4f5b94bc7601bd3b962557a2414daaa",
@@ -1975,16 +1380,6 @@
       "line_sha256": "8e3e1742275e3d5022bf771f9300d7a2639d1c1ae6b02fa92f0ed85014fb4615",
       "line_text": "## Однораундовое обучение с подкреплением: сопоставление запоминания и обобщения",
       "kind": "heading"
-    },
-    "chapter8.md:440": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter8.md:458": {
-      "line_sha256": "13713c3692359d7c8773ee40d21218bde64a0f370533cb4d27903d75dbb86992",
-      "line_text": "))",
-      "kind": "inline"
     },
     "chapter8.md:50": {
       "line_sha256": "40d8c1e0f6cc06a7795bedbcd3ad2c03a72692434ed51b42546a701f2882ad42",
@@ -2016,16 +1411,6 @@
       "line_text": "### Среда: тренировочная площадка модели",
       "kind": "heading"
     },
-    "chapter8.md:58": {
-      "line_sha256": "ebc184ef33cdedfbe9ff11ca23b19cdada45afcc7ac1b1ee790ba1b8030001ed",
-      "line_text": "Эффективность SFT обеспечивается плотным обучающим сигналом по каждому токену демонстрации. Для задач со стабильным форматом и чётко ограниченной областью нескольких тысяч качественных образцов может ",
-      "kind": "inline"
-    },
-    "chapter8.md:582": {
-      "line_sha256": "87b151082b4da8a50907685ddd4911d7f32c44db021076e949751b42b79ada9d",
-      "line_text": "- **Можно ли стабильно повторять и параллельно выполнять задачи?** Для каждого rollout требуется независимое состояние заказа, файла или учётной записи с возможностью очистки и восстановления после за",
-      "kind": "inline"
-    },
     "chapter8.md:587": {
       "line_sha256": "77e4e652f71b292304718318673868a2db6b225cdb4cf7250427c348f97da81b",
       "line_text": "### Симуляция инструментов и среды с помощью модели",
@@ -2035,11 +1420,6 @@
       "line_sha256": "0e1532c55b13a752ec1573a3f3ee0e22345734d79099c3c7b61ba921d868ef75",
       "line_text": "### Изоляция среды, распределения задач и оценивания",
       "kind": "heading"
-    },
-    "chapter8.md:606": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter8.md:609": {
       "line_sha256": "0fa0fac4fba1ebdc85510d41233f871297917373c98bfc6dc714786423a0b995",
@@ -2051,35 +1431,15 @@
       "line_text": "### Ключевые сложности многоэтапных задач",
       "kind": "heading"
     },
-    "chapter8.md:619": {
-      "line_sha256": "077aadec763fcb71041c3887a6ae6cb9fc487d88bb86d045edcce53cd082a624",
-      "line_text": "![Рисунок 8-15. Распределение заслуг при многоэтапном взаимодействии](images/revised/fig8-15.svg)",
-      "kind": "inline"
-    },
-    "chapter8.md:632": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
     "chapter8.md:635": {
       "line_sha256": "25d8f5aafb12549ab2d926037721d6e1f7f53dcd94c702e49a3f5f992c7a2576",
       "line_text": "### Вызовы инструментов: обучение использованию внешних возможностей во время взаимодействия",
       "kind": "heading"
     },
-    "chapter8.md:652": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
     "chapter8.md:66": {
       "line_sha256": "66e6c366f0d6de8f6878615914eb93d1a125942f9e345ffbb0daf2fbdde65cea",
       "line_text": "### Планирование SFT и RL с учётом исходного состояния модели",
       "kind": "heading"
-    },
-    "chapter8.md:664": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
     },
     "chapter8.md:669": {
       "line_sha256": "0dadecebce21ad9ed7f051391e3165376a39ff04111a05fa76725e4fef378208",
@@ -2090,11 +1450,6 @@
       "line_sha256": "d5bbebfab01aca48d80d47c43141c8fa16b00c47c81dffd7ad524632f90d241f",
       "line_text": "### Откуда поступает вознаграждение: правила, человеческие предпочтения и оценка моделью",
       "kind": "heading"
-    },
-    "chapter8.md:676": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter8.md:685": {
       "line_sha256": "9e5b35bb142279a5ac7921533964e80690ecbbe456d0f500852e77ff7ae1d906",
@@ -2111,55 +1466,25 @@
       "line_text": "### Ограничения пути и RLVP",
       "kind": "heading"
     },
-    "chapter8.md:732": {
-      "line_sha256": "9da0170474291fa26026e4d14af73e404b250a152c8f1f085a79bb1646610532",
-      "line_text": "Снижение среднего числа нарушений до 0,66 означает, что модель чаще выбирает допустимый путь, но всё же иногда нарушает правила. Для ограничений, обязательных к соблюдению, при вызове инструментов нео",
-      "kind": "inline"
-    },
     "chapter8.md:734": {
       "line_sha256": "0cb6f5c8196c550655f1a9293304b0e893f20078ac5ec3cab669225fca4afa1d",
       "line_text": "## Дистилляция: повышение эффективности выборки",
       "kind": "heading"
-    },
-    "chapter8.md:736": {
-      "line_sha256": "04de1d56ef2b4cc34e16f58641f06a14ea3a26eba2780c0e62da049358498781",
-      "line_text": "Одна траектория rollout AI-агента часто включает несколько раундов генерации моделью и выполнения инструментов. Повысить **эффективность выборки** — значит достичь целевого качества с меньшим числом в",
-      "kind": "inline"
     },
     "chapter8.md:740": {
       "line_sha256": "5eabe7c8439378bb0de5fe03d69b3ebc1f1dc888bcf0901d7855a4059bc26953",
       "line_text": "### Дистилляция на данных текущей политики: плотный надзор из одной траектории rollout",
       "kind": "heading"
     },
-    "chapter8.md:746": {
-      "line_sha256": "68dcb0ebc7384054b4fcaf3a50aa5f5c07297dd92e45a0c3a80726848af09093",
-      "line_text": "| SFT / дистилляция на данных сторонней политики | Человек или учитель | Надзор по целевому ответу на уровне каждого токена |",
-      "kind": "inline"
-    },
-    "chapter8.md:772": {
-      "line_sha256": "b3e44a4a0513d88ce5beca36470b7cf64e670c1caf766b990ccadb20e04135e8",
-      "line_text": "update_student(loss)",
-      "kind": "inline"
-    },
     "chapter8.md:789": {
       "line_sha256": "2625a930413029744aecc454979c0a0adea59f24edca5c0afde673ff0a37afe0",
       "line_text": "### Самодистилляция на данных текущей политики: создание учителя с помощью дополнительного контекста",
       "kind": "heading"
     },
-    "chapter8.md:800": {
-      "line_sha256": "cc18f82b509e3fec51a79b69f2c7a06b1ec58ddd8a8575d1cca181bae37dd643",
-      "line_text": "for prefix in model_generated_positions(trajectory):",
-      "kind": "inline"
-    },
     "chapter8.md:811": {
       "line_sha256": "f2ad3913b621b11f00c3a354e839524e8ec5607a8b48714c1d68f95085b2f250",
       "line_text": "## От проблемных случаев к постобучению",
       "kind": "heading"
-    },
-    "chapter8.md:812": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter8.md:828": {
       "line_sha256": "52616901ffc7d3dfd984c75bcd6512c1c324db42a4498e261580dc3ec93bb7df",
@@ -2171,11 +1496,6 @@
       "line_text": "### SFT и RL: как два обучающих сигнала влияют на поведение",
       "kind": "heading"
     },
-    "chapter8.md:845": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
     "chapter8.md:850": {
       "line_sha256": "da1eaac1e3fa5208da04a7d4cf817a1efbd6186dc6e87d00ca2c61ee1ee5793c",
       "line_text": "### Случай 2: кавычки в китайском тексте",
@@ -2186,11 +1506,6 @@
       "line_text": "### Случай 3: частые сбои при редактировании файлов",
       "kind": "heading"
     },
-    "chapter8.md:869": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter8.md:884": {
       "line_sha256": "3706f324d7ef37f41dd7553c8a0f04c625e93de9ffa76d5aeef02d0ff1164ea1",
       "line_text": "## Практические рекомендации по постобучению",
@@ -2200,11 +1515,6 @@
       "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
       "line_text": "## Итоги главы",
       "kind": "heading"
-    },
-    "chapter8.md:914": {
-      "line_sha256": "38c55941b3c3fa6f9824a83e5915cdfc74e196ba81c7a9aa7d43ff0f89b1268d",
-      "line_text": "Столкнувшись с задачей, которую модель не может решить, сначала дайте ей несколько попыток и посмотрите, где именно она терпит неудачу. Если после разумного сэмплирования `pass@k` по-прежнему близок к",
-      "kind": "inline"
     },
     "chapter8.md:960": {
       "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
@@ -2221,20 +1531,10 @@
       "line_text": "#### Пример 1. Чёткие границы передачи человеку и использования инструментов",
       "kind": "heading"
     },
-    "chapter9.md:145": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter9.md:162": {
       "line_sha256": "10640ee019da0beadf3baa9e664090c8314ab7894f93064e6cb79501b7bbeddb",
       "line_text": "#### Пример 2. Улучшение Skill уточнения требований на основе пользовательской обратной связи",
       "kind": "heading"
-    },
-    "chapter9.md:177": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
     },
     "chapter9.md:188": {
       "line_sha256": "cc0e1e176820b735ae47ee60289cacabdf94f3038094d2f5ddc1dc35e570a7cf",
@@ -2246,30 +1546,15 @@
       "line_text": "## Получение обучающих сигналов из траекторий выполнения",
       "kind": "heading"
     },
-    "chapter9.md:238": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter9.md:241": {
       "line_sha256": "d9cc66e35728518a5227b36aecc49f425c8cf846295c939dcd86059967fd8ba3",
       "line_text": "#### Пример: модульные обновления DeepSeek Harness",
       "kind": "heading"
     },
-    "chapter9.md:262": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter9.md:263": {
       "line_sha256": "ca91d1bf1e936f48341f357185b72cdcf9b361767ea17b6f53381af690b720b3",
       "line_text": "### Преобразование опыта в параметры",
       "kind": "heading"
-    },
-    "chapter9.md:270": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "chapter9.md:273": {
       "line_sha256": "3d221839fa5320d835da050602c9178236d6d09ff104e4c0125ac2610184bc16",
@@ -2281,35 +1566,15 @@
       "line_text": "# Непрерывная эволюция AI-агента",
       "kind": "heading"
     },
-    "chapter9.md:300": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter9.md:311": {
       "line_sha256": "4c2568ea5cb8b11f9f86ac8944a7dfe50c1f11888464ca8656c52d22163cfd60",
       "line_text": "## Построение замкнутого цикла непрерывного развития для долгосрочной работы",
       "kind": "heading"
     },
-    "chapter9.md:343": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter9.md:356": {
-      "line_sha256": "eb4e59527aa71f6846565795ff8e62adf8abc816224109f078bb74255580aeae",
-      "line_text": "> В этом эксперименте для каждого из трёх вариантов памяти выполнялись запуски с тремя начальными значениями генератора случайных чисел, в каждом из которых последовательно решалось 14 задач, — всего ",
-      "kind": "inline"
-    },
     "chapter9.md:358": {
       "line_sha256": "bbb8bcea90bff91e7086d5add2b5fcadff36ae445c6b8f5e7afcf2866cddb969",
       "line_text": "### Доказательства и оценка в открытых задачах",
       "kind": "heading"
-    },
-    "chapter9.md:366": {
-      "line_sha256": "1ec1a188578d12b5e2ff67d5f96d776598f68e33cf76f2a8c9bcbbbf3a59dc26",
-      "line_text": "- **Связывать выводы с источниками.** Раздельно фиксировать доказательства для цитат, чисел, методов и умозаключений. В ScientistOne архитектура Chain-of-Evidence связывает утверждения с проверяемыми ",
-      "kind": "inline"
     },
     "chapter9.md:377": {
       "line_sha256": "2bcbc9d54076ab138a1cd54a034092c8e0effb4b856d64cba4f53d3da1be55fd",
@@ -2331,30 +1596,15 @@
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
     },
-    "chapter9.md:58": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter9.md:65": {
       "line_sha256": "2b7ef57bc9b06c39ffe56dbad08489968d8553049196bdd7076d9674601b9374",
       "line_text": "## Четыре способа непрерывной эволюции AI-агента",
       "kind": "heading"
     },
-    "chapter9.md:77": {
-      "line_sha256": "d90c5dce06c4771ed64095d984c16639726feb97635a10103ba834c1d7fd3633",
-      "line_text": "| База знаний об опыте | Факты, опыт, исключения и источники | Быстро обновляется, обеспечивает прослеживаемость и поиск по требованию | Качество поиска, условия применимости и способность модели прав",
-      "kind": "inline"
-    },
     "chapter9.md:84": {
       "line_sha256": "1d01177ab99faecc32dc5982414d3bfa30ee252e76d1bc760db639f98b4f7508",
       "line_text": "### Преобразование опыта в знания",
       "kind": "heading"
-    },
-    "chapter9.md:99": {
-      "line_sha256": "ab3925bc660036c7bf00e11939102d82421c7e974df52b6886f4f208309b2b60",
-      "line_text": "2. Сформировать анализ каждого запуска, записав тип задачи, необходимые способности, фактическую стратегию, ошибки и исключения.",
-      "kind": "inline"
     },
     "introduction.md:105": {
       "line_sha256": "1abc9e7ba2fac44590fa6056af198159c98f4c0bb7190935eaa8efff6c42ca01",
@@ -2371,20 +1621,10 @@
       "line_text": "## Миссия этой книги {.unnumbered}",
       "kind": "heading"
     },
-    "introduction.md:39": {
-      "line_sha256": "528d0bc13c075baec2356dd456a035b38a3171d623db929de9148a20b158da78",
-      "line_text": "Читатели, знакомые с обучением с подкреплением (Reinforcement Learning, RL), могут также осмыслить это разделение через политику, наблюдения и действия. LLM выбирает следующий шаг на основе контекста,",
-      "kind": "inline"
-    },
     "introduction.md:47": {
       "line_sha256": "55ac0df2670f404b3bd2e64c0b028dd631736ea6ac63ec42ce5b51affb00b206",
       "line_text": "## Структура книги {.unnumbered}",
       "kind": "heading"
-    },
-    "introduction.md:56": {
-      "line_sha256": "4610cfcb737e43e3e0d4f8284dc90159fd872ce06342c19513dccb2b788a7dc4",
-      "line_text": "- **Глава 4 (Инструменты)** рассматривает, как агент получает наблюдения, выполняет действия и запрашивает совместную работу. Классификация инструментов, проектирование интерфейсов, MCP и управление в",
-      "kind": "inline"
     },
     "introduction.md:64": {
       "line_sha256": "572bfeb035c712db2cf7f6dc5a5a5439083c156a45f4c050cccfb4eec7a8ff2b",
@@ -2426,30 +1666,15 @@
       "line_text": "# Справочные ответы на вопросы для размышления {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:300": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "reference-answers.md:333": {
       "line_sha256": "06d200efc70dcf999ce4fbfc171702717ed4f91b695554fc8080a9e3d9fc963c",
       "line_text": "## Глава 8. Постобучение моделей {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:348": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "reference-answers.md:395": {
       "line_sha256": "ab4a6e32efe09507ed057ff9ccd6da492b473e66dcf3de146382a5b9e1a59107",
       "line_text": "## Глава 9. Непрерывная эволюция AI-агента {.unnumbered}",
       "kind": "heading"
-    },
-    "reference-answers.md:422": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
     },
     "reference-answers.md:429": {
       "line_sha256": "d53f2a16ab619f2754466e60c6e20e73e51154ad7ff59fafb8ced9a554a740bd",
