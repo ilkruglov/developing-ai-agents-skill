@@ -858,6 +858,56 @@ def load_lock(root: Path, errors: list[str]) -> dict:
         return {}
 
 
+SHA256_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def valid_allowlist(
+    allowed_inline: object, anchors: dict, errors: list[str]
+) -> set[str]:
+    """Якоря allowed_inline, чья запись цела и привязана к той же строке книги.
+
+    Запись разрешает абзац, а не номер: её line_sha256 обязан совпадать с хешем
+    якоря в lock. Хеш якоря, в свою очередь, сверяется с текущей строкой книги
+    проверкой «anchor drift», поэтому после правки книги разрешение не
+    переходит молча на другой абзац. Ключ записи не превращается в путь:
+    разрешить можно только якорь, на который ссылаются документы. Причина
+    обязательна — без неё ревьюер не проверит, зачем ссылка ведёт на абзац.
+    Запись с ошибкой — ошибка, и якорь не разрешён.
+    """
+    if not isinstance(allowed_inline, list):
+        errors.append("invalid lock: allowed_inline must be a list")
+        return set()
+    allowed: set[str] = set()
+    for item in allowed_inline:
+        key = item.get("anchor") if isinstance(item, dict) else None
+        if not isinstance(key, str):
+            errors.append(
+                f"invalid allowed_inline entry: {item!r}; expected an object "
+                "with anchor, reason and line_sha256"
+            )
+            continue
+        reason = item.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            errors.append(f"allowed_inline entry needs a reason: {key}")
+            continue
+        entry = anchors.get(key)
+        digest = item.get("line_sha256")
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(digest, str)
+            or not SHA256_HEX.fullmatch(digest)
+            or digest != entry.get("line_sha256")
+        ):
+            errors.append(
+                f"allowed_inline entry does not match the book line: {key}; "
+                "an allowed paragraph is bound to the line_sha256 of that line, "
+                "re-check the anchor and record the hash of the line you allow"
+            )
+            continue
+        allowed.add(key)
+    return allowed
+
+
 def validate_source_lock(root: Path, lock: dict, errors: list[str]) -> None:
     anchors = lock.get("anchors")
     if not isinstance(anchors, dict):
@@ -865,14 +915,8 @@ def validate_source_lock(root: Path, lock: dict, errors: list[str]) -> None:
             errors.append("invalid lock: anchors must be an object")
         return
 
-    allowed_inline = lock.get("allowed_inline")
-    allowed_keys = (
-        {item.get("anchor") for item in allowed_inline if isinstance(item, dict)}
-        if isinstance(allowed_inline, list)
-        else set()
-    )
-
     line_cache: dict[Path, list[str]] = {}
+    allowed_keys = valid_allowlist(lock.get("allowed_inline", []), anchors, errors)
     for document in iter_skill_documents(root):
         relative_path = document.relative_to(root)
         text = document.read_text(encoding="utf-8")
@@ -907,7 +951,7 @@ def validate_source_lock(root: Path, lock: dict, errors: list[str]) -> None:
                 errors.append(
                     f"anchor is not a heading: {key} (referenced in {relative_path}); "
                     "point at a section heading or an editorial note, or add it "
-                    "to allowed_inline with a reason"
+                    "to allowed_inline with a reason and the line_sha256 of that line"
                 )
             digest = hashlib.sha256(lines[start - 1].encode("utf-8")).hexdigest()
             if digest != entry.get("line_sha256"):

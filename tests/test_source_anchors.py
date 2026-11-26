@@ -66,6 +66,24 @@ class AnchorKindTests(unittest.TestCase):
 
         self.assertEqual("inline", source_anchors.anchor_kind(lines, 1))
 
+    def test_footnote_note_is_a_note(self) -> None:
+        # Так оформлена пометка издания в сноске главы 6 (chapter6.md:511).
+        lines = ["[^ch6-aside-results]: **Уточнение русского издания.** В тексте…"]
+
+        self.assertEqual("note", source_anchors.anchor_kind(lines, 1))
+
+    def test_ordinary_footnote_stays_inline(self) -> None:
+        for line in (
+            "[^ch6-17]: Pine AI, *The Most Natural Human-Computer Interface*.",
+            "[^n]: Текст сноски, **Уточнение русского издания.** в середине.",
+            # Маркер сноски — ровно «**Уточнение русского издания.**»: жирное
+            # название, которое продолжается после точки, пометкой не считается.
+            "[^n]: **Уточнение русского издания. Продолжение названия**.",
+            "Абзац, где **Уточнение русского издания** упомянуто в тексте.",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual("inline", source_anchors.anchor_kind([line], 1))
+
 
 class CodeFenceTests(unittest.TestCase):
     """Строка «#» внутри огороженного блока кода — комментарий, а не заголовок:

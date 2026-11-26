@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unittest
@@ -16,6 +17,7 @@ from repository_fixture import (
     SKILL_DIRECTORY,
     SOURCE_BOOK_DIRECTORY,
     build_lock,
+    first_paragraph_line,
     fixture_repository,
     run_validator,
 )
@@ -29,17 +31,6 @@ TEMPLATE_KEY = "references/templates/fixture-template.md"
 def book_lines(root: Path, name: str) -> list[str]:
     return (
         (root / SOURCE_BOOK_DIRECTORY / name).read_text(encoding="utf-8").splitlines()
-    )
-
-
-def first_paragraph_line(lines: list[str]) -> int:
-    """Номер первой строки книги, которая не заголовок, не пометка и не пустая."""
-    return next(
-        number
-        for number, line in enumerate(lines, start=1)
-        if line.strip()
-        and not line.startswith("<!--")
-        and anchor_kind(lines, number) == "inline"
     )
 
 
@@ -705,23 +696,160 @@ class SourceLockTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn(f"anchor kind mismatch: chapter8.md:{line}", result.stdout)
 
+    def allow_paragraph(self, root: Path, **overrides: object) -> str:
+        """Сослаться на абзац книги и разрешить его в allowed_inline.
+
+        Запись получает причину и хеш строки из lock; ``overrides`` заменяет
+        поля записи, а значение ``None`` убирает поле. Возвращает ключ якоря.
+        """
+        line = first_paragraph_line(book_lines(root, "chapter1.md"))
+        key = f"chapter1.md:{line}"
+        self.append_to_skill(
+            root,
+            f"\n\nПроверка: `references/source-book/chapter1.md:{line}`.\n",
+        )
+        build_lock(root)
+        lock = self.read_lock(root)
+        entry: dict[str, object] = {
+            "anchor": key,
+            "reason": "формула вводится в абзаце",
+            "line_sha256": lock["anchors"][key]["line_sha256"],
+        }
+        for field, value in overrides.items():
+            if value is None:
+                entry.pop(field, None)
+            else:
+                entry[field] = value
+        lock["allowed_inline"] = [entry]
+        self.write_lock(root, lock)
+        return key
+
     def test_accepts_inline_anchor_listed_in_allowlist(self) -> None:
         with fixture_repository() as copied_root:
-            line = first_paragraph_line(book_lines(copied_root, "chapter1.md"))
-            self.append_to_skill(
-                copied_root,
-                f"\n\nПроверка: `references/source-book/chapter1.md:{line}`.\n",
-            )
-            build_lock(copied_root)
-            lock = self.read_lock(copied_root)
-            lock["allowed_inline"] = [
-                {"anchor": f"chapter1.md:{line}", "reason": "формула вводится в абзаце"}
-            ]
-            self.write_lock(copied_root, lock)
+            self.allow_paragraph(copied_root)
 
             result = run_validator(copied_root)
 
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_rejects_allowlist_entry_without_line_hash(self) -> None:
+        # Без хеша разрешение привязано к номеру, а не к абзацу: после сдвига
+        # книги оно молча перешло бы на другой текст.
+        with fixture_repository() as copied_root:
+            key = self.allow_paragraph(copied_root, line_sha256=None)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(
+            f"allowed_inline entry does not match the book line: {key}", result.stdout
+        )
+
+    def test_rejects_allowlist_entry_when_both_hashes_are_missing(self) -> None:
+        # Два отсутствующих или одинаково негодных хеша не должны считаться
+        # совпавшими: запись обязана нести настоящий sha256 строки.
+        for digest in (None, "", "x"):
+            with self.subTest(digest=digest), fixture_repository() as copied_root:
+                key = self.allow_paragraph(copied_root, line_sha256=digest)
+                lock = self.read_lock(copied_root)
+                if digest is None:
+                    lock["anchors"][key].pop("line_sha256")
+                else:
+                    lock["anchors"][key]["line_sha256"] = digest
+                self.write_lock(copied_root, lock)
+
+                result = run_validator(copied_root)
+
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(
+                    f"allowed_inline entry does not match the book line: {key}",
+                    result.stdout,
+                )
+
+    def test_rejects_allowlist_entry_bound_to_another_line(self) -> None:
+        with fixture_repository() as copied_root:
+            key = self.allow_paragraph(copied_root, line_sha256="0" * 64)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(
+            f"allowed_inline entry does not match the book line: {key}", result.stdout
+        )
+
+    def test_rejects_allowlist_entry_without_reason(self) -> None:
+        for reason in (None, "", "   "):
+            with self.subTest(reason=reason), fixture_repository() as copied_root:
+                key = self.allow_paragraph(copied_root, reason=reason)
+
+                result = run_validator(copied_root)
+
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(
+                    f"allowed_inline entry needs a reason: {key}", result.stdout
+                )
+
+    def test_rejects_allowlist_that_is_not_a_list(self) -> None:
+        with fixture_repository() as copied_root:
+            lock = self.read_lock(copied_root)
+            for value in ({}, "chapter1.md:5"):
+                with self.subTest(value=value):
+                    lock["allowed_inline"] = value
+                    self.write_lock(copied_root, lock)
+
+                    result = run_validator(copied_root)
+
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn(
+                        "invalid lock: allowed_inline must be a list", result.stdout
+                    )
+
+    def test_rejects_allowlist_entry_for_unknown_anchor_without_reading_files(
+        self,
+    ) -> None:
+        # Разрешение действует только на якорь из lock: ключ не превращается в
+        # путь, поэтому чужой файл, абсолютный путь или странный номер строки
+        # дают ошибку, а не чтение файла или падение.
+        readme = ROOT / "README.md"
+        readme_hash = hashlib.sha256(
+            readme.read_text(encoding="utf-8").splitlines()[0].encode("utf-8")
+        ).hexdigest()
+        with fixture_repository() as copied_root:
+            lock = self.read_lock(copied_root)
+            for anchor, digest in (
+                (f"{readme}:1", readme_hash),
+                ("chapter1.md:²", "0" * 64),
+                ("../../README.md:1", readme_hash),
+            ):
+                with self.subTest(anchor=anchor):
+                    lock["allowed_inline"] = [
+                        {"anchor": anchor, "reason": "проверка", "line_sha256": digest}
+                    ]
+                    self.write_lock(copied_root, lock)
+
+                    result = run_validator(copied_root)
+
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn(
+                        f"allowed_inline entry does not match the book line: {anchor}",
+                        result.stdout,
+                    )
+
+    def test_rejects_malformed_allowlist_entry_without_crashing(self) -> None:
+        # Список в поле anchor раньше ронял валидатор на построении множества.
+        with fixture_repository() as copied_root:
+            lock = self.read_lock(copied_root)
+            for entry in (["chapter1.md:5"], {"anchor": []}, {"anchor": 5}):
+                with self.subTest(entry=entry):
+                    lock["allowed_inline"] = [entry]
+                    self.write_lock(copied_root, lock)
+
+                    result = run_validator(copied_root)
+
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn("invalid allowed_inline entry", result.stdout)
 
     def test_rejects_anchor_range_beyond_file(self) -> None:
         with fixture_repository() as copied_root:

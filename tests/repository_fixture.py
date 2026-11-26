@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_source_lock
 import validate
+from source_anchors import anchor_kind
 
 TEMP_ROOT = ROOT / ".tmp" / "tests"
 PLUGIN_DIRECTORY = validate.PLUGIN_DIRECTORY
@@ -103,3 +104,14 @@ def fixture_repository() -> Iterator[Path]:
     with repository_copy() as copied_root:
         install_fixture_skill(copied_root)
         yield copied_root
+
+
+def first_paragraph_line(lines: list[str]) -> int:
+    """Номер первой строки книги, которая не заголовок, не пометка и не пустая."""
+    return next(
+        number
+        for number, line in enumerate(lines, start=1)
+        if line.strip()
+        and not line.startswith("<!--")
+        and anchor_kind(lines, number) == "inline"
+    )

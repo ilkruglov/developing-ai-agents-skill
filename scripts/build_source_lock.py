@@ -4,6 +4,8 @@
 Валидатор не обновляет lock самостоятельно: расхождение — ошибка. Обновление
 выполняется только этим скриптом и попадает в diff отдельным изменением,
 поэтому сдвиг текста книги нельзя «залечить» незаметно для ревьюера.
+Список allowed_inline (якоря-абзацы, разрешённые с причиной и хешем строки)
+переносится из текущего lock, только пока строка под номером не изменилась.
 """
 
 from __future__ import annotations
@@ -61,8 +63,39 @@ def build_lock(root: Path) -> dict:
             "translation_directory": TRANSLATION_DIRECTORY,
         },
         "anchors": dict(sorted(anchors.items())),
-        "allowed_inline": [],
+        "allowed_inline": kept_allowlist(root, anchors),
     }
+
+
+def kept_allowlist(root: Path, anchors: dict[str, dict[str, str]]) -> list[dict]:
+    """Разрешения allowed_inline из текущего lock, которые ещё относятся к той
+    же строке книги.
+
+    Разрешение на якорь-абзац с причиной вносит человек и привязывает к хешу
+    строки (line_sha256). Пересборка переносит запись, только если документы
+    по-прежнему ссылаются на этот номер и строка под ним не изменилась. После
+    правки книги под номером оказывается другой текст: запись отбрасывается, и
+    валидатор снова требует заголовок или новое разрешение. Запись без хеша
+    тоже отбрасывается — сверить её не с чем.
+    """
+    lock_path = root / LOCK_RELATIVE_PATH
+    if not lock_path.is_file():
+        return []
+    try:
+        current = json.loads(lock_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return []
+    allowlist = current.get("allowed_inline") if isinstance(current, dict) else None
+    if not isinstance(allowlist, list):
+        return []
+    kept: list[dict] = []
+    for item in allowlist:
+        if not isinstance(item, dict) or not isinstance(item.get("anchor"), str):
+            continue
+        anchor = anchors.get(item["anchor"])
+        if anchor is not None and item.get("line_sha256") == anchor["line_sha256"]:
+            kept.append(item)
+    return kept
 
 
 def main() -> int:
