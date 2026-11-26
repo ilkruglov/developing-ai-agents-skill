@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import unittest
+from itertools import takewhile
 from pathlib import Path
 
 from repository_fixture import (
@@ -10,6 +11,7 @@ from repository_fixture import (
     BOOK_PINS,
     FIXTURE_CHAPTER,
     FIXTURE_PLAYBOOK,
+    FIXTURE_SKILL,
     LOCK_PATH,
     PLUGIN_DIRECTORY,
     ROOT,
@@ -17,9 +19,11 @@ from repository_fixture import (
     SOURCE_BOOK_DIRECTORY,
     build_lock,
     fixture_repository,
+    repository_copy,
     run_validator,
 )
 from source_anchors import anchor_kind
+from validate import ENTRY_HEADING, SOURCE_LINE
 
 CHAPTERS_DIRECTORY = SKILL_DIRECTORY / "references" / "chapters"
 PLAYBOOK_KEY = "references/playbooks/fixture-playbook.md"
@@ -106,6 +110,24 @@ def is_pending_content_error(error: str) -> bool:
     return bool(files) and all(path in PENDING_FILES for path in files)
 
 
+def pending_files_with_source_line(root: Path) -> list[str]:
+    """Конспекты из PENDING_FILES, в шапке которых уже есть строка «Источник».
+
+    По этой строке валидатор узнаёт конспект нового формата, у старых
+    конспектов её нет. Шапка — строки до первой записи, как в валидаторе: в
+    теле старой шпаргалки строки «Источник: …» тоже встречаются.
+    """
+    found = []
+    for path in sorted(PENDING_FILES):
+        if not path.startswith(f"{CHAPTERS_DIRECTORY}/") or not (root / path).is_file():
+            continue
+        lines = (root / path).read_text(encoding="utf-8").splitlines()
+        header = takewhile(lambda line: not ENTRY_HEADING.match(line), lines)
+        if any(SOURCE_LINE.match(line) for line in header):
+            found.append(path)
+    return found
+
+
 class PendingContentFilterTests(unittest.TestCase):
     """Фильтр ожидаемых ошибок пропускает только файлы из PENDING_FILES."""
 
@@ -158,6 +180,25 @@ class PendingContentFilterTests(unittest.TestCase):
         missing = sorted(path for path in PENDING_FILES if not (ROOT / path).is_file())
 
         self.assertEqual([], missing)
+
+    def test_pending_files_are_not_rewritten_summaries(self) -> None:
+        # Конспект в новом формате начинается со строки «Источник»; у старых
+        # её нет. Переписанный конспект, забытый в списке, тест называет.
+        self.assertEqual([], pending_files_with_source_line(ROOT))
+
+    def test_detects_rewritten_summary_left_on_the_list(self) -> None:
+        old_summary = f"{SKILL_DIRECTORY}/references/chapters/ch07-evaluation.md"
+        with repository_copy() as copied_root:
+            (copied_root / old_summary).write_text(
+                (
+                    FIXTURE_SKILL / FIXTURE_CHAPTER.relative_to(SKILL_DIRECTORY)
+                ).read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+
+            found = pending_files_with_source_line(copied_root)
+
+        self.assertEqual([old_summary], found)
 
 
 class ValidateRepositoryTests(unittest.TestCase):
