@@ -41,20 +41,50 @@
       "line_text": "- **LLM — мозг агента**, отвечающий за понимание задачи, планирование шагов и выбор действий. Предобучение даёт модели языковые способности и знания о мире, а постобучение дополнительно формирует таки",
       "kind": "inline"
     },
-    "chapter1.md:140": {
-      "line_sha256": "f6b52a586746392ca70994ca927911ba2ef34288a2ba05d880503a8cf1417341",
-      "line_text": "Для самостоятельного принятия решений модели необходим Harness. Изначально английское слово harness обозначало упряжь и другие элементы конской сбруи, передающие силу лошади повозке и позволяющие упра",
-      "kind": "inline"
+    "chapter1.md:130": {
+      "line_sha256": "386e366b483cad79ffe65ef4d6e9c98c5267b71209b8c99c425eb13a893df055",
+      "line_text": "### LLM: мозг AI-агента",
+      "kind": "heading"
+    },
+    "chapter1.md:136": {
+      "line_sha256": "20019d24780083b139b356beb13c15c7969e741e03e931d8cc7989db046a9602",
+      "line_text": "#### Встроенные в модель вызовы инструментов",
+      "kind": "heading"
+    },
+    "chapter1.md:152": {
+      "line_sha256": "996c7eef2ddbff3302ecfe879f7e725ae5b94baa42db0fe97f92644cb2888c35",
+      "line_text": "#### Механизмы обучения агента: от адаптации к контексту до устойчивого обновления",
+      "kind": "heading"
     },
     "chapter1.md:164": {
       "line_sha256": "d61818f01f87fe98e3250cb2bd19233b2a86f51d0086d8bb77bdbd3fa29e3f79",
       "line_text": "Один и тот же сбой можно сначала использовать для исправления текущей операции, а затем оформить как проектную документацию, доступную следующему агенту. Если ошибки одного типа неоднократно возникают",
       "kind": "inline"
     },
+    "chapter1.md:166": {
+      "line_sha256": "19dcf79cf49554f879f8f4345a9a525daaab558148853023e9ca7f48570f3189",
+      "line_text": "### Контекст: текущее поле принятия решений AI-агента",
+      "kind": "heading"
+    },
+    "chapter1.md:198": {
+      "line_sha256": "ca55743a5986c572da99459c1abff42311abbc9c220b220405dce4424c6ab4fd",
+      "line_text": "### Цикл ReAct",
+      "kind": "heading"
+    },
     "chapter1.md:266": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
+    },
+    "chapter1.md:3": {
+      "line_sha256": "44222723cbe0e1f66e3b1412af4fb8d9d28dad6bcb6a3dd221bcba4cec5ad3d0",
+      "line_text": "# Введение в AI-агентов",
+      "kind": "heading"
+    },
+    "chapter1.md:320": {
+      "line_sha256": "b0e5f21a5da778391a6de6021ee9d8970846090acd335a00aca21b2fe33c00c6",
+      "line_text": "## Инженерия Harness: конкурентоспособность за пределами модели",
+      "kind": "heading"
     },
     "chapter1.md:324": {
       "line_sha256": "264d5177c005db61c0e13ddc65d59350aeebf14017a8ba6355989a66628dfd8e",
@@ -71,50 +101,100 @@
       "line_text": "            result = Harness.correct(call, result, verdict)",
       "kind": "inline"
     },
-    "chapter1.md:387": {
-      "line_sha256": "ebb3acc91bf63c9667a7441b967e6465d1ada0b5b1b4a116597954458929337d",
-      "line_text": "- **Управление состоянием процесса**: фиксировать текущий этап выполнения, завершённые операции и результаты, которые ещё требуют подтверждения.",
-      "kind": "inline"
+    "chapter1.md:395": {
+      "line_sha256": "987627b491f49932acf56af89ab66ddca0a8c23dcaba73ff9c0baa4f9d8dad46",
+      "line_text": "### От промпт-инжиниринга к графовому инжинирингу: расширение сферы инженерного внимания",
+      "kind": "heading"
     },
-    "chapter1.md:39": {
-      "line_sha256": "7e8adfbceec146f9935e2ce63b6cb76c20a1ad2876a65bb4a6f115ab6e11faa3",
-      "line_text": "| **Органы чувств, руки и ноги** | Инструменты и адаптеры | **Интерфейсы наблюдений и действий** | Определяют способы чтения информации из окружения и выполнения действий, а также форматы вызовов и во",
-      "kind": "inline"
+    "chapter1.md:41": {
+      "line_sha256": "43110452fc2bc97911403805b7f3fd0bb9b539d6dbedd9a143754a9a55f93340",
+      "line_text": "### Пространство наблюдений и пространство действий: интерфейс между моделью и миром",
+      "kind": "heading"
     },
-    "chapter1.md:421": {
-      "line_sha256": "95e35d09da6eafe64bfb53b2e04da27bd9fc1b38445ab6c21d506ba0c13445e9",
-      "line_text": "Для оспаривания счёта ответ будет другим. Пользователь хочет разобраться с одним списанием, но мог отказаться от этого из-за необходимости час ждать в очереди. Помощник ждёт и проверяет вместо него, э",
-      "kind": "inline"
+    "chapter1.md:417": {
+      "line_sha256": "f286b872af9c268417ae6c3d7b15e6fd5c7baef313ba43f29318bdbb4f7f6d12",
+      "line_text": "### Основные принципы построения эффективного AI-агента",
+      "kind": "heading"
+    },
+    "chapter1.md:437": {
+      "line_sha256": "e7a96e15d86036b16f0716487669a081b6ee981b49e9953b15c6a0714955d7ff",
+      "line_text": "### Как выбрать модель",
+      "kind": "heading"
+    },
+    "chapter1.md:455": {
+      "line_sha256": "3213a81bcfa193e2ec0bb5d6e154200ada5bf2de5ba3a6684351338e5250f4c8",
+      "line_text": "### Режимы оркестрации: рабочие процессы и автономность",
+      "kind": "heading"
+    },
+    "chapter1.md:463": {
+      "line_sha256": "d8676a9a8f8bb84d95a96a1041c471b232df0c8cd1a418fa94e5bb69a18858ba",
+      "line_text": "#### Режим рабочего процесса: предопределённая оркестрация",
+      "kind": "heading"
     },
     "chapter1.md:469": {
       "line_sha256": "490fee40979024b8094ad91af8d8ebbfc36329b721724e6d802bdf56ccfa6346",
       "line_text": "1. **Проверить личность пользователя**: подтвердить учётную запись и полномочия на выполнение операции через службу идентификации.",
       "kind": "inline"
     },
-    "chapter1.md:477": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter1.md:493": {
-      "line_sha256": "00ea9683afa3db13c1ece7459b0fa22be1c7ef16ba8ce794a679f690bf053922",
-      "line_text": "> Передайте одно и то же требование по двум маршрутам. В **маршруте рабочего процесса** Kimi K3 сначала перерабатывает промпт, после чего изображение генерирует Tongyi Wanxiang. В **маршруте прямой ге",
-      "kind": "inline"
+    "chapter1.md:501": {
+      "line_sha256": "db75691348ba9b18fdd30d391a7b7170494ebd71922f083f8d7d47f0c8e2c20e",
+      "line_text": "#### Автономный AI-агент: динамическое принятие решений",
+      "kind": "heading"
     },
     "chapter1.md:509": {
       "line_sha256": "a19cb133acfeecefcf436ee0e589b653ae9a9a4cfced484285a7e871ed46eaff",
       "line_text": "![Рисунок 1-6. Цикл выполнения автономного AI-агента](images/revised/fig1-6.svg)",
       "kind": "inline"
     },
-    "chapter1.md:528": {
-      "line_sha256": "575e2661c85f905edb0c82c9d548571fb44e89e4f966aa99d905b55a5b97cddb",
-      "line_text": "> | --- | --- | --- | --- | --- |",
-      "kind": "inline"
+    "chapter1.md:513": {
+      "line_sha256": "02fbf1fdf96a510ee0c5da8d0e9940d868d9daeb6533b9e8e061ba233d55e8cf",
+      "line_text": "#### Выбор и сочетание двух режимов",
+      "kind": "heading"
     },
-    "chapter1.md:542": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter1.md:547": {
+      "line_sha256": "8a77b15f7288d0080aa608b7643158021746239ddd6ae7b7e616ec94d0b94aec",
+      "line_text": "### Защитные барьеры и безопасность",
+      "kind": "heading"
+    },
+    "chapter1.md:553": {
+      "line_sha256": "9d12b56847bbeec275539a0fb87a303f730124e2c4ce41ba3726e94b9eedd5ea",
+      "line_text": "#### Типы защитных барьеров",
+      "kind": "heading"
+    },
+    "chapter1.md:576": {
+      "line_sha256": "9901e698012c4fd72b99468d9ec7d283bcd69c8168343ef91b402e28c3de6eab",
+      "line_text": "#### Участие человека",
+      "kind": "heading"
+    },
+    "chapter1.md:584": {
+      "line_sha256": "cdc3ade78e52b17a91f428750c56f1b49a8afc675e79ddb9c518bb5df5429cdc",
+      "line_text": "### Соответствие пяти функций Harness структуре книги",
+      "kind": "heading"
+    },
+    "chapter1.md:606": {
+      "line_sha256": "4ba60646ae4bf8cc7741af8d18467202a1080554aaea5816870b1cb0dd0bd5fb",
+      "line_text": "## Сквозные паттерны проектирования",
+      "kind": "heading"
+    },
+    "chapter1.md:620": {
+      "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
+      "line_text": "## Итоги главы",
+      "kind": "heading"
+    },
+    "chapter1.md:636": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
+    },
+    "chapter1.md:83": {
+      "line_sha256": "5501d36cb31690d64e1f6ec5589b524b27495e944c98be578237822cc8ddf083",
+      "line_text": "### Инструменты: органы чувств, руки и ноги AI-агента",
+      "kind": "heading"
+    },
+    "chapter1.md:9": {
+      "line_sha256": "7f085204ebcc2ecf7e1176369cbf3b3e7de873e53160f410d25bc5cd20b63fcf",
+      "line_text": "## Современный AI-агент = LLM + контекст + инструменты",
+      "kind": "heading"
     },
     "chapter10.md:102": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
