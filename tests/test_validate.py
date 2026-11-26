@@ -131,24 +131,26 @@ def pending_files_with_source_line(root: Path) -> list[str]:
 class PendingContentFilterTests(unittest.TestCase):
     """Фильтр ожидаемых ошибок пропускает только файлы из PENDING_FILES."""
 
-    OLD_CHAPTER = f"{SKILL_DIRECTORY}/references/chapters/ch01-agent-foundations.md"
+    # Пример файла, который остаётся в PENDING_FILES до этапа 3: конспекты
+    # глав из списка убирает этап 2.
+    PENDING_FILE = f"{SKILL_DIRECTORY}/references/patterns.md"
     NEW_PLAYBOOK = f"{SKILL_DIRECTORY}/references/playbooks/context-design.md"
 
     def test_passes_errors_of_files_pending_rewrite(self) -> None:
         for error in (
             (
-                f"quote not found in anchor section: {self.OLD_CHAPTER} -> "
+                f"quote not found in anchor section: {self.PENDING_FILE} -> "
                 "references/source-book/chapter1.md:13"
             ),
             (
                 "anchor is not a heading: chapter1.md:15 "
-                f"(referenced in {self.OLD_CHAPTER}); point at a section heading"
+                f"(referenced in {self.PENDING_FILE}); point at a section heading"
             ),
             (
                 "source anchor out of range: references/source-book/chapter7.md:904 "
                 f"(file has 887 lines; referenced in {SKILL_DIRECTORY}/SKILL.md)"
             ),
-            f"section title mismatch: {self.OLD_CHAPTER}:12: entry",
+            f"section title mismatch: {self.PENDING_FILE}:12: entry",
             f"missing required file: {ACTIVE_BENCHMARK}",
         ):
             with self.subTest(error=error):
