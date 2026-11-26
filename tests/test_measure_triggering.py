@@ -557,6 +557,22 @@ class MainTests(unittest.TestCase):
         self.assertEqual("9.9.9 (Claude Code)", payload["meta"]["claude_version"])
         self.assertEqual(["claude-test"], payload["meta"]["models_seen"])
         self.assertIn("date_started", payload["meta"])
+        script = ROOT / "scripts" / "measure_triggering.py"
+        self.assertEqual(
+            hashlib.sha256(script.read_bytes()).hexdigest(),
+            payload["meta"]["script_sha256"],
+        )
+
+    def test_saved_metadata_has_no_local_absolute_paths(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False})
+
+        _, payload = self.run_main(fake)
+
+        candidate = payload["meta"]["candidate"]
+        self.assertNotIn("path", candidate)
+        self.assertEqual(f"{self.repo.name}@{candidate['commit']}", candidate["source"])
+        self.assertNotIn(str(self.temp), json.dumps(payload["meta"]["candidate"]))
+        self.assertNotIn(str(self.temp), json.dumps(payload["meta"]["neighbor"]))
 
     def test_runs_in_fresh_neutral_directories_with_clean_env(self) -> None:
         fake = FakeClaude({"нужный": True, "лишний": False})

@@ -127,8 +127,9 @@ class PluginInfo:
     skill_tree: str | None = None
 
     def to_json(self) -> dict[str, object]:
+        """Без временного пути распаковки: он не нужен после замера."""
         data = asdict(self)
-        data["path"] = str(self.path)
+        del data["path"]
         return data
 
 
@@ -429,7 +430,7 @@ def export_plugin(repo: Path, commit: str, name: str, dest: Path) -> PluginInfo:
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(dest, filter="data")
     tree = _git(repo, "rev-parse", f"{full}:{subdir}/skills/{name}")
-    return _describe(dest / subdir, name, f"{repo.resolve()}@{full}", full, tree)
+    return _describe(dest / subdir, name, f"{repo.resolve().name}@{full}", full, tree)
 
 
 def plugin_from_dir(path: Path, name: str) -> PluginInfo:
@@ -440,7 +441,7 @@ def plugin_from_dir(path: Path, name: str) -> PluginInfo:
             commit += "+dirty"
     except (subprocess.CalledProcessError, FileNotFoundError):
         commit = None
-    return _describe(path.resolve(), name, str(path.resolve()), commit)
+    return _describe(path.resolve(), name, path.resolve().name, commit)
 
 
 def _attempt_once(
@@ -467,6 +468,13 @@ def _attempt_once(
     else:
         shutil.rmtree(workdir)
     return attempt
+
+
+def _relative(path: Path, root: Path) -> str:
+    resolved = path.resolve()
+    if resolved.is_relative_to(root.resolve()):
+        return str(resolved.relative_to(root.resolve()))
+    return str(path)
 
 
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
@@ -571,12 +579,13 @@ def main(
         "date_started": started,
         "date_finished": datetime.now(UTC).isoformat(timespec="seconds"),
         "claude_version": version.stdout.strip(),
+        "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "model_requested": arguments.model,
         "models_seen": models,
         "candidate": candidate.to_json(),
         "neighbor": neighbor.to_json(),
         "eval_set": {
-            "path": str(arguments.eval_set),
+            "path": _relative(arguments.eval_set, arguments.repo),
             "sha256": hashlib.sha256(arguments.eval_set.read_bytes()).hexdigest(),
             "queries": len(queries),
         },
