@@ -6,7 +6,7 @@
 ## Откуда книга
 
 - Оригинал: [bojieli/ai-agent-book](https://github.com/bojieli/ai-agent-book), версия post-v3.1, коммит `40f4ce57` (`40f4ce5778e6cc93e3606c3079bf8cf13a0c4d04`).
-- Перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book), «Русский перевод: community edition», издание 3.1, коммит `69530e3a` (`69530e3a4336468d1d186799a33e37008884b1e8`), каталог `updates/v3.1/book`.
+- Перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book), «Русский перевод: community edition», издание 3.1, коммит `c492b1d1` (`c492b1d164efff16bef1c36886c5380c8f2a69a7`), каталог `updates/v3.1/book`.
 - Вложенная копия — `references/source-book/`: 13 файлов этого каталога, побайтно (сверка sha256 по каждому файлу).
 - Те же коммиты и каталог записаны в `scripts/build_source_lock.py`, `SOURCE.json` и `NOTICE` (в корне репозитория и в `plugins/developing-ai-agents/`) и в `README.md`.
 
@@ -74,7 +74,7 @@
 | Сжатие и KV-кэш | `references/source-book/chapter2.md:1032` | [ch02](chapters/ch02-context-engineering.md) |
 | Многоуровневое сжатие | `references/source-book/chapter2.md:1072` | [ch02](chapters/ch02-context-engineering.md) |
 | Принципы сжатия, документ о прогрессе | `references/source-book/chapter2.md:1086` | [ch02](chapters/ch02-context-engineering.md) |
-| Изоляция контекста дочернего агента | `references/source-book/chapter2.md:1097` | [ch02](chapters/ch02-context-engineering.md) |
+| Изоляция контекста субагента | `references/source-book/chapter2.md:1097` | [ch02](chapters/ch02-context-engineering.md) |
 | Строка состояния и точное управление контекстом в Coding-агенте | `references/source-book/chapter5.md:232` | [ch05](chapters/ch05-coding-agents.md) |
 
 ### Skills и промпты
