@@ -1231,70 +1231,70 @@
       "line_text": "### Надёжность в бизнесе: внимание к Pass^k",
       "kind": "heading"
     },
-    "chapter8.md:109": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:112": {
+      "line_sha256": "e7625586aaeb1cbfd7ac28c83993df2649d762919d689976a33ec928f3873576",
+      "line_text": "## От классического RL-агента к современному AI-агенту `[Необязательное чтение]`",
+      "kind": "heading"
     },
     "chapter8.md:113": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
+    "chapter8.md:114": {
+      "line_sha256": "dbde2e43dadb5e7fdf65d83118ab1be2bdc1af5f4f844203ba644d7d866e9ed7",
+      "line_text": "### Взаимодействие агента со средой",
+      "kind": "heading"
+    },
     "chapter8.md:115": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter8.md:13": {
-      "line_sha256": "8185b1dd1f28e3efb08fc1e3c20575591a2927dd2f75f0e68f7e41521a25872e",
-      "line_text": "> **Рекомендации по чтению**",
-      "kind": "inline"
+    "chapter8.md:150": {
+      "line_sha256": "4a9b20aff85c15c185fbd7ae405cbe5cd7568cc7fbdafb0a69fa6cd2267fe23c",
+      "line_text": "### Два представления действий: классическая постановка RL и стратегия LLM с переменной длиной",
+      "kind": "heading"
     },
-    "chapter8.md:203": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:17": {
+      "line_sha256": "1f91a31e17f062b5124796ee69b32de26f3c72fe554feab9fadc967a76939872",
+      "line_text": "## От предобучения до RL: полная картина четырёх этапов",
+      "kind": "heading"
     },
-    "chapter8.md:227": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
+    "chapter8.md:240": {
+      "line_sha256": "b5cccab9750825cc3452ff028a6d275f793c84369340954c35a56b7549c463e8",
+      "line_text": "## Основы предварительного обучения моделей `[необязательное чтение]`",
+      "kind": "heading"
     },
-    "chapter8.md:280": {
-      "line_sha256": "ffebcc1eafac639e7f2eb4a1a5efdfe398d2def3ea3672e2f9e9368d87f2149b",
-      "line_text": "После снижения функции потерь на текстах предметной области следует также проверить, способна ли модель применять усвоенные знания в реальных задачах. На использование знаний влияют порядок дополнител",
-      "kind": "inline"
+    "chapter8.md:274": {
+      "line_sha256": "66a57f400a6429607d650e0b8268fb99ceb80b78c46ffedb49ee4e2e1c87adb4",
+      "line_text": "## Mid-training: восполнение знаний и базовых способностей",
+      "kind": "heading"
     },
-    "chapter8.md:284": {
-      "line_sha256": "16db156b856ff04763f737b4a02684c5cf61b504c2f81afecc836c6fb4df29e7",
-      "line_text": "**Шаг 1. Определить необходимые материалы по распределению ошибок.** Отдельно оцените результаты по темам, языкам, типам документов, шаблонам кода и длине контекста. Сопоставляя Pass@1, Pass@k и приме",
-      "kind": "inline"
+    "chapter8.md:282": {
+      "line_sha256": "6a8bf41c349534e0b333702acde9b425e444d5c332d4d3e9397111ca299915d0",
+      "line_text": "### Как формировать данные для Mid-training",
+      "kind": "heading"
     },
     "chapter8.md:3": {
       "line_sha256": "49edc6bb0b9ba96080d4a3917893762764a81a791dd372056190afa67f10ecfc",
       "line_text": "# Постобучение модели",
       "kind": "heading"
     },
-    "chapter8.md:303": {
-      "line_sha256": "abcbfd34b39140a9f90fa5cef3082c0dce14be32c1a175600a6028587844550f",
-      "line_text": "- **Агрегирование и статистика**: подсчёт, группировка, сортировка, сравнение и выявление тенденций в больших таблицах и длинных журналах.",
-      "kind": "inline"
+    "chapter8.md:30": {
+      "line_sha256": "07d129eb79103b92a0df85dc664cd8f9ced228a93621d56bce6da84c58957469",
+      "line_text": "### Предобучение: изучение закономерностей текста по следующему токену",
+      "kind": "heading"
     },
     "chapter8.md:31": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter8.md:317": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter8.md:323": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:318": {
+      "line_sha256": "f1a17d6d20b13f2c460ea18381dfc3211059f6d4d0cb239e8d5b790c44ca48eb",
+      "line_text": "## SFT (дообучение с учителем)",
+      "kind": "heading"
     },
     "chapter8.md:325": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1311,34 +1311,29 @@
       "line_text": ">",
       "kind": "inline"
     },
-    "chapter8.md:371": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:374": {
+      "line_sha256": "fdb41be4964cc92b9d4b65ed1a8a1384c4f5b94bc7601bd3b962557a2414daaa",
+      "line_text": "## Синтез данных для SFT: от демонстраций к обучающим траекториям",
+      "kind": "heading"
     },
-    "chapter8.md:387": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:396": {
+      "line_sha256": "84acb66e280254f00bfb73238d0888b0d7b12a3d58f38df25aeca3c35b090415",
+      "line_text": "## Когда выбирать Mid-training, SFT и RL",
+      "kind": "heading"
     },
-    "chapter8.md:408": {
-      "line_sha256": "c87fe04f1516d116e98a879f682e031070ab6ea10d021c013af0dcf59b0658f2",
-      "line_text": "| Модель иногда выполняет задачу, но доля успеха мала или она часто идёт обходным путём | Качество вознаграждения, исследование и распределение задач | RL | Польза от выполнения задачи, различия в воз",
-      "kind": "inline"
+    "chapter8.md:42": {
+      "line_sha256": "d3b01423297975d464f5f5a1bf36648621ea7b3cd2b7a3592503a41a1802622f",
+      "line_text": "### Mid-training: продолжение обучения на целевом распределении",
+      "kind": "heading"
     },
-    "chapter8.md:44": {
-      "line_sha256": "efaea11b41c640a7ba549a3b5dae4f116fc20814a12c1059dff5b28ab47bb3b5",
-      "line_text": "Если общая модель почти не встречала профессиональных документов на корейском языке или внутренних протоколов компании, можно продолжить языковое моделирование на соответствующих корпусах, предоставив",
-      "kind": "inline"
+    "chapter8.md:423": {
+      "line_sha256": "8e3e1742275e3d5022bf771f9300d7a2639d1c1ae6b02fa92f0ed85014fb4615",
+      "line_text": "## Однораундовое обучение с подкреплением: сопоставление запоминания и обобщения",
+      "kind": "heading"
     },
     "chapter8.md:440": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
-      "kind": "inline"
-    },
-    "chapter8.md:452": {
-      "line_sha256": "ba5d476816ad27cb16eb42beebc7c3bfba2861b3e8e775f24644bfa5596ed043",
-      "line_text": "advantages = returns - stop_gradient(values)",
       "kind": "inline"
     },
     "chapter8.md:458": {
@@ -1346,50 +1341,35 @@
       "line_text": "))",
       "kind": "inline"
     },
-    "chapter8.md:46": {
-      "line_sha256": "93b55e3900b969265a7c2246c22933467e8a0301f9fc5e06bce491861740075b",
-      "line_text": "При Mid-training в вычислении потерь обычно участвует большое число токенов из документов, кода и цепочек вывода. Одно понятие может неоднократно встречаться в определениях, примерах, выводах и разных",
-      "kind": "inline"
+    "chapter8.md:50": {
+      "line_sha256": "40d8c1e0f6cc06a7795bedbcd3ad2c03a72692434ed51b42546a701f2882ad42",
+      "line_text": "### SFT: обучение ответам и действиям по демонстрациям",
+      "kind": "heading"
     },
-    "chapter8.md:482": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
+    "chapter8.md:507": {
+      "line_sha256": "252652391d94ed76c81281ef121dcb5abc65bc321972aaa62f9cf15805b728cb",
+      "line_text": "## Алгоритм RL: от 16 rollout до одного обновления параметров",
+      "kind": "heading"
     },
-    "chapter8.md:493": {
-      "line_sha256": "ce2fc11d669762670c9b29d4fdfe5d3088aba3b000f61d4eefdc1d48dafc1246",
-      "line_text": "> Возьмём `[7, J, 3, 5]`: при J=10 можно использовать `(J−7)×(5+3)=24`; после изменения значения J на 11 это выражение даёт 32, поэтому его необходимо заменить на `(11−5)×(7−3)=24`. Таким образом, одн",
-      "kind": "inline"
+    "chapter8.md:535": {
+      "line_sha256": "7a9d549989e73cfac383c951864fef0312e67bfd81f9e08272576cef96ae59ba",
+      "line_text": "### Почему в RL для LLM обычно предпочитают On-Policy",
+      "kind": "heading"
     },
-    "chapter8.md:52": {
-      "line_sha256": "0c5554af939cfa9a03dd1eb200dc91380607e6b5e5189a73845853d4958fecc3",
-      "line_text": "**Дообучение с учителем (Supervised Fine-Tuning, SFT)** организует пользовательский ввод и ожидаемый вывод в обучающие образцы, позволяя модели повысить условную вероятность каждого токена демонстраци",
-      "kind": "inline"
+    "chapter8.md:552": {
+      "line_sha256": "ab35a8cb64bf716e6a199f65a393120b086477cf8b5f6f7895e0777e1ebb6ed1",
+      "line_text": "#### Численные различия между обучением и инференсом",
+      "kind": "heading"
     },
-    "chapter8.md:526": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:573": {
+      "line_sha256": "3d2d94b8ed61caa1e3bba563b9c8a0511cf484db3c492e176f590454e7e14f34",
+      "line_text": "## Среда RL: от оценивания к симуляции",
+      "kind": "heading"
     },
-    "chapter8.md:540": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter8.md:546": {
-      "line_sha256": "523ff5b67fd322021659211b7d2ac1dec73e61168c15d4b3a6ef1102f95f2206",
-      "line_text": "$$",
-      "kind": "inline"
-    },
-    "chapter8.md:568": {
-      "line_sha256": "b9b39ffe57aae3f2a4794eec0b7f1a52b7b8f26269b48b95ea89372642530b85",
-      "line_text": "- **До любого обновления параметров** сравнивайте логарифмические вероятности токенов, вычисленные стороной семплирования (sampler) и обучающей стороной (trainer) для одного пакета траекторий; отслежи",
-      "kind": "inline"
-    },
-    "chapter8.md:572": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:577": {
+      "line_sha256": "c2a98d3b408402beac3b17fb61be030c4041a260259e84e2f56e2fdaff3583b1",
+      "line_text": "### Среда: тренировочная площадка модели",
+      "kind": "heading"
     },
     "chapter8.md:58": {
       "line_sha256": "ebc184ef33cdedfbe9ff11ca23b19cdada45afcc7ac1b1ee790ba1b8030001ed",
@@ -1401,24 +1381,34 @@
       "line_text": "- **Можно ли стабильно повторять и параллельно выполнять задачи?** Для каждого rollout требуется независимое состояние заказа, файла или учётной записи с возможностью очистки и восстановления после за",
       "kind": "inline"
     },
-    "chapter8.md:602": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:587": {
+      "line_sha256": "77e4e652f71b292304718318673868a2db6b225cdb4cf7250427c348f97da81b",
+      "line_text": "### Симуляция инструментов и среды с помощью модели",
+      "kind": "heading"
+    },
+    "chapter8.md:599": {
+      "line_sha256": "0e1532c55b13a752ec1573a3f3ee0e22345734d79099c3c7b61ba921d868ef75",
+      "line_text": "### Изоляция среды, распределения задач и оценивания",
+      "kind": "heading"
     },
     "chapter8.md:606": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
+    "chapter8.md:609": {
+      "line_sha256": "0fa0fac4fba1ebdc85510d41233f871297917373c98bfc6dc714786423a0b995",
+      "line_text": "## От однократного к многоэтапному взаимодействию: сценарии задач и распределение заслуг",
+      "kind": "heading"
+    },
+    "chapter8.md:611": {
+      "line_sha256": "3da5a6c0b3cea26e406ff5cbacd4d7a52fd7d78de4de5684739b364b521ff327",
+      "line_text": "### Ключевые сложности многоэтапных задач",
+      "kind": "heading"
+    },
     "chapter8.md:619": {
       "line_sha256": "077aadec763fcb71041c3887a6ae6cb9fc487d88bb86d045edcce53cd082a624",
       "line_text": "![Рисунок 8-15. Распределение заслуг при многоэтапном взаимодействии](images/revised/fig8-15.svg)",
-      "kind": "inline"
-    },
-    "chapter8.md:62": {
-      "line_sha256": "30ebf2f95efba6de7320d7b0e96f6ccb819ccee0cb19410aaa14c5c4023a2ae5",
-      "line_text": "> При полно-параметрическом дообучении необходимо хранить градиенты и состояния оптимизатора для огромного числа весов. LoRA (Low-Rank Adaptation, низкоранговая адаптация) замораживает исходную матриц",
       "kind": "inline"
     },
     "chapter8.md:632": {
@@ -1426,15 +1416,10 @@
       "line_text": ">",
       "kind": "inline"
     },
-    "chapter8.md:636": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter8.md:642": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:635": {
+      "line_sha256": "25d8f5aafb12549ab2d926037721d6e1f7f53dcd94c702e49a3f5f992c7a2576",
+      "line_text": "### Вызовы инструментов: обучение использованию внешних возможностей во время взаимодействия",
+      "kind": "heading"
     },
     "chapter8.md:652": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
@@ -1446,54 +1431,64 @@
       "line_text": "### Планирование SFT и RL с учётом исходного состояния модели",
       "kind": "heading"
     },
-    "chapter8.md:662": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
     "chapter8.md:664": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
       "kind": "inline"
+    },
+    "chapter8.md:669": {
+      "line_sha256": "0dadecebce21ad9ed7f051391e3165376a39ff04111a05fa76725e4fef378208",
+      "line_text": "## Проектирование вознаграждения: как превратить цель задачи в обучающий сигнал",
+      "kind": "heading"
+    },
+    "chapter8.md:673": {
+      "line_sha256": "d5bbebfab01aca48d80d47c43141c8fa16b00c47c81dffd7ad524632f90d241f",
+      "line_text": "### Откуда поступает вознаграждение: правила, человеческие предпочтения и оценка моделью",
+      "kind": "heading"
     },
     "chapter8.md:676": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter8.md:698": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:685": {
+      "line_sha256": "9e5b35bb142279a5ac7921533964e80690ecbbe456d0f500852e77ff7ae1d906",
+      "line_text": "### Когда выдаётся вознаграждение: за результат и за процесс",
+      "kind": "heading"
     },
-    "chapter8.md:720": {
-      "line_sha256": "b1132fead77ae0fdfcb07ef089fc6f46a204825053e60f04f861d9636ee66429",
-      "line_text": "На первом ходу траектории A каждый токен действия получает вес +0,0125, а на втором — −0,0175. Таким образом, два действия в рамках одного успешного исправления могут получить противоположно направлен",
-      "kind": "inline"
+    "chapter8.md:695": {
+      "line_sha256": "29b1cbbbd073590927e7a863ef26c68e7928d5d70190fd955a069365f9bcd978",
+      "line_text": "### Сколько информации должно выражать вознаграждение: скаляр, вектор и генеративная диагностика",
+      "kind": "heading"
     },
-    "chapter8.md:728": {
-      "line_sha256": "2a4b44c12e8f11505c8a163c7bbdeae3b739fe283affe3993c93e41b8ab9435b",
-      "line_text": "> В эксперименте к GRPO добавляются вознаграждение за результат $O$ и сигнал пути $\\Phi$, после чего система сравнивается с вариантом, использующим только вознаграждение за результат. В агентных задач",
-      "kind": "inline"
+    "chapter8.md:705": {
+      "line_sha256": "bb71e9268b66d330c47a248c5e06290c4ef0a3f8be2cb80f82b168378990869f",
+      "line_text": "### Ограничения пути и RLVP",
+      "kind": "heading"
     },
     "chapter8.md:732": {
       "line_sha256": "9da0170474291fa26026e4d14af73e404b250a152c8f1f085a79bb1646610532",
       "line_text": "Снижение среднего числа нарушений до 0,66 означает, что модель чаще выбирает допустимый путь, но всё же иногда нарушает правила. Для ограничений, обязательных к соблюдению, при вызове инструментов нео",
       "kind": "inline"
     },
+    "chapter8.md:734": {
+      "line_sha256": "0cb6f5c8196c550655f1a9293304b0e893f20078ac5ec3cab669225fca4afa1d",
+      "line_text": "## Дистилляция: повышение эффективности выборки",
+      "kind": "heading"
+    },
     "chapter8.md:736": {
       "line_sha256": "04de1d56ef2b4cc34e16f58641f06a14ea3a26eba2780c0e62da049358498781",
       "line_text": "Одна траектория rollout AI-агента часто включает несколько раундов генерации моделью и выполнения инструментов. Повысить **эффективность выборки** — значит достичь целевого качества с меньшим числом в",
       "kind": "inline"
     },
+    "chapter8.md:740": {
+      "line_sha256": "5eabe7c8439378bb0de5fe03d69b3ebc1f1dc888bcf0901d7855a4059bc26953",
+      "line_text": "### Дистилляция на данных текущей политики: плотный надзор из одной траектории rollout",
+      "kind": "heading"
+    },
     "chapter8.md:746": {
       "line_sha256": "68dcb0ebc7384054b4fcaf3a50aa5f5c07297dd92e45a0c3a80726848af09093",
       "line_text": "| SFT / дистилляция на данных сторонней политики | Человек или учитель | Надзор по целевому ответу на уровне каждого токена |",
-      "kind": "inline"
-    },
-    "chapter8.md:762": {
-      "line_sha256": "2f50d2190d9f16b12dd2772b2f63aea1d2bc51a17b281a7dc8b9edd880011f8d",
-      "line_text": "Рассмотрим пример «сначала запросить API, затем разобрать возвращённое значение». Допустим, в определённой позиции вариантам «запросить» и «вызвать» соответствует по одному токену, которым учитель наз",
       "kind": "inline"
     },
     "chapter8.md:772": {
@@ -1501,85 +1496,75 @@
       "line_text": "update_student(loss)",
       "kind": "inline"
     },
-    "chapter8.md:78": {
-      "line_sha256": "69f3f93666ea36719d359fe3ea9f9283a4a7a187c3d2d2dc3c9507eeee8f18e5",
-      "line_text": "Если Pass@1 низок, но при увеличении $k$ вероятность успеха заметно возрастает, текущая стратегия уже способна генерировать успешные пути. RL, сэмплирование с отбраковкой или дистилляция могут использ",
-      "kind": "inline"
-    },
-    "chapter8.md:792": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:789": {
+      "line_sha256": "2625a930413029744aecc454979c0a0adea59f24edca5c0afde673ff0a37afe0",
+      "line_text": "### Самодистилляция на данных текущей политики: создание учителя с помощью дополнительного контекста",
+      "kind": "heading"
     },
     "chapter8.md:800": {
       "line_sha256": "cc18f82b509e3fec51a79b69f2c7a06b1ec58ddd8a8575d1cca181bae37dd643",
       "line_text": "for prefix in model_generated_positions(trajectory):",
       "kind": "inline"
     },
-    "chapter8.md:804": {
-      "line_sha256": "185240fa46d7730a3cd19bfe7605f43ecacfb06ad38540ee7145dbb3d25e599b",
-      "line_text": "update(model, loss)",
-      "kind": "inline"
-    },
-    "chapter8.md:808": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:811": {
+      "line_sha256": "f2ad3913b621b11f00c3a354e839524e8ec5607a8b48714c1d68f95085b2f250",
+      "line_text": "## От проблемных случаев к постобучению",
+      "kind": "heading"
     },
     "chapter8.md:812": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
+    "chapter8.md:828": {
+      "line_sha256": "52616901ffc7d3dfd984c75bcd6512c1c324db42a4498e261580dc3ec93bb7df",
+      "line_text": "### Случай 1: преждевременное завершение работы Coding Agent",
+      "kind": "heading"
+    },
+    "chapter8.md:84": {
+      "line_sha256": "2ccec326d785b4924e7d75f0ce80fb0137c85dd47f2633b874b5f42f71989a29",
+      "line_text": "### SFT и RL: как два обучающих сигнала влияют на поведение",
+      "kind": "heading"
+    },
     "chapter8.md:845": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
       "kind": "inline"
     },
-    "chapter8.md:849": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:850": {
+      "line_sha256": "da1eaac1e3fa5208da04a7d4cf817a1efbd6186dc6e87d00ca2c61ee1ee5793c",
+      "line_text": "### Случай 2: кавычки в китайском тексте",
+      "kind": "heading"
     },
-    "chapter8.md:85": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:866": {
+      "line_sha256": "eae28204f5ce30f8ee00b026c002fc9cb43db6babe35a5082ebd924cbbd1cc10",
+      "line_text": "### Случай 3: частые сбои при редактировании файлов",
+      "kind": "heading"
     },
     "chapter8.md:869": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter8.md:89": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter8.md:884": {
+      "line_sha256": "3706f324d7ef37f41dd7553c8a0f04c625e93de9ffa76d5aeef02d0ff1164ea1",
+      "line_text": "## Практические рекомендации по постобучению",
+      "kind": "heading"
     },
-    "chapter8.md:91": {
-      "line_sha256": "b8ec48555607bc6202126c5db642f11cf898151fb6f2aa19d2e28aea19d7e532",
-      "line_text": "| --- | --- | --- |",
-      "kind": "inline"
+    "chapter8.md:912": {
+      "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
+      "line_text": "## Итоги главы",
+      "kind": "heading"
     },
     "chapter8.md:914": {
       "line_sha256": "38c55941b3c3fa6f9824a83e5915cdfc74e196ba81c7a9aa7d43ff0f89b1268d",
       "line_text": "Столкнувшись с задачей, которую модель не может решить, сначала дайте ей несколько попыток и посмотрите, где именно она терпит неудачу. Если после разумного сэмплирования `pass@k` по-прежнему близок к",
       "kind": "inline"
     },
-    "chapter8.md:932": {
-      "line_sha256": "9d55a98dcd07d0c32e37aace3d61c5611cda8f183d8ba788d5560a1ca4fdc110",
-      "line_text": "[^ch8-9]: Li, Bojie, and Noah Shi, “RLVP: Penalize the Path, Reward the Outcome”, 2026. arXiv:2607.07435.",
-      "kind": "inline"
-    },
-    "chapter8.md:934": {
-      "line_sha256": "22bca78f4140b05de51474bfc61117bf3af71ad7a0ee04995f185eb31f911eeb",
-      "line_text": "[^ch8-11]: Li, Bojie, and Noah Shi, “Agents That Sense Physical Time: Urgency, Persistence, and Vigilance as Missing Controls for LLM Agents”, 2026.",
-      "kind": "inline"
-    },
-    "chapter8.md:97": {
-      "line_sha256": "e353d2e008a4187a7b6b3a03f46dc3ff09f2ed5ce0df853128b7eaaca67ac2d3",
-      "line_text": "| Ресурсные особенности | Офлайн-демонстрации можно непосредственно использовать многократно | Основные затраты могут приходиться на онлайн-генерацию и выполнение среды |",
-      "kind": "inline"
+    "chapter8.md:960": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
     },
     "chapter9.md:107": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1845,6 +1830,11 @@
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
       "kind": "inline"
+    },
+    "reference-answers.md:333": {
+      "line_sha256": "06d200efc70dcf999ce4fbfc171702717ed4f91b695554fc8080a9e3d9fc963c",
+      "line_text": "## Глава 8. Постобучение моделей {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:346": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

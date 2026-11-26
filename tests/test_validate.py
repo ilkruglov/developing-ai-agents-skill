@@ -65,7 +65,6 @@ PENDING_FILES = frozenset(
         "references/chapters/ch04-tools.md",
         "references/chapters/ch05-coding-agents.md",
         "references/chapters/ch06-interaction.md",
-        "references/chapters/ch08-post-training.md",
         "references/chapters/ch09-continual-evolution.md",
         "references/chapters/ch10-multi-agent.md",
         "references/chapters/ch11-afterword.md",
