@@ -110,15 +110,17 @@ def is_pending_content_error(error: str) -> bool:
     return bool(files) and all(path in PENDING_FILES for path in files)
 
 
-def pending_files_with_source_line(root: Path) -> list[str]:
-    """Конспекты из PENDING_FILES, в шапке которых уже есть строка «Источник».
+def pending_files_with_source_line(
+    root: Path, pending: frozenset[str] = PENDING_FILES
+) -> list[str]:
+    """Конспекты из списка pending, в шапке которых уже есть строка «Источник».
 
     По этой строке валидатор узнаёт конспект нового формата, у старых
     конспектов её нет. Шапка — строки до первой записи, как в валидаторе: в
     теле старой шпаргалки строки «Источник: …» тоже встречаются.
     """
     found = []
-    for path in sorted(PENDING_FILES):
+    for path in sorted(pending):
         if not path.startswith(f"{CHAPTERS_DIRECTORY}/") or not (root / path).is_file():
             continue
         lines = (root / path).read_text(encoding="utf-8").splitlines()
@@ -187,7 +189,10 @@ class PendingContentFilterTests(unittest.TestCase):
         self.assertEqual([], pending_files_with_source_line(ROOT))
 
     def test_detects_rewritten_summary_left_on_the_list(self) -> None:
+        # Список задан явно: конспекты по одному уходят из PENDING_FILES, и
+        # проверка не должна зависеть от того, какие ещё не переписаны.
         old_summary = f"{SKILL_DIRECTORY}/references/chapters/ch07-evaluation.md"
+        pending = PENDING_FILES | {old_summary}
         with repository_copy() as copied_root:
             (copied_root / old_summary).write_text(
                 (
@@ -196,7 +201,7 @@ class PendingContentFilterTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            found = pending_files_with_source_line(copied_root)
+            found = pending_files_with_source_line(copied_root, pending)
 
         self.assertEqual([old_summary], found)
 
