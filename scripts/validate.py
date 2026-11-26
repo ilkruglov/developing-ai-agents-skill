@@ -29,8 +29,10 @@ PLUGIN_DIRECTORY = Path("plugins") / PLUGIN_NAME
 PLUGIN_SOURCE = f"./{PLUGIN_DIRECTORY.as_posix()}"
 SKILL_DIRECTORY = PLUGIN_DIRECTORY / "skills" / PLUGIN_NAME
 # Набор сценариев, по которому считается покрытие плейбуков и шаблонов. Прежние
-# наборы остаются в репозитории как история и покрытие не подтверждают.
-ACTIVE_BENCHMARK = PLUGIN_DIRECTORY / "evals" / "benchmark-v3.json"
+# наборы (evals/benchmark-v2.json, benchmark-v3.json) и замеры benchmarks/v2–v6
+# остаются в репозитории как история: покрытие они не подтверждают, и
+# обязательными не считаются.
+ACTIVE_BENCHMARK = PLUGIN_DIRECTORY / "evals" / "benchmark-v4.json"
 
 REQUIRED_PATHS = (
     ".agents/plugins/marketplace.json",
@@ -40,8 +42,7 @@ REQUIRED_PATHS = (
     str(PLUGIN_DIRECTORY / "LICENSE"),
     str(PLUGIN_DIRECTORY / "NOTICE"),
     str(PLUGIN_DIRECTORY / "SOURCE.json"),
-    str(PLUGIN_DIRECTORY / "evals" / "benchmark-v2.json"),
-    str(PLUGIN_DIRECTORY / "benchmarks" / "v2" / "benchmark.json"),
+    str(ACTIVE_BENCHMARK),
     str(SKILL_DIRECTORY / "SKILL.md"),
     "README.md",
     "LICENSE",
@@ -1010,8 +1011,7 @@ def validate_benchmark_coverage(root: Path, errors: list[str]) -> None:
     """
     benchmark_path = root / ACTIVE_BENCHMARK
     if not benchmark_path.is_file():
-        errors.append(f"missing required file: {benchmark_path.relative_to(root)}")
-        return
+        return  # об отсутствии набора сообщает проверка обязательных файлов
     try:
         payload = json.loads(benchmark_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:

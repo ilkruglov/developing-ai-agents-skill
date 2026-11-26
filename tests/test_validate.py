@@ -47,12 +47,14 @@ def is_pending_content_error(error: str) -> bool:
     """Ошибка старого содержимого скилла, которое ещё не переписано под 3.1.
 
     Выпуск 0.9.0 переписывает содержимое скилла по этапам. Пока старые
-    конспекты, SKILL.md и плейбуки ссылаются на строки издания 2.0, репозиторий
-    целиком валидацию не проходит, и причины этого известны заранее. Строгая
-    проверка репозитория помечена ожидаемым падением: когда репозиторий пройдёт
-    валидацию, unittest сообщит о неожиданном успехе, и пометку надо снять
-    вместе с этой функцией.
+    конспекты, SKILL.md и плейбуки ссылаются на строки издания 2.0, а набора
+    сценариев v4 ещё нет, репозиторий целиком валидацию не проходит, и причины
+    этого известны заранее. Строгая проверка репозитория помечена ожидаемым
+    падением: когда репозиторий пройдёт валидацию, unittest сообщит о
+    неожиданном успехе, и пометку надо снять вместе с этой функцией.
     """
+    if error == f"missing required file: {ACTIVE_BENCHMARK}":
+        return True
     if error.startswith("quote not found in anchor section: "):
         return f": {CHAPTERS_DIRECTORY}/" in error
     if error.startswith("anchor is not a heading: "):
@@ -226,16 +228,37 @@ class ValidateRepositoryTests(unittest.TestCase):
         self.assertIn("missing required file", result.stdout)
         self.assertIn("skills/developing-ai-agents/SKILL.md", result.stdout)
 
-    def test_rejects_missing_bundled_eval_suite(self) -> None:
+    def test_active_benchmark_is_the_v4_suite(self) -> None:
+        self.assertEqual(
+            PLUGIN_DIRECTORY / "evals" / "benchmark-v4.json", ACTIVE_BENCHMARK
+        )
+
+    def test_rejects_missing_active_benchmark_once(self) -> None:
         with fixture_repository() as copied_root:
-            eval_path = copied_root / PLUGIN_DIRECTORY / "evals" / "benchmark-v2.json"
-            eval_path.unlink(missing_ok=True)
+            (copied_root / ACTIVE_BENCHMARK).unlink()
 
             result = run_validator(copied_root)
 
         self.assertNotEqual(0, result.returncode)
-        self.assertIn("missing required file", result.stdout)
-        self.assertIn("evals/benchmark-v2.json", result.stdout)
+        self.assertEqual(
+            [f"ERROR: missing required file: {ACTIVE_BENCHMARK}"],
+            [line for line in result.stdout.splitlines() if "missing" in line],
+        )
+
+    def test_does_not_require_historical_benchmarks(self) -> None:
+        # Прежние наборы и замеры — история: покрытие по ним не считается,
+        # и ни одна проверка на них не опирается.
+        with fixture_repository() as copied_root:
+            for relative_path in (
+                PLUGIN_DIRECTORY / "evals" / "benchmark-v2.json",
+                PLUGIN_DIRECTORY / "evals" / "benchmark-v3.json",
+                PLUGIN_DIRECTORY / "benchmarks" / "v2" / "benchmark.json",
+            ):
+                (copied_root / relative_path).unlink()
+
+            result = run_validator(copied_root)
+
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
     def test_rejects_plugin_without_legal_source_files(self) -> None:
         for relative_path in ("LICENSE", "NOTICE", "SOURCE.json"):
