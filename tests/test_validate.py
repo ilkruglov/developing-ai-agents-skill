@@ -562,6 +562,21 @@ class ValidateRepositoryTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("missing attribution", result.stdout)
 
+    def test_rejects_readme_with_stale_book_pins(self) -> None:
+        # README называет издание короткими коммитами и каталогом перевода.
+        upstream, translation, directory = BOOK_PINS
+        for pin in (upstream[:8], translation[:8], directory):
+            with self.subTest(pin=pin), fixture_repository() as copied_root:
+                readme_path = copied_root / "README.md"
+                readme_path.write_text(
+                    readme_path.read_text(encoding="utf-8").replace(pin, "stale"),
+                    encoding="utf-8",
+                )
+
+                result = run_validator(copied_root)
+
+                self.assertIn(f"missing attribution in README.md: {pin}", result.stdout)
+
     def test_rejects_source_metadata_with_stale_book_pins(self) -> None:
         # Метаданные издания обязаны называть те же коммиты и каталог, по
         # которым собрана вложенная книга и lock-файл.
