@@ -946,6 +946,12 @@ class SectionTitleTests(unittest.TestCase):
         raise AssertionError("fixture has no section line with subsections")
 
     @staticmethod
+    def source_line_index(lines: list[str]) -> int:
+        return next(
+            index for index, line in enumerate(lines) if line.startswith("Источник: ")
+        )
+
+    @staticmethod
     def intro_section_index(lines: list[str]) -> int:
         heading = lines.index("## Вступление главы")
         return next(
@@ -1105,6 +1111,12 @@ class SectionTitleTests(unittest.TestCase):
             ]
             chapter_heading, code_comment = hash_lines[0], hash_lines[1]
             lines = self.chapter_lines(copied_root)
+            source = self.source_line_index(lines)
+            lines[source] = self.CHAPTER7_REFERENCE.sub(
+                f"references/source-book/chapter2.md:{chapter_heading}",
+                lines[source],
+                count=1,
+            )
             index = self.intro_section_index(lines)
             lines[index] = self.CHAPTER7_REFERENCE.sub(
                 f"references/source-book/chapter2.md:{code_comment}",
@@ -1125,14 +1137,65 @@ class SectionTitleTests(unittest.TestCase):
             result.stdout,
         )
 
+    def test_chapter_intro_must_cite_the_summary_source_file(self) -> None:
+        # Заголовок другой главы — тоже первая строка «#» своего файла, но
+        # конспект главы 7 по шапке «Источник:» пересказывает chapter7.md.
+        with fixture_repository() as copied_root:
+            lines = self.chapter_lines(copied_root)
+            index = self.intro_section_index(lines)
+            lines[index] = self.CHAPTER7_REFERENCE.sub(
+                "references/source-book/chapter6.md:3", lines[index], count=1
+            )
+            self.write_chapter(copied_root, lines)
+            build_lock(copied_root)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual(
+            [
+                (
+                    f"ERROR: section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: "
+                    'entry "Вступление главы" must point at the chapter heading '
+                    "references/source-book/chapter7.md:3, "
+                    "references/source-book/chapter6.md:3 is "
+                    f'"{book_lines(ROOT, "chapter6.md")[2]}"'
+                )
+            ],
+            self.errors(result.stdout),
+        )
+
+    def test_rejects_summary_header_without_source_line(self) -> None:
+        variants = {
+            "removed": None,
+            "unparsed": "Источник: глава 7, русское издание 3.1.",
+        }
+        for name, replacement in variants.items():
+            with self.subTest(variant=name), fixture_repository() as copied_root:
+                lines = self.chapter_lines(copied_root)
+                source = self.source_line_index(lines)
+                if replacement is None:
+                    del lines[source]
+                else:
+                    lines[source] = replacement
+                self.write_chapter(copied_root, lines)
+
+                result = run_validator(copied_root)
+
+                self.assertEqual(
+                    [
+                        (
+                            f"ERROR: missing source line: {FIXTURE_CHAPTER}: the header "
+                            "before the first entry has no line "
+                            "Источник: `references/source-book/<file>.md:N`"
+                        )
+                    ],
+                    self.errors(result.stdout),
+                )
+
     def test_ignores_heading_attributes_and_extra_spaces(self) -> None:
         with fixture_repository() as copied_root:
             afterword = book_lines(copied_root, "afterword.md")
-            chapter_heading = next(
-                number
-                for number, line in enumerate(afterword, start=1)
-                if line.startswith("# ")
-            )
             section, section_line = next(
                 (number, line)
                 for number, line in enumerate(afterword, start=1)
@@ -1141,10 +1204,6 @@ class SectionTitleTests(unittest.TestCase):
             title = section_line.removeprefix("## ").replace(" {.unnumbered}", "")
             lines = self.chapter_lines(copied_root)
             lines += [
-                "",
-                "## Вступление главы",
-                "",
-                f"Раздел: `references/source-book/afterword.md:{chapter_heading}`.",
                 "",
                 "###   " + "   ".join(title.split(" ")),
                 "",

@@ -115,6 +115,12 @@ SECTION_LINE = re.compile(
 # без обратных кавычек. Такая строка иначе молча выпала бы из сверки.
 SECTION_MARKER = re.compile(r"^[\s>*_\-]*Разделы?[*_\s]*[:—–-]")
 SECTION_LINE_FORMAT = "Раздел: `references/source-book/<file>.md:N`"
+# Строка «Источник» в шапке конспекта называет файл книги, который он
+# пересказывает; «Вступление главы» ссылается на заголовок этого файла.
+SOURCE_LINE = re.compile(
+    r"^Источник: `(?P<path>references/source-book/[A-Za-z0-9._/-]+\.md):\d+`"
+)
+SOURCE_LINE_FORMAT = "Источник: `references/source-book/<file>.md:N`"
 # Заголовок записи конспекта, под которым стоит строка «Раздел».
 ENTRY_HEADING = re.compile(r"^#{2,3}\s")
 # Атрибуты Pandoc в конце заголовка книги: {.unnumbered}, {#id .class}, {-}.
@@ -956,20 +962,50 @@ def heading_title(line: str) -> str:
     return " ".join(HEADING_ATTRIBUTES.sub("", line.lstrip("#")).split())
 
 
+def read_book(
+    root: Path, path: str, line_cache: dict[Path, list[str]]
+) -> list[str] | None:
+    """Строки файла книги по пути вида references/source-book/X.md."""
+    book_path = root / SKILL_DIRECTORY / path
+    if not book_path.is_file():
+        return None  # о пропавшем файле сообщает проверка якорей
+    if book_path not in line_cache:
+        line_cache[book_path] = book_path.read_text(encoding="utf-8").splitlines()
+    return line_cache[book_path]
+
+
+def chapter_heading_line(book: list[str]) -> int | None:
+    """Заголовок главы — первая строка «#» файла книги.
+
+    Дальше «#» встречается в комментариях блоков кода и в заголовках
+    вложенных примеров файлов.
+    """
+    return next(
+        (
+            number
+            for number, line in enumerate(book, start=1)
+            if (heading := HEADING.match(line)) and len(heading.group("hashes")) == 1
+        ),
+        None,
+    )
+
+
 def section_title_errors(
     root: Path,
     prefix: str,
     entry_title: str,
     match: re.Match[str],
+    summary_source: str | None,
     line_cache: dict[Path, list[str]],
 ) -> list[str]:
-    """Сверить заголовок записи с заголовком книги по первой ссылке «Раздел»."""
-    source_path = root / SKILL_DIRECTORY / match.group("path")
-    if not source_path.is_file():
-        return []  # о пропавшем файле сообщает проверка якорей
-    if source_path not in line_cache:
-        line_cache[source_path] = source_path.read_text(encoding="utf-8").splitlines()
-    book = line_cache[source_path]
+    """Сверить заголовок записи с заголовком книги по первой ссылке «Раздел».
+
+    ``summary_source`` — файл книги из строки «Источник» шапки конспекта;
+    «Вступление главы» обязано ссылаться ровно на заголовок этого файла.
+    """
+    book = read_book(root, match.group("path"), line_cache)
+    if book is None:
+        return []
     start = int(match.group("start"))
     if start < 1 or start > len(book):
         return []  # о выходе за файл сообщает проверка диапазона
@@ -978,22 +1014,19 @@ def section_title_errors(
     if heading is None:
         return [f"{prefix} {anchor} is not a heading"]
     if entry_title == CHAPTER_INTRO_TITLE:
-        # Заголовок главы — первая строка «#» файла; дальше «#» встречается в
-        # комментариях блоков кода и в заголовках вложенных примеров файлов.
-        chapter_heading = next(
-            (
-                number
-                for number, line in enumerate(book, start=1)
-                if (found := HEADING.match(line)) and len(found.group("hashes")) == 1
-            ),
-            None,
-        )
-        if start == chapter_heading:
+        # Без строки «Источник» (о ней отдельная ошибка) файл главы — тот,
+        # на который ведёт ссылка.
+        chapter_path = summary_source or match.group("path")
+        chapter_book = read_book(root, chapter_path, line_cache)
+        if chapter_book is None:
+            return []
+        chapter_heading = chapter_heading_line(chapter_book)
+        if chapter_path == match.group("path") and start == chapter_heading:
             return []
         return [
             (
                 f'{prefix} entry "{CHAPTER_INTRO_TITLE}" must point at the chapter '
-                f"heading {match.group('path')}:{chapter_heading}, "
+                f"heading {chapter_path}:{chapter_heading}, "
                 f'{anchor} is "{book[start - 1]}"'
             )
         ]
@@ -1009,7 +1042,8 @@ def validate_section_titles(root: Path, errors: list[str]) -> None:
     Хеш в lock-файле ловит сдвиг строк, пока lock не пересобран. После
     обновления книги lock собирается заново, и ссылка «Раздел» может молча
     указывать на соседний раздел. Сверка текста заголовков ловит и этот случай,
-    а обязательная строка «Раздел» не даёт записи выпасть из сверки.
+    а обязательная строка «Раздел» не даёт записи выпасть из сверки. Строка
+    «Источник» в шапке привязывает конспект к его файлу книги.
     """
     chapters_root = root / CHAPTERS_DIRECTORY
     if not chapters_root.is_dir():
@@ -1018,9 +1052,27 @@ def validate_section_titles(root: Path, errors: list[str]) -> None:
     line_cache: dict[Path, list[str]] = {}
     for chapter_path in sorted(chapters_root.glob("*.md")):
         relative_path = chapter_path.relative_to(root)
+        lines = chapter_path.read_text(encoding="utf-8").splitlines()
+        # Шапка — строки до первой записи; в ней строка «Источник».
+        header_end = next(
+            (index for index, line in enumerate(lines) if ENTRY_HEADING.match(line)),
+            len(lines),
+        )
+        summary_source = next(
+            (
+                found.group("path")
+                for line in lines[:header_end]
+                if (found := SOURCE_LINE.match(line))
+            ),
+            None,
+        )
+        if summary_source is None:
+            errors.append(
+                f"missing source line: {relative_path}: the header before the "
+                f"first entry has no line {SOURCE_LINE_FORMAT}"
+            )
         # Текущая запись: строка заголовка, его текст и нашлась ли строка «Раздел».
         entries: list[tuple[int, str, bool]] = []
-        lines = chapter_path.read_text(encoding="utf-8").splitlines()
         for number, line in enumerate(lines, start=1):
             if ENTRY_HEADING.match(line):
                 entries.append((number, heading_title(line), False))
@@ -1044,7 +1096,9 @@ def validate_section_titles(root: Path, errors: list[str]) -> None:
                 )
                 continue
             errors.extend(
-                section_title_errors(root, prefix, entries[-1][1], match, line_cache)
+                section_title_errors(
+                    root, prefix, entries[-1][1], match, summary_source, line_cache
+                )
             )
 
         for number, title, has_section in entries:
