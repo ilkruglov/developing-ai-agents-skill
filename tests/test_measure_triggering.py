@@ -621,6 +621,27 @@ class MainTests(unittest.TestCase):
         self.assertTrue(Path(attempt["workdir_kept"]).is_dir())
         self.assertEqual([attempt["workdir_kept"]], payload["summary"]["leftover_dirs"])
 
+    def test_raw_output_is_saved_per_attempt_when_asked(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False}, failures={"нужный": 1})
+        raw = self.temp / "raw"
+
+        _, payload = self.run_main(fake, "--ids", "p1", "--raw-dir", str(raw))
+
+        attempts = payload["results"][0]["attempts"][0]
+        self.assertEqual(2, len(attempts))
+        names = [attempt["raw"] for attempt in attempts]
+        self.assertEqual(2, len(set(names)))
+        self.assertTrue(all(name.startswith("p1-") for name in names))
+        saved = (raw / names[1]).read_text(encoding="utf-8")
+        self.assertIn('"subtype": "init"', saved)
+
+    def test_raw_output_is_not_saved_by_default(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False})
+
+        _, payload = self.run_main(fake, "--ids", "p1")
+
+        self.assertIsNone(payload["results"][0]["attempts"][0][0]["raw"])
+
 
 if __name__ == "__main__":
     unittest.main()

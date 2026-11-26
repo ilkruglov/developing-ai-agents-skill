@@ -112,6 +112,7 @@ class Attempt:
     seconds: float = 0.0
     leftovers: list[str] = field(default_factory=list)
     workdir_kept: str | None = None
+    raw: str | None = None
 
 
 @dataclass(frozen=True)
@@ -451,6 +452,7 @@ def _attempt_once(
     base: Path,
     env: Mapping[str, str],
     runner: Runner,
+    raw_dir: Path | None = None,
 ) -> Attempt:
     workdir = Path(tempfile.mkdtemp(dir=base))
     command = build_command(query.query, list(plugins.values()), model)
@@ -460,6 +462,11 @@ def _attempt_once(
     attempt.seconds = round(time.monotonic() - started, 1)
     if not attempt.ok and completed.stderr:
         attempt.error = f"{attempt.error}; stderr: {completed.stderr.strip()[:300]}"
+    if raw_dir is not None:
+        # Полный вывод нужен для разбора промахов: что модель сделала вместо
+        # вызова скилла. Имя каталога запуска уникально и связывает файл с попыткой.
+        attempt.raw = f"{query.id}-{workdir.name}.jsonl"
+        (raw_dir / attempt.raw).write_text(completed.stdout, encoding="utf-8")
     attempt.leftovers = sorted(
         str(p.relative_to(workdir)) for p in workdir.rglob("*") if p.is_file()
     )
@@ -496,6 +503,9 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--model", default=None)
     parser.add_argument("--ids", default=None, help="id через запятую")
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument(
+        "--raw-dir", type=Path, default=None, help="сохранить вывод каждого запуска"
+    )
     parser.add_argument("--min-positive", type=int, default=23)
     parser.add_argument("--max-negative", type=int, default=1)
     arguments = parser.parse_args(argv)
@@ -525,6 +535,8 @@ def main(
         queries = queries[: arguments.limit]
 
     env = isolated_env(os.environ)
+    if arguments.raw_dir:
+        arguments.raw_dir.mkdir(parents=True, exist_ok=True)
     started = datetime.now(UTC).isoformat(timespec="seconds")
     with tempfile.TemporaryDirectory(prefix="trigger-plugins-") as raw:
         plugin_root = Path(raw)
@@ -555,6 +567,7 @@ def main(
                     arguments.workdir_base,
                     env,
                     runner,
+                    arguments.raw_dir,
                 ),
                 MAX_RETRIES,
             )
