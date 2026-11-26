@@ -362,6 +362,21 @@ class ValidateRepositoryTests(unittest.TestCase):
         self.assertIn("missing required file", result.stdout)
         self.assertIn("skills/developing-ai-agents/SKILL.md", result.stdout)
 
+    def test_rejects_missing_reference_guide(self) -> None:
+        # Справочники новой структуры обязательны: на них ведёт маршрут
+        # SKILL.md. Файлы прежней структуры не требуются — фикстура состоит
+        # только из новой и проходит валидацию.
+        for name in ("glossary.md", "symptoms.md", "source-map.md"):
+            guide = SKILL_DIRECTORY / "references" / name
+            with self.subTest(guide=name):
+                with fixture_repository() as copied_root:
+                    (copied_root / guide).unlink(missing_ok=True)
+
+                    result = run_validator(copied_root)
+
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(f"ERROR: missing required file: {guide}", result.stdout)
+
     def test_active_benchmark_is_the_v4_suite(self) -> None:
         self.assertEqual(
             PLUGIN_DIRECTORY / "evals" / "benchmark-v4.json", ACTIVE_BENCHMARK

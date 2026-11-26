@@ -12,3 +12,5 @@ description: Фикстура тестов валидатора — минима
   формата конспекта.
 - Плейбук: `references/playbooks/fixture-playbook.md`.
 - Шаблон: `references/templates/fixture-template.md`.
+- Справочники: `references/glossary.md`, `references/symptoms.md`,
+  `references/source-map.md`.

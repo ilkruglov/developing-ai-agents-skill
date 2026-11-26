@@ -44,6 +44,11 @@ REQUIRED_PATHS = (
     str(PLUGIN_DIRECTORY / "SOURCE.json"),
     str(ACTIVE_BENCHMARK),
     str(SKILL_DIRECTORY / "SKILL.md"),
+    # Справочники, на которые ведёт маршрут SKILL.md. Плейбуки, шаблоны и
+    # конспекты здесь не перечислены: их проверяют маршрутизация и покрытие.
+    str(SKILL_DIRECTORY / "references" / "glossary.md"),
+    str(SKILL_DIRECTORY / "references" / "symptoms.md"),
+    str(SKILL_DIRECTORY / "references" / "source-map.md"),
     "README.md",
     "LICENSE",
     "NOTICE",
