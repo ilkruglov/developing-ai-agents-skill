@@ -1,0 +1,70 @@
+system: claims-agent
+business_case: выплата по страховому случаю (одно дело — claim_id)
+
+sources:
+  - name: app_chat
+    what: чат клиента в мобильном приложении
+    arrival: websocket, долговременное соединение
+    ordering: в пределах диалога
+    ids: client_message_id (генерирует клиент), conversation_id
+    ack: квитанция клиенту
+    replay: только из нашей БД сообщений
+    reply_channel: тот же диалог
+
+  - name: slack_approvals
+    what: кнопки «Одобрить» / «Отклонить» в канале #claims-approvals
+    arrival: HTTP callback от Slack
+    ordering: не гарантируется
+    ids: event_id, action_ts
+    ack: HTTP 200 в течение 3 секунд, иначе Slack доставляет событие повторно
+    replay: нет
+    reply_channel: тот же канал, тред сообщения
+
+  - name: payout_webhook
+    what: уведомления платёжного провайдера о статусе выплаты
+    arrival: HTTP callback, подпись в заголовке X-Signature
+    ordering: не гарантируется
+    ids: delivery_id (одинаковый при повторной доставке), в теле payout_id, status, occurred_at
+    ack: HTTP 2xx в течение 10 секунд, иначе до 5 повторов
+    replay: только через поддержку провайдера
+    reply_channel: нет
+
+  - name: kafka_claims
+    what: топик claims.events системы урегулирования
+    arrival: consumer group
+    ordering: в пределах партиции, ключ партиции claim_id
+    ids: topic/partition/offset, в теле payout_id, status, occurred_at
+    ack: commit offset
+    replay: в пределах retention 7 дней
+    reply_channel: нет
+
+current_implementation:
+  app_chat: повторы отсекаются по совпадению текста сообщения в пределах 10 минут
+  slack_approvals: обработчик синхронно вызывает агента и отвечает 200 после того, как агент закончил
+  payout_webhook: дедупликации нет, каждое событие будит агента
+  kafka_claims: offset коммитится после того, как агент отправил клиенту сообщение; номер offset хранится в задаче как её текущий шаг
+  routing: все события одного claim_id складываются в общую очередь claim:<id> и обрабатываются строго по одному
+  replies: агент отвечает «в источник», из которого пришло событие
+
+incidents:
+  - id: INC-311
+    claim_id: 8790
+    observed: клиент написал «Где деньги?» в 14:02 и ещё раз «Где деньги?» в 14:06; второе сообщение агент не получил
+  - id: INC-318
+    claim_id: 8803
+    observed: одобрение руководителя обработано трижды; в журнале три события с одним event_id с интервалом около 3 с; вызов агента длился 9–14 с
+  - id: INC-322
+    claim_id: 8805
+    observed: payout.completed пришёл дважды с одинаковым delivery_id, ещё через 2 минуты в claims.events пришло payout_completed по тому же payout_id; клиент получил три сообщения «Выплата зачислена»
+  - id: INC-327
+    claim_id: 8811
+    observed: после перезапуска консьюмера offset откатился на 40 сообщений; клиенту повторно ушли два уже отправленных ответа
+  - id: INC-330
+    claim_id: 8812
+    observed: payout.processing (occurred_at 10:02:05) пришёл после payout.completed (occurred_at 10:02:11); статус дела вернулся в «выплата в обработке»
+  - id: INC-334
+    claim_id: 8812
+    observed: по групповому полису в очереди claim:8812 за час скопилось 600 событий статусов выплат; вопрос клиента в чате ждал за ними 40 минут
+  - id: INC-338
+    claim_id: 8815
+    observed: на событие из claims.events агент попытался ответить в источник и получил ошибку «reply channel not supported»; клиент сообщения не получил

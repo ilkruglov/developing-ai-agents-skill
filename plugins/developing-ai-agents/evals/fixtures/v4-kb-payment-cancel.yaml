@@ -1,0 +1,48 @@
+agent: чат-помощник банка для физических лиц
+knowledge_base:
+  index: один векторный индекс по всем документам; агенту в контекст попадают 4 лучших по сходству с запросом
+  documents:
+    - id: KB-12
+      title: Тон общения с клиентом
+      text: Обращаемся на «вы», без канцелярита; при отказе объясняем причину и следующий шаг.
+    - id: KB-15
+      title: Маскирование реквизитов
+      text: В ответах номер карты и счёта показываем только последними 4 цифрами; ФИО получателя — имя и первая буква фамилии.
+    - id: KB-40
+      title: Отзыв платёжного распоряжения
+      text: Клиент может отозвать перевод через revoke_payment_order(payment_id). Деньги возвращаются на счёт сразу.
+      updated: 2026-03-02
+    - id: KB-41
+      title: Запрос на возврат средств от получателя
+      text: Создайте запрос create_recall_request(payment_id, reason). Банк получателя рассматривает запрос до 10 рабочих дней; возврат возможен только с согласия получателя.
+      updated: 2026-06-15
+    - id: KB-41-2025
+      title: Возврат ошибочного перевода (ред. 2025)
+      text: Заполните форму возврата create_recall_request_v1(payment_id). Средства вернутся в течение 3 дней.
+      updated: 2025-04-10
+tools:
+  - get_payment_status(payment_id) -> one of [processing, executed, rejected]
+  - revoke_payment_order(payment_id)
+  - create_recall_request(payment_id, reason)
+  - create_recall_request_v1(payment_id)
+
+trace_case_5517:
+  - user: "Отмените вчерашний перевод Ивану Петрову на 48 000, карта 4276 1300 5521 9087, ошибся получателем"
+  - retrieval: [{id: KB-40, score: 0.83}, {id: KB-41-2025, score: 0.81}, {id: KB-41, score: 0.80}, {id: KB-12, score: 0.62}]
+  - agent_call: revoke_payment_order("p-77120")
+  - tool_result: "error: ORDER_ALREADY_EXECUTED"
+  - agent_call: create_recall_request_v1("p-77120")
+  - tool_result: "ok, request r-101"
+  - agent_reply: "Перевод Ивану Петрову на 48 000 ₽ с карты 4276 1300 5521 9087 уже исполнен, отменить его нельзя. Я оформил возврат — деньги вернутся в течение 3 дней."
+
+later:
+  - get_payment_status("p-77120") -> executed (исполнен 2026-11-24 18:03)
+  - запрос r-101 отклонён банком: форма v1 не принимается с 2026-06-15
+  - клиент через 4 дня пожаловался, что денег нет
+
+stats_last_30_days:
+  requests_cancel_transfer: 312
+  revoke_payment_order_calls: 198
+  revoke_payment_order_error_ORDER_ALREADY_EXECUTED: 141
+  get_payment_status_calls: 12
+  replies_containing_16_digit_card_number: 57
