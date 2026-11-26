@@ -1,0 +1,27 @@
+proposal: перевести агента исправления багов на схему «исполнитель + ревьюер»
+model: одна и та же во всех ролях
+task_set: 80 внутренних багов с эталонными скрытыми тестами; по одному прогону на задачу
+final_check: скрытые тесты запускаются после слияния, агентам недоступны
+
+configurations:
+  single_agent:
+    tools: [read_file, search_code, edit_file]
+    step_limit: 40
+    mean_tokens_per_task: 48000
+    success: 42/80
+  coder_plus_reviewer:
+    coder_tools: [read_file, search_code, edit_file]
+    reviewer_tools: [read_file, run_tests]
+    loop: до 3 раундов «ревью → правка»; слияние после одобрения ревьюера
+    reviewer_timeout_s: 120
+    on_reviewer_timeout: считать одобренным
+    mean_tokens_per_task: 151000
+    success: 58/80
+
+reviewer_events:
+  - {kind: timeout, tasks: 9, merged: 9, failed_final_check: 4}
+  - {kind: "approved, в журнале ревьюера нет вызова run_tests", tasks: 5, merged: 5, failed_final_check: 3}
+  - {kind: "approved после run_tests", tasks: 61, merged: 61, failed_final_check: 10}
+  - {kind: "rejected 3 раза, лимит раундов", tasks: 5, merged: 0}
+
+report_conclusion: "Две роли дают +20 п.п. Предлагаем перевести на эту схему все кодовые задачи."

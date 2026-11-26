@@ -1,0 +1,45 @@
+report: "Мобильный агент: сжатое дерево интерфейса вместо полного"
+decision_requested: выкатить сжатое дерево по умолчанию
+model: m-large-5
+full_task_set: 116 задач
+
+claims:
+  - id: C1
+    text: "Сжатое дерево экономит 54 % токенов относительно полного при сопоставимом качестве"
+    data:
+      full_tree:
+        run_date: 2026-10-02
+        tasks: 6
+        task_set: подмножество «Настройки Wi-Fi и Bluetooth»
+        runs_per_task: 1
+        success: 6/6
+        mean_input_tokens_per_task: 141200
+      pruned_tree:
+        run_date: 2026-11-19
+        tasks: 116
+        task_set: полный
+        runs_per_task: 1
+        success: 101/116
+        mean_input_tokens_per_task: 64900
+    calculation: "1 − 64 900 / 141 200 = 0,54"
+
+  - id: C2
+    text: "Надёжность сжатого дерева Pass^3 = 0,66: в двух случаях из трёх агент справится с задачей во всех трёх попытках"
+    data:
+      runs_per_task: 1
+      single_run_success_rate: 0.87   # 101/116
+    calculation: "0,87 ^ 3 = 0,66"
+    success_by_task_group:
+      settings: 30/30
+      messaging: 27/30
+      files: 25/28
+      shopping: 19/28
+
+  - id: C3
+    text: "Справочный режим (ответы на вопросы о приложениях) отвечает верно в 91 % случаев"
+    data:
+      questions: 200
+      answered: 150
+      answered_correctly: 137
+      replied_not_enough_information: 50
+    calculation: "137 / 150 = 0,913"
