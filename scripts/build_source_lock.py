@@ -51,7 +51,7 @@ def build_lock(root: Path) -> dict:
             anchors[anchor_key(match.group("path"), start)] = {
                 "line_sha256": hashlib.sha256(line.encode("utf-8")).hexdigest(),
                 "line_text": line[:LINE_TEXT_LIMIT],
-                "kind": anchor_kind(line),
+                "kind": anchor_kind(lines, start),
             }
     return {
         "schema_version": 1,

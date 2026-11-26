@@ -13,11 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_source_lock import TRANSLATION_COMMIT, TRANSLATION_DIRECTORY, UPSTREAM_COMMIT
 from source_anchors import (
-    HEADING,
     LOCAL_SOURCE_ANCHOR,
     LOCK_RELATIVE_PATH,
     anchor_key,
     anchor_kind,
+    heading_levels,
     iter_skill_documents,
     normalize,
     section_text,
@@ -892,7 +892,7 @@ def validate_source_lock(root: Path, lock: dict, errors: list[str]) -> None:
                 continue
             # Вид якоря вычисляется по самой строке книги: поле kind в lock-файле
             # можно отредактировать вручную, а текст книги сверяется по хэшу.
-            kind = anchor_kind(lines[start - 1])
+            kind = anchor_kind(lines, start)
             if entry.get("kind") != kind:
                 errors.append(
                     f"anchor kind mismatch: {key} is {kind}, lock says "
@@ -975,17 +975,12 @@ def read_book(
 
 
 def chapter_heading_line(book: list[str]) -> int | None:
-    """Заголовок главы — первая строка «#» файла книги.
+    """Заголовок главы — первый заголовок «#» файла книги.
 
-    Дальше «#» встречается в комментариях блоков кода и в заголовках
-    вложенных примеров файлов.
+    Строки «#» в блоках кода заголовками не считаются (см. heading_levels).
     """
     return next(
-        (
-            number
-            for number, line in enumerate(book, start=1)
-            if (heading := HEADING.match(line)) and len(heading.group("hashes")) == 1
-        ),
+        (number for number, level in heading_levels(book).items() if level == 1),
         None,
     )
 
@@ -1009,8 +1004,7 @@ def section_title_errors(
     if start < 1 or start > len(book):
         return []  # о выходе за файл сообщает проверка диапазона
     anchor = f"{match.group('path')}:{start}"
-    heading = HEADING.match(book[start - 1])
-    if heading is None:
+    if start not in heading_levels(book):
         return [f"{prefix} {anchor} is not a heading"]
     if entry_title == CHAPTER_INTRO_TITLE:
         chapter_heading = chapter_heading_line(book)

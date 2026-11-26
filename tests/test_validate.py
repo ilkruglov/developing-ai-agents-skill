@@ -23,7 +23,7 @@ from repository_fixture import (
     run_validator,
 )
 from source_anchors import anchor_kind
-from validate import ENTRY_HEADING, SOURCE_LINE
+from validate import ENTRY_HEADING, SOURCE_LINE, chapter_heading_line
 
 CHAPTERS_DIRECTORY = SKILL_DIRECTORY / "references" / "chapters"
 PLAYBOOK_KEY = "references/playbooks/fixture-playbook.md"
@@ -43,7 +43,32 @@ def first_paragraph_line(lines: list[str]) -> int:
         for number, line in enumerate(lines, start=1)
         if line.strip()
         and not line.startswith("<!--")
-        and anchor_kind(line) == "inline"
+        and anchor_kind(lines, number) == "inline"
+    )
+
+
+def code_block_lines(lines: list[str]) -> list[int]:
+    """Номера строк внутри блоков кода книги, без самих оград.
+
+    Независимая от валидатора разметка для поиска примеров: книга открывает и
+    закрывает блоки строкой «```» с начала строки.
+    """
+    numbers = []
+    inside = False
+    for number, line in enumerate(lines, start=1):
+        if line.startswith("```"):
+            inside = not inside
+        elif inside:
+            numbers.append(number)
+    return numbers
+
+
+def first_code_line(lines: list[str], prefix: str) -> int:
+    """Первая строка внутри блока кода, которая начинается с ``prefix``."""
+    return next(
+        number
+        for number in code_block_lines(lines)
+        if lines[number - 1].startswith(prefix)
     )
 
 
@@ -748,13 +773,31 @@ class SourceLockTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn(f"anchor is not a heading: chapter1.md:{line}", result.stdout)
 
+    def test_rejects_anchor_on_hash_comment_inside_code_block(self) -> None:
+        # В главе 2 блок кода содержит комментарии «# …»; это не заголовки.
+        with fixture_repository() as copied_root:
+            comment = first_code_line(book_lines(copied_root, "chapter2.md"), "# ")
+            self.append_to_skill(
+                copied_root,
+                f"\n\nКомментарий: `references/source-book/chapter2.md:{comment}`.\n",
+            )
+            build_lock(copied_root)
+            lock = self.read_lock(copied_root)
+
+            result = run_validator(copied_root)
+
+        self.assertEqual("inline", lock["anchors"][f"chapter2.md:{comment}"]["kind"])
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"anchor is not a heading: chapter2.md:{comment}", result.stdout)
+
     @staticmethod
     def first_note_line(root: Path) -> int:
         """Номер строки первой пометки «Уточнение русского издания» в главе 8."""
+        lines = book_lines(root, "chapter8.md")
         return next(
             number
-            for number, line in enumerate(book_lines(root, "chapter8.md"), start=1)
-            if anchor_kind(line) == "note"
+            for number in range(1, len(lines) + 1)
+            if anchor_kind(lines, number) == "note"
         )
 
     def test_accepts_anchor_on_editorial_note_line(self) -> None:
@@ -780,7 +823,7 @@ class SourceLockTests(unittest.TestCase):
         return next(
             number
             for number in range(note_line - 1, 0, -1)
-            if lines[number - 1].strip() and anchor_kind(lines[number - 1]) == "inline"
+            if lines[number - 1].strip() and anchor_kind(lines, number) == "inline"
         )
 
     def append_anchor_and_build_lock(self, root: Path, line: int) -> None:
@@ -944,6 +987,36 @@ class ChapterQuoteTests(unittest.TestCase):
 
         self.assertNotEqual(0, result.returncode)
         self.assertIn("quote not found in anchor section", result.stdout)
+
+    def test_accepts_quote_after_code_block_with_hash_comment(self) -> None:
+        # Раздел главы 2 с примером кода: комментарий «# …» внутри блока не
+        # обрывает раздел, и абзац после блока остаётся в разделе.
+        with fixture_repository() as copied_root:
+            lines = book_lines(copied_root, "chapter2.md")
+            code_lines = set(code_block_lines(lines))
+            comment = first_code_line(lines, "# ")
+            heading = next(
+                number
+                for number in range(comment - 1, 0, -1)
+                if lines[number - 1].startswith("#") and number not in code_lines
+            )
+            closing = next(
+                number
+                for number in range(comment + 1, len(lines) + 1)
+                if lines[number - 1].startswith("```")
+            )
+            paragraph = next(line.strip() for line in lines[closing:] if line.strip())
+            path = copied_root / FIXTURE_CHAPTER
+            path.write_text(
+                path.read_text(encoding="utf-8") + f"\n> «{paragraph[:60]}» — "
+                f"`references/source-book/chapter2.md:{heading}`\n",
+                encoding="utf-8",
+            )
+            build_lock(copied_root)
+
+            result = run_validator(copied_root)
+
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 
 class SectionTitleTests(unittest.TestCase):
@@ -1138,25 +1211,27 @@ class SectionTitleTests(unittest.TestCase):
             result.stdout,
         )
 
+    @classmethod
+    def cite_chapter2(cls, lines: list[str], book: list[str]) -> None:
+        """Перевести шапку «Источник» конспекта на главу 2."""
+        chapter_heading = next(
+            number for number, line in enumerate(book, start=1) if line.startswith("# ")
+        )
+        source = cls.source_line_index(lines)
+        lines[source] = cls.CHAPTER7_REFERENCE.sub(
+            f"references/source-book/chapter2.md:{chapter_heading}",
+            lines[source],
+            count=1,
+        )
+
     def test_chapter_intro_rejects_hash_line_inside_code_block(self) -> None:
         # В главе 2 после заголовка главы есть строки «# …» — комментарии в
-        # блоках кода; заголовок главы — только первая из них.
+        # блоках кода; это не заголовки, и вступление на них ссылаться не может.
         with fixture_repository() as copied_root:
-            hash_lines = [
-                number
-                for number, line in enumerate(
-                    book_lines(copied_root, "chapter2.md"), start=1
-                )
-                if line.startswith("# ")
-            ]
-            chapter_heading, code_comment = hash_lines[0], hash_lines[1]
+            book = book_lines(copied_root, "chapter2.md")
+            code_comment = first_code_line(book, "# ")
             lines = self.chapter_lines(copied_root)
-            source = self.source_line_index(lines)
-            lines[source] = self.CHAPTER7_REFERENCE.sub(
-                f"references/source-book/chapter2.md:{chapter_heading}",
-                lines[source],
-                count=1,
-            )
+            self.cite_chapter2(lines, book)
             index = self.intro_section_index(lines)
             lines[index] = self.CHAPTER7_REFERENCE.sub(
                 f"references/source-book/chapter2.md:{code_comment}",
@@ -1170,12 +1245,42 @@ class SectionTitleTests(unittest.TestCase):
 
         self.assertNotEqual(0, result.returncode)
         self.assertIn(
-            f"section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: entry "
-            '"Вступление главы" must point at the chapter heading '
-            f"references/source-book/chapter2.md:{chapter_heading}, "
-            f"references/source-book/chapter2.md:{code_comment} is ",
+            f"section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: "
+            f"references/source-book/chapter2.md:{code_comment} is not a heading",
             result.stdout,
         )
+
+    def test_rejects_entry_pointing_at_heading_inside_code_block(self) -> None:
+        # В главе 2 блок кода показывает промпт с разметкой «## …»; запись
+        # конспекта с тем же текстом заголовка на эту строку ссылаться не может.
+        with fixture_repository() as copied_root:
+            book = book_lines(copied_root, "chapter2.md")
+            code_heading = first_code_line(book, "## ")
+            title = book[code_heading - 1].removeprefix("## ")
+            lines = self.chapter_lines(copied_root)
+            self.cite_chapter2(lines, book)
+            lines += [
+                "",
+                f"### {title}",
+                "",
+                f"Раздел: `references/source-book/chapter2.md:{code_heading}`",
+            ]
+            self.write_chapter(copied_root, lines)
+            build_lock(copied_root)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(
+            f"section title mismatch: {FIXTURE_CHAPTER}:{len(lines)}: "
+            f"references/source-book/chapter2.md:{code_heading} is not a heading",
+            result.stdout,
+        )
+
+    def test_chapter_heading_skips_hash_line_inside_code_block(self) -> None:
+        book = ["```bash", "# установка зависимостей", "```", "", "# Глава 9"]
+
+        self.assertEqual(5, chapter_heading_line(book))
 
     def test_chapter_intro_must_cite_the_summary_source_file(self) -> None:
         # Заголовок другой главы — тоже первая строка «#» своего файла, но
