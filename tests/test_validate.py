@@ -943,18 +943,64 @@ class SectionTitleTests(unittest.TestCase):
     def errors(stdout: str) -> list[str]:
         return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
 
+    @staticmethod
+    def entries_without_section_line(lines: list[str]) -> list[str]:
+        entries: list[tuple[str, bool]] = []
+        for line in lines:
+            if re.match(r"#{2,3} ", line):
+                entries.append((line.lstrip("#").strip(), False))
+            elif line.startswith("Раздел: ") and entries:
+                entries[-1] = (entries[-1][0], True)
+        return [title for title, has_section in entries if not has_section]
+
     def test_sample_summary_passes_the_check(self) -> None:
         with fixture_repository() as copied_root:
+            lines = self.chapter_lines(copied_root)
             section_lines = [
                 line
-                for line in self.chapter_lines(copied_root)
+                for line in lines
                 if line.startswith("Раздел: `references/source-book/")
             ]
 
             result = run_validator(copied_root)
 
-        self.assertGreater(len(section_lines), 20)
+        # В образце 31 запись; без строки «Раздел» — только две служебные.
+        self.assertEqual(29, len(section_lines))
+        self.assertEqual(
+            ["Что решает глава", "Связи"], self.entries_without_section_line(lines)
+        )
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_rejects_entry_without_section_line(self) -> None:
+        with fixture_repository() as copied_root:
+            lines = self.chapter_lines(copied_root)
+            index, title, _, _ = self.entry_with_subsections(lines)
+            heading = lines.index(f"## {title}")
+            del lines[index]
+            self.write_chapter(copied_root, lines)
+
+            result = run_validator(copied_root)
+
+        expected = (
+            f"ERROR: missing section line: {FIXTURE_CHAPTER}:{heading + 1}: "
+            f'entry "{title}" has no line '
+            "Раздел: `references/source-book/<file>.md:N`"
+        )
+        self.assertEqual([expected], self.errors(result.stdout))
+
+    def test_rejects_last_entry_without_section_line(self) -> None:
+        with fixture_repository() as copied_root:
+            lines = self.chapter_lines(copied_root)
+            lines += ["", "### Запись в конце файла", "", "Текст без ссылки."]
+            self.write_chapter(copied_root, lines)
+
+            result = run_validator(copied_root)
+
+        self.assertIn(
+            f"missing section line: {FIXTURE_CHAPTER}:{len(lines) - 2}: "
+            'entry "Запись в конце файла"',
+            result.stdout,
+        )
 
     def test_rejects_entry_heading_that_differs_from_book_heading(self) -> None:
         with fixture_repository() as copied_root:

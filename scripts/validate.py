@@ -116,6 +116,9 @@ HEADING_ATTRIBUTES = re.compile(r"\s*\{(?:-|[.#][^{}]*)\}\s*$")
 # Вступление главы — текст под заголовком главы до первого ##; запись о нём
 # ссылается на заголовок главы и с ним по тексту не сверяется.
 CHAPTER_INTRO_TITLE = "Вступление главы"
+# Служебные записи конспекта: пересказывают главу целиком или ссылаются на
+# другие файлы скилла, поэтому строки «Раздел» у них нет.
+SERVICE_ENTRY_TITLES = frozenset({"Что решает глава", "Связи"})
 SKILL_LINE_LIMIT = 300
 REFERENCE_PATH = re.compile(r"references/[A-Za-z0-9._/-]+\.md")
 SEMVER = re.compile(
@@ -947,12 +950,49 @@ def heading_title(line: str) -> str:
     return " ".join(HEADING_ATTRIBUTES.sub("", line.lstrip("#")).split())
 
 
+def section_title_errors(
+    root: Path,
+    prefix: str,
+    entry_title: str,
+    match: re.Match[str],
+    line_cache: dict[Path, list[str]],
+) -> list[str]:
+    """Сверить заголовок записи с заголовком книги по первой ссылке «Раздел»."""
+    source_path = root / SKILL_DIRECTORY / match.group("path")
+    if not source_path.is_file():
+        return []  # о пропавшем файле сообщает проверка якорей
+    if source_path not in line_cache:
+        line_cache[source_path] = source_path.read_text(encoding="utf-8").splitlines()
+    book = line_cache[source_path]
+    start = int(match.group("start"))
+    if start < 1 or start > len(book):
+        return []  # о выходе за файл сообщает проверка диапазона
+    anchor = f"{match.group('path')}:{start}"
+    heading = HEADING.match(book[start - 1])
+    if heading is None:
+        return [f"{prefix} {anchor} is not a heading"]
+    if entry_title == CHAPTER_INTRO_TITLE:
+        if len(heading.group("hashes")) == 1:
+            return []
+        return [
+            (
+                f'{prefix} entry "{CHAPTER_INTRO_TITLE}" must point at the chapter '
+                f'heading (#), {anchor} is "{book[start - 1]}"'
+            )
+        ]
+    book_title = heading_title(book[start - 1])
+    if entry_title != book_title:
+        return [f'{prefix} entry "{entry_title}" points at {anchor} "{book_title}"']
+    return []
+
+
 def validate_section_titles(root: Path, errors: list[str]) -> None:
-    """Заголовок записи конспекта совпадает с заголовком книги на строке «Раздел».
+    """Каждая запись конспекта ссылается строкой «Раздел» на свой раздел книги.
 
     Хеш в lock-файле ловит сдвиг строк, пока lock не пересобран. После
     обновления книги lock собирается заново, и ссылка «Раздел» может молча
-    указывать на соседний раздел. Сверка текста заголовков ловит и этот случай.
+    указывать на соседний раздел. Сверка текста заголовков ловит и этот случай,
+    а обязательная строка «Раздел» не даёт записи выпасть из сверки.
     """
     chapters_root = root / CHAPTERS_DIRECTORY
     if not chapters_root.is_dir():
@@ -961,54 +1001,40 @@ def validate_section_titles(root: Path, errors: list[str]) -> None:
     line_cache: dict[Path, list[str]] = {}
     for chapter_path in sorted(chapters_root.glob("*.md")):
         relative_path = chapter_path.relative_to(root)
-        entry_title: str | None = None
+        # Текущая запись: строка заголовка, его текст и нашлась ли строка «Раздел».
+        entries: list[tuple[int, str, bool]] = []
         lines = chapter_path.read_text(encoding="utf-8").splitlines()
         for number, line in enumerate(lines, start=1):
             if ENTRY_HEADING.match(line):
-                entry_title = heading_title(line)
+                entries.append((number, heading_title(line), False))
                 continue
             match = SECTION_LINE.match(line)
+            if match is None and not SECTION_MARKER.match(line):
+                continue
+            if entries:
+                heading_line, title, _ = entries[-1]
+                entries[-1] = (heading_line, title, True)
             if match is None:
-                if SECTION_MARKER.match(line):
-                    errors.append(
-                        f"unparsed section line: {relative_path}:{number}; "
-                        f"expected format: {SECTION_LINE_FORMAT}"
-                    )
+                errors.append(
+                    f"unparsed section line: {relative_path}:{number}; "
+                    f"expected format: {SECTION_LINE_FORMAT}"
+                )
                 continue
             prefix = f"section title mismatch: {relative_path}:{number}:"
-            if entry_title is None:
+            if not entries:
                 errors.append(
                     f"{prefix} no entry heading (## or ###) above the section line"
                 )
                 continue
+            errors.extend(
+                section_title_errors(root, prefix, entries[-1][1], match, line_cache)
+            )
 
-            source_path = root / SKILL_DIRECTORY / match.group("path")
-            if not source_path.is_file():
-                continue  # о пропавшем файле сообщает проверка якорей
-            if source_path not in line_cache:
-                line_cache[source_path] = source_path.read_text(
-                    encoding="utf-8"
-                ).splitlines()
-            book = line_cache[source_path]
-            start = int(match.group("start"))
-            if start < 1 or start > len(book):
-                continue  # о выходе за файл сообщает проверка диапазона
-            anchor = f"{match.group('path')}:{start}"
-            heading = HEADING.match(book[start - 1])
-            if heading is None:
-                errors.append(f"{prefix} {anchor} is not a heading")
-                continue
-            if entry_title == CHAPTER_INTRO_TITLE:
-                if len(heading.group("hashes")) != 1:
-                    errors.append(
-                        f'{prefix} entry "{CHAPTER_INTRO_TITLE}" must point at '
-                        f'the chapter heading (#), {anchor} is "{book[start - 1]}"'
-                    )
-                continue
-            book_title = heading_title(book[start - 1])
-            if entry_title != book_title:
+        for number, title, has_section in entries:
+            if not has_section and title not in SERVICE_ENTRY_TITLES:
                 errors.append(
-                    f'{prefix} entry "{entry_title}" points at {anchor} "{book_title}"'
+                    f"missing section line: {relative_path}:{number}: "
+                    f'entry "{title}" has no line {SECTION_LINE_FORMAT}'
                 )
 
 
