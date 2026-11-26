@@ -105,6 +105,10 @@ SECTION_LINE = re.compile(
     r"^Раздел: `(?P<path>references/source-book/[A-Za-z0-9._/-]+\.md):"
     r"(?P<start>\d+)(?:-\d+)?`"
 )
+# Похоже на строку «Раздел», но в другом формате: «**Раздел:**», «- Раздел:»,
+# без обратных кавычек. Такая строка иначе молча выпала бы из сверки.
+SECTION_MARKER = re.compile(r"^[\s>*_\-]*Разделы?[*_\s]*[:—–-]")
+SECTION_LINE_FORMAT = "Раздел: `references/source-book/<file>.md:N`"
 # Заголовок записи конспекта, под которым стоит строка «Раздел».
 ENTRY_HEADING = re.compile(r"^#{2,3}\s")
 # Атрибуты Pandoc в конце заголовка книги: {.unnumbered}, {#id .class}, {-}.
@@ -965,6 +969,11 @@ def validate_section_titles(root: Path, errors: list[str]) -> None:
                 continue
             match = SECTION_LINE.match(line)
             if match is None:
+                if SECTION_MARKER.match(line):
+                    errors.append(
+                        f"unparsed section line: {relative_path}:{number}; "
+                        f"expected format: {SECTION_LINE_FORMAT}"
+                    )
                 continue
             prefix = f"section title mismatch: {relative_path}:{number}:"
             if entry_title is None:

@@ -1096,6 +1096,51 @@ class SectionTitleTests(unittest.TestCase):
             result.stdout,
         )
 
+    def test_rejects_unparsed_section_lines(self) -> None:
+        # Строка «Раздел» не того формата иначе молча выпала бы из сверки.
+        variants = (
+            "**Раздел:** `references/source-book/chapter7.md:{start}`.",
+            "Раздел: references/source-book/chapter7.md:{start}.",
+            "- Раздел: `references/source-book/chapter7.md:{start}`.",
+            "Раздел: `references/chapters/ch02-context-engineering.md`.",
+        )
+        for variant in variants:
+            with self.subTest(variant=variant), fixture_repository() as copied_root:
+                lines = self.chapter_lines(copied_root)
+                index, _, start, _ = self.entry_with_subsections(lines)
+                lines[index] = variant.format(start=start)
+                self.write_chapter(copied_root, lines)
+
+                result = run_validator(copied_root)
+
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(
+                    f"unparsed section line: {FIXTURE_CHAPTER}:{index + 1}; "
+                    "expected format: Раздел: "
+                    "`references/source-book/<file>.md:N`",
+                    result.stdout,
+                )
+
+    def test_section_marker_ignores_ordinary_words(self) -> None:
+        with fixture_repository() as copied_root:
+            lines = self.chapter_lines(copied_root)
+            index, _, _, _ = self.entry_with_subsections(lines)
+            lines[index + 1 : index + 1] = [
+                "",
+                "Разделение ответственности между агентами.",
+                "",
+                "**Разделение масштабов.** Текст абзаца.",
+                "",
+                "Раздел 7.3 описывает среду оценки.",
+                "",
+                "Раздельные проверки состояния и ответа.",
+            ]
+            self.write_chapter(copied_root, lines)
+
+            result = run_validator(copied_root)
+
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
 
 class SkillRoutingTests(unittest.TestCase):
     @staticmethod
