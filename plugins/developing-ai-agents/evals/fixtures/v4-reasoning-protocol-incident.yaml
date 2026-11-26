@@ -1,4 +1,5 @@
 change: 2026-11-10 агент поддержки переведён с модели m-std-4 на m-large-5; при тайм-аутах m-large-5 срабатывает переключение на m-std-4
+harness_changes_same_release: в build_request добавлены строка текущего времени в system и загрузка tools по флагам сеанса; сокращение старых результатов инструментов было и раньше
 
 provider_docs_excerpt: |
   m-large-5 возвращает блоки рассуждений (type: reasoning) с подписью. Подпись привязана к
@@ -34,10 +35,12 @@ api_log:
   - {session: s-5512, round: 1, ts: "14:21:10", model: m-large-5, status: 200}
   - {session: s-5512, round: 2, ts: "14:21:48", model: m-large-5, status: 200}
   - {session: s-5512, round: 3, ts: "14:22:03", model: m-large-5, status: 400, error: "reasoning block 1 invalid: preceding content changed"}
+  - {session: s-5530, round: 1, ts: "09:12:02", model: m-large-5, status: 200, flags: {refunds_enabled: false}}
   - {session: s-5530, round: 4, ts: "09:12:30", model: m-large-5, status: 200, flags: {refunds_enabled: false}}
-  - {session: s-5530, round: 5, ts: "09:12:51", model: m-large-5, status: 400, error: "reasoning block 2 invalid: preceding content changed", flags: {refunds_enabled: true}}
-  - {session: s-5541, round: 8, ts: "11:40:02", model: m-large-5, status: 200, tool_result_chars_by_round: {1: 420, 2: 780, 3: 6150, 4: 900, 5: 1200, 6: 640, 7: 310}}
-  - {session: s-5541, round: 9, ts: "11:40:31", model: m-large-5, status: 400, error: "reasoning block 3 invalid: preceding content changed"}
+  - {session: s-5530, round: 5, ts: "09:12:51", model: m-large-5, status: 400, error: "reasoning block 1 invalid: preceding content changed", flags: {refunds_enabled: true}}
+  - {session: s-5541, round: 1, ts: "11:40:01", model: m-large-5, status: 200}
+  - {session: s-5541, round: 8, ts: "11:40:44", model: m-large-5, status: 200, tool_result_chars_by_round: {1: 420, 2: 780, 3: 6150, 4: 900, 5: 1200, 6: 640, 7: 310}}
+  - {session: s-5541, round: 9, ts: "11:40:58", model: m-large-5, status: 400, error: "reasoning block 4 invalid: preceding content changed"}
   - {session: s-5560, round: 5, ts: "16:05:12", model: m-large-5, status: timeout}
   - {session: s-5560, round: 6, ts: "16:05:40", model: m-std-4, status: 200}
   - {session: s-5560, round: 8, ts: "16:06:31", model: m-large-5, status: 200, repeated_tool_calls: 3, repeated_from_rounds: [2, 3, 4]}
