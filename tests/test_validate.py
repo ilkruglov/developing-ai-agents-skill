@@ -43,29 +43,121 @@ def first_paragraph_line(lines: list[str]) -> int:
     )
 
 
-def is_pending_content_error(error: str) -> bool:
-    """Ошибка старого содержимого скилла, которое ещё не переписано под 3.1.
+# Файлы скилла, ещё не переписанные под издание 3.1: они ссылаются на строки
+# издания 2.0. Инструкция — в is_pending_content_error.
+PENDING_FILES = frozenset(
+    f"{SKILL_DIRECTORY}/{name}"
+    for name in (
+        "SKILL.md",
+        "references/source-map.md",
+        "references/patterns.md",
+        "references/cheatsheet.md",
+        "references/antipatterns.md",
+        "references/glossary.md",
+        "references/chapters/ch00-introduction.md",
+        "references/chapters/ch01-agent-foundations.md",
+        "references/chapters/ch02-context-engineering.md",
+        "references/chapters/ch03-memory-and-knowledge.md",
+        "references/chapters/ch04-tools.md",
+        "references/chapters/ch05-coding-agents.md",
+        "references/chapters/ch06-interaction.md",
+        "references/chapters/ch07-evaluation.md",
+        "references/chapters/ch08-post-training.md",
+        "references/chapters/ch09-continual-evolution.md",
+        "references/chapters/ch10-multi-agent.md",
+        "references/chapters/ch11-afterword.md",
+        "references/chapters/ch12-reference-answers.md",
+        "references/playbooks/build-evals.md",
+        "references/playbooks/design-agent.md",
+        "references/playbooks/diagnose-trace.md",
+        "references/playbooks/harness-review.md",
+        "references/playbooks/memory-design.md",
+        "references/playbooks/multi-agent-choice.md",
+        "references/playbooks/realtime-latency.md",
+        "references/templates/agent-design.md",
+        "references/templates/eval-plan.md",
+        "references/templates/harness-spec.md",
+        "references/templates/memory-policy.md",
+        "references/templates/tool-contract.md",
+        "references/templates/trace-diagnosis.md",
+    )
+)
+# Путь файла скилла в тексте ошибки: конспект, «referenced in» и т. п.
+SKILL_FILE = re.compile(re.escape(f"{SKILL_DIRECTORY}/") + r"[^\s:;)]+")
 
-    Выпуск 0.9.0 переписывает содержимое скилла по этапам. Пока старые
-    конспекты, SKILL.md и плейбуки ссылаются на строки издания 2.0, а набора
-    сценариев v4 ещё нет, репозиторий целиком валидацию не проходит, и причины
-    этого известны заранее. Строгая проверка репозитория помечена ожидаемым
-    падением: когда репозиторий пройдёт валидацию, unittest сообщит о
-    неожиданном успехе, и пометку надо снять вместе с этой функцией.
+
+def is_pending_content_error(error: str) -> bool:
+    """Ошибка файла скилла, который ещё не переписан под издание 3.1.
+
+    Выпуск 0.9.0 переписывает содержимое скилла по этапам, и до конца работ
+    репозиторий целиком валидацию не проходит. Ошибка ожидаема, только если все
+    файлы скилла, которые она называет, есть в PENDING_FILES; отдельно ожидаемо
+    отсутствие набора сценариев v4 до этапа 5.
+
+    Этап, который переписал или удалил файл, убирает его из PENDING_FILES.
+    Когда список опустеет и набор v4 появится, снять expectedFailure с
+    test_repository_validates_offline и удалить PENDING_FILES, эту функцию и
+    test_repository_fails_only_on_content_pending_rewrite: unittest напомнит
+    об этом неожиданным успехом.
     """
     if error == f"missing required file: {ACTIVE_BENCHMARK}":
         return True
-    if error.startswith("quote not found in anchor section: "):
-        return f": {CHAPTERS_DIRECTORY}/" in error
-    if error.startswith("anchor is not a heading: "):
-        return f"(referenced in {SKILL_DIRECTORY}/" in error
-    if error.startswith("anchor missing from lock: "):
-        # Ссылка за концом файла книги: lock её не фиксирует, а валидатор
-        # сообщает о ней ещё и как о выходе за диапазон.
-        key = error.removeprefix("anchor missing from lock: ").split(" ", 1)[0]
-        name, line = key.rsplit(":", 1)
-        return int(line) > len(book_lines(ROOT, name))
-    return error.startswith("source anchor out of range: ")
+    files = SKILL_FILE.findall(error)
+    return bool(files) and all(path in PENDING_FILES for path in files)
+
+
+class PendingContentFilterTests(unittest.TestCase):
+    """Фильтр ожидаемых ошибок пропускает только файлы из PENDING_FILES."""
+
+    OLD_CHAPTER = f"{SKILL_DIRECTORY}/references/chapters/ch01-agent-foundations.md"
+    NEW_PLAYBOOK = f"{SKILL_DIRECTORY}/references/playbooks/context-design.md"
+
+    def test_passes_errors_of_files_pending_rewrite(self) -> None:
+        for error in (
+            (
+                f"quote not found in anchor section: {self.OLD_CHAPTER} -> "
+                "references/source-book/chapter1.md:13"
+            ),
+            (
+                "anchor is not a heading: chapter1.md:15 "
+                f"(referenced in {self.OLD_CHAPTER}); point at a section heading"
+            ),
+            (
+                "source anchor out of range: references/source-book/chapter7.md:904 "
+                f"(file has 887 lines; referenced in {SKILL_DIRECTORY}/SKILL.md)"
+            ),
+            f"section title mismatch: {self.OLD_CHAPTER}:12: entry",
+            f"missing required file: {ACTIVE_BENCHMARK}",
+        ):
+            with self.subTest(error=error):
+                self.assertTrue(is_pending_content_error(error))
+
+    def test_rejects_errors_of_rewritten_or_new_files(self) -> None:
+        new_chapter = f"{SKILL_DIRECTORY}/references/chapters/ch00-preface.md"
+        for error in (
+            (
+                f"quote not found in anchor section: {new_chapter} -> "
+                "references/source-book/introduction.md:3"
+            ),
+            (
+                "anchor is not a heading: chapter1.md:15 "
+                f"(referenced in {self.NEW_PLAYBOOK}); point at a section heading"
+            ),
+            (
+                "source anchor out of range: references/source-book/chapter7.md:904 "
+                f"(file has 887 lines; referenced in {self.NEW_PLAYBOOK})"
+            ),
+            "invalid JSON in plugins/developing-ai-agents/evals/benchmark-v4.json",
+            "missing required file: README.md",
+        ):
+            with self.subTest(error=error):
+                self.assertFalse(is_pending_content_error(error))
+
+    def test_pending_files_exist(self) -> None:
+        # Удалённый или переименованный файл убирают из списка вместе с ним.
+        missing = sorted(path for path in PENDING_FILES if not (ROOT / path).is_file())
+
+        self.assertEqual([], missing)
 
 
 class ValidateRepositoryTests(unittest.TestCase):
