@@ -6,35 +6,20 @@
     "translation_directory": "updates/v3.1/book"
   },
   "anchors": {
-    "afterword.md:15": {
-      "line_sha256": "d2edf6e0546da06e8c5efca10ec5b9bac51111891ac2f03397234ee085c62bd6",
-      "line_text": "Предположим, пользователь отвечает на звонок, но ему приходится рассказывать всё с самого начала. Что следует изменить? Сначала нужно прочитать краткое содержание предыдущего разговора: если там даже ",
-      "kind": "inline"
-    },
-    "afterword.md:21": {
-      "line_sha256": "d05f959514aa50bbae1cf40ab6310393122c1339bb5df78c82b20d061bfc2a50",
-      "line_text": "**Первая туча — способность агента поспевать за постоянно меняющейся средой.** В пошаговом диалоге вы заканчиваете фразу, помощник обдумывает её, а затем отвечает. Но вы можете захотеть поправиться, е",
-      "kind": "inline"
+    "afterword.md:17": {
+      "line_sha256": "f515f546666fc6dfe5c89c59433850e55c621f63e28044f70dfea8d02bbddd76",
+      "line_text": "## Две тучи {.unnumbered}",
+      "kind": "heading"
     },
     "afterword.md:3": {
       "line_sha256": "1558b7f7e9341484d313466a9eb829a945083acf9d5dfb8da8dc53ead6d9a5a6",
       "line_text": "# Послесловие: возвращаясь к формуле «AI-агент = LLM + контекст + инструменты» {.unnumbered}",
       "kind": "heading"
     },
-    "afterword.md:35": {
-      "line_sha256": "cf43f6443259110f33f732bc060248e95c8ed2e57325f88fe3226f5c034b6595",
-      "line_text": "**«Гипотеза малого мира»** подчёркивает, что универсальные знания может усвоить достаточно большая модель. При таком подходе модель с несколькими триллионами параметров способна вместить чрезвычайно ш",
-      "kind": "inline"
-    },
-    "afterword.md:39": {
-      "line_sha256": "dd49fab9e6af8448597e5968a09115745d7bb84f61ca07b70e7372b9150d52ed",
-      "line_text": "Когда задачи расширяются до рекурсивного самосовершенствования (RSI) и AI for Science, агенту приходится исследовать проблемы, которые ещё не решены человечеством. Если гипотеза не выдерживает экспери",
-      "kind": "inline"
-    },
-    "afterword.md:43": {
-      "line_sha256": "c2c50b48b9390c3b26bc0014ac780ad31f6abb6792569710c47c50b7117e7c95",
-      "line_text": "В сентябре 2026 года Meta представила персонального помощника Muse и начала развёртывать его для пользователей в США. Согласно описанию продукта, пользователь может поручить Muse следить за снижением ",
-      "kind": "inline"
+    "afterword.md:51": {
+      "line_sha256": "3bfd80e9893dac74074f7821843a9f5d1a03515e5ffcf6d11749c15e8b268b84",
+      "line_text": "## Совместная эволюция модели и AI-агента {.unnumbered}",
+      "kind": "heading"
     },
     "chapter1.md:13": {
       "line_sha256": "513fc18e33cc502042ff01df8668694804fb8bc6ac481becd0566e0540101f53",
@@ -196,37 +181,27 @@
       "line_text": "## Современный AI-агент = LLM + контекст + инструменты",
       "kind": "heading"
     },
-    "chapter10.md:102": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "chapter10.md:114": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
       "kind": "inline"
     },
-    "chapter10.md:118": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:117": {
+      "line_sha256": "0f3f5cfa23dda18400440d0c3a7d42a9402f2e433b61e03a5ad73e57fbee762d",
+      "line_text": "## Мультиагентное взаимодействие без общего контекста",
+      "kind": "heading"
     },
     "chapter10.md:13": {
       "line_sha256": "1cba9cbf6d98d10746dea0d2591c63369aa4c3d33c594014686ebf1b953d9d17",
       "line_text": "## Классификация взаимодействия нескольких AI-агентов",
       "kind": "heading"
     },
-    "chapter10.md:143": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:148": {
+      "line_sha256": "eb5461c3e2bc327dc79ad17884b028afc1620aaaedf557677ca1594c163ca77d",
+      "line_text": "### Файловая система с точки зрения AI-агента",
+      "kind": "heading"
     },
     "chapter10.md:149": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter10.md:161": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
@@ -236,70 +211,85 @@
       "line_text": "### Аспект 1: общий ли контекст",
       "kind": "heading"
     },
-    "chapter10.md:184": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:179": {
+      "line_sha256": "be4acb5e494c19bfeb00547da699f39964ec12bc9c456d0610e46f827b60cf65",
+      "line_text": "### Коммуникация и управление между AI-агентами",
+      "kind": "heading"
     },
     "chapter10.md:186": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter10.md:192": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:211": {
+      "line_sha256": "ef707487c3b73f52a771e9807f66b37b0bb2ed2463c982d77df0e9387c4d9ffc",
+      "line_text": "### Одноранговое взаимодействие: взаимная проверка и итеративное улучшение",
+      "kind": "heading"
     },
-    "chapter10.md:196": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter10.md:204": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter10.md:212": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:217": {
+      "line_sha256": "243dcd2eae084c892356d1fea3226924454aaf60f2ee74c897da3dfa130f9d02",
+      "line_text": "#### Инженерия циклов",
+      "kind": "heading"
     },
     "chapter10.md:222": {
       "line_sha256": "128d685d6d4819f3b773f255c345cd319a0199dd99937c3d784ef962bee8100e",
       "line_text": "- **Преждевременный отказ после неудачи на одном пути.** Продавец может потребовать отправить материалы через форму или получить вложения по указанному адресу электронной почты. Получив такой ответ, м",
       "kind": "inline"
     },
-    "chapter10.md:244": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:249": {
+      "line_sha256": "0105dc7388d20898fecaa61c1d02bf4a6bee6311c179eb47f162d1493e3d38a9",
+      "line_text": "#### Парадигма «предлагающий — проверяющий»",
+      "kind": "heading"
+    },
+    "chapter10.md:283": {
+      "line_sha256": "4b3182284c1a16b110a19c603607d60c2af959ed73697c0834ef98f04840d183",
+      "line_text": "#### Дискуссионная модель",
+      "kind": "heading"
+    },
+    "chapter10.md:293": {
+      "line_sha256": "914735e47f3eb8be5f1ef89d45d751a58b318f49102e0db253811abe9c0fcd93",
+      "line_text": "#### Модель мозгового штурма",
+      "kind": "heading"
+    },
+    "chapter10.md:299": {
+      "line_sha256": "35800336db41b54028350bd3b6c6d5b5ee4c5d62d35dbd86767bff7d7fc3f890",
+      "line_text": "#### Модель экспертной группы",
+      "kind": "heading"
+    },
+    "chapter10.md:3": {
+      "line_sha256": "ccc8f817656f81fa59dc876520f8f84b65b7b8ad6d5c1d94efe5b1a7beca2e1b",
+      "line_text": "# Совместная работа нескольких AI-агентов",
+      "kind": "heading"
+    },
+    "chapter10.md:309": {
+      "line_sha256": "c39ae77a83364732d49c1d44f919a089065a5dac5185cb7e49fc127da237d28f",
+      "line_text": "### Режим управляющего: централизованная координация",
+      "kind": "heading"
     },
     "chapter10.md:322": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter10.md:334": {
-      "line_sha256": "cc7487a3355899f953a3226e58b5045e147345842f2058c2c71266a27d7aa44e",
-      "line_text": "import sqlite3",
-      "kind": "inline"
+    "chapter10.md:35": {
+      "line_sha256": "e787512f6ec3da914edb6a3cc7f13118bba5dcc29c03641b821ffa7739825fa8",
+      "line_text": "### Аспект 2: топология взаимодействия",
+      "kind": "heading"
     },
     "chapter10.md:36": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter10.md:452": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:457": {
+      "line_sha256": "d39201b6b5b05b891346f262c7027882c626bb04984e7c8c65c466b037d7bd66",
+      "line_text": "### Децентрализованный режим",
+      "kind": "heading"
     },
-    "chapter10.md:460": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:47": {
+      "line_sha256": "88966f5fa4e379e770a881bd075fe64b0419a98d6267547fbfd95eeb7d8da8af",
+      "line_text": "## Когда несколько AI-агентов превосходят одного агента",
+      "kind": "heading"
     },
     "chapter10.md:48": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -311,105 +301,120 @@
       "line_text": "**OpenAI Swarm: передача управления посредством handoff.** В Swarm для ролей настраиваются инструкции и инструменты. После вызова ролью настроенной функции передачи среда выполнения переключается на ц",
       "kind": "inline"
     },
+    "chapter10.md:511": {
+      "line_sha256": "91678442559e3b213c1101ec6649b03bcd5fb265b90acd3b8a4c6f933198c24d",
+      "line_text": "### Межорганизационное взаимодействие: протокол A2A",
+      "kind": "heading"
+    },
     "chapter10.md:52": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter10.md:523": {
-      "line_sha256": "89e1e44aba6cd35af858774b0f9259a30c792bd36dd4f879b79bb674295e14e5",
-      "line_text": "[^a2a-concepts]: A2A Project, *Основные концепции и компоненты A2A.*",
-      "kind": "inline"
+    "chapter10.md:544": {
+      "line_sha256": "92f1e0b29aae572214a7eafca24f8be2827f6ce9221cd74c828509e7d92e0f96",
+      "line_text": "## Режимы отказа при взаимодействии нескольких AI-агентов",
+      "kind": "heading"
     },
-    "chapter10.md:56": {
-      "line_sha256": "23cca02b74f386463efa24796c7a9011b0d2c93f0c38b4d15d5d276205b59b43",
-      "line_text": "|---|---|---|",
-      "kind": "inline"
+    "chapter10.md:558": {
+      "line_sha256": "ef5812005c9599c88af42d3a6c53c3c600bb2366b136352f973af37d6293f0f0",
+      "line_text": "### Режим отказа 1: конкурентные конфликты в общей файловой системе",
+      "kind": "heading"
     },
-    "chapter10.md:577": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:570": {
+      "line_sha256": "2bbe227615f0fcfc5bb97391fb7641181572da3e997cea02c6b4ef95bb7b9651",
+      "line_text": "### Режим отказа 2: каскадное усиление ошибок",
+      "kind": "heading"
+    },
+    "chapter10.md:576": {
+      "line_sha256": "a30460908a08eaad547b0813596caab2842d5c76e5beb58c78407a715c9e6285",
+      "line_text": "### Режим отказа 3: однородная конвергенция",
+      "kind": "heading"
     },
     "chapter10.md:579": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter10.md:583": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:584": {
+      "line_sha256": "95ff6d3cab3bff81b8f9ed4d2d73a8986df42bbfd8d8c55f424f1ca50a0394c8",
+      "line_text": "### Режим отказа 4: споры об обязанностях и конфликт целей",
+      "kind": "heading"
     },
-    "chapter10.md:591": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter10.md:595": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:592": {
+      "line_sha256": "811798ef31b55d2b459c7959aa0a2c57d320c708f139e6977985d98909de0caf",
+      "line_text": "### Режим отказа 5: неуправляемый цикл",
+      "kind": "heading"
     },
     "chapter10.md:599": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter10.md:609": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:604": {
+      "line_sha256": "86979dbb43d6c2d294ae4b2dd2e006fb02da61c853a28d50dc20fba3ddd27b81",
+      "line_text": "### Режим отказа 6: долг понимания и когнитивная капитуляция",
+      "kind": "heading"
     },
-    "chapter10.md:613": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:612": {
+      "line_sha256": "2c133b6a7a421ecab600584e807fff98e78c20a7fc30a0104413af2f15d87403",
+      "line_text": "## Общество AI-агентов",
+      "kind": "heading"
     },
     "chapter10.md:615": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "chapter10.md:621": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:622": {
+      "line_sha256": "c8e46cffb387022fa872862eb19be4ad2e7dc4a96128c1470e66c5fe2e5fb9a2",
+      "line_text": "### Стэнфордский AI-городок: социальная симуляция генеративных агентов",
+      "kind": "heading"
     },
-    "chapter10.md:637": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:655": {
+      "line_sha256": "d46197512220ac449b00c4080cd44ed49b24704cb9e199961a33c08e32087ce6",
+      "line_text": "### Agentopia: долгосрочная симуляция жизни в масштабе десятилетия",
+      "kind": "heading"
     },
-    "chapter10.md:639": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter10.md:672": {
+      "line_sha256": "3edff7e0f38ad85260914c48b2e016f52d729e2412bba526486bdfdcc46c5742",
+      "line_text": "### Moltbook: взаимодействие агентов на открытой платформе",
+      "kind": "heading"
     },
-    "chapter10.md:657": {
-      "line_sha256": "be4f5ad5d8a249fba2339c9d294c7349deb25e2be39dcd1ac061caa87061b781",
-      "line_text": "Agentopia расширяет социальную симуляцию до десяти лет виртуального времени. Сто агентов стремятся к развитию, выстраивают отношения и решают карьерные и финансовые вопросы в таких мирах, как жилой ко",
-      "kind": "inline"
+    "chapter10.md:682": {
+      "line_sha256": "a00fc3a97af66e490c9075d349b56c8ff0f756a980b1dc2bbdcd6ccb21916228",
+      "line_text": "### От виртуального общества к экономической конкуренции: Vending-Bench Arena",
+      "kind": "heading"
     },
-    "chapter10.md:678": {
-      "line_sha256": "ad74f95bd083a62cbe5e3c51c76b29b7b7c492db2e6d93aefee33e1071cd9768",
-      "line_text": "На открытой платформе пользовательские настройки, промпты платформы и сгенерированный моделью контент смешиваются в одном информационном потоке. Одна и та же фраза может повторяться потому, что нескол",
-      "kind": "inline"
+    "chapter10.md:698": {
+      "line_sha256": "bd045ef69af9bc689e6a3700884f79b93b2787cf65ee6083f02f042b34382123",
+      "line_text": "### Экономика агентов: Pinchwork и RentAHuman",
+      "kind": "heading"
     },
-    "chapter10.md:727": {
-      "line_sha256": "cd95e1b401aac6f8abbe6ae124548ba91c53b053565cf404f3966be1260064c9",
-      "line_text": "> - **Провидец:** выбирать момент для раскрытия результатов проверки; если другой игрок заявляет ту же роль, сопоставлять результаты проверок, высказывания и голоса обеих сторон, указывать на противор",
-      "kind": "inline"
+    "chapter10.md:710": {
+      "line_sha256": "5d43f61f0ebc2e1482de7fb965b9b0802dbceec88b447bb0905cc380902079ab",
+      "line_text": "### Стратегическая игра при информационной асимметрии: «Оборотни»",
+      "kind": "heading"
     },
-    "chapter10.md:731": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
+    "chapter10.md:742": {
+      "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
+      "line_text": "## Итоги главы",
+      "kind": "heading"
+    },
+    "chapter10.md:752": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
     },
     "chapter10.md:77": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
+    },
+    "chapter10.md:86": {
+      "line_sha256": "a272c08f564a2bfd282d2784895c08147f7fddcaf599a7bcfbc0a17b759865b4",
+      "line_text": "## Мультиагентное взаимодействие с общим контекстом",
+      "kind": "heading"
     },
     "chapter10.md:89": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -2396,164 +2401,34 @@
       "line_text": "## Глава 3. Пользовательская память и база знаний {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:109": {
-      "line_sha256": "06bc424f545667ecb617dbbeaac61a2f84918d8ba62ef9884281d867d01f2d8d",
-      "line_text": "> Если пользователь явно исправляет опечатку, следует изменить соответствующую запись, сохранив основание для исправления. Если две записи содержат разные адреса для одного назначения и одного периода",
-      "kind": "inline"
-    },
-    "reference-answers.md:111": {
-      "line_sha256": "b5fbc6520d55f7721cd7dd0aa60e6a3c61b404e56bbe6219ac30904b6b38adec",
-      "line_text": "**2. (★★) Если исходный документ содержит противоречивые сведения, контекстный префикс может записать в индекс и ошибку. Как вы будете хранить источники, версии и неопределённые сведения и использоват",
-      "kind": "inline"
-    },
-    "reference-answers.md:129": {
-      "line_sha256": "f8592a563310ccf9099a506703cee76b874af5a703d6de8b5c0799a383db3f49",
-      "line_text": "**6. (★) Какие запросы поддерживают многоуровневые сводки RAPTOR, а какие — связи между сущностями и сводки сообществ GraphRAG? Приведите по одному примеру для общего обзора, локальных подробностей и ",
-      "kind": "inline"
-    },
-    "reference-answers.md:143": {
-      "line_sha256": "ba909c2065c6f070a3543ee171ac7bfd33795fb3b6beb1ab982dfbb28220dc83",
-      "line_text": "**9. (★★★) Разработайте для базы пользовательской памяти в Markdown процесс инкрементального обновления и периодической реорганизации. Какие ошибки легко пропустить, если проверяющий и автор предложен",
-      "kind": "inline"
-    },
     "reference-answers.md:147": {
       "line_sha256": "817df61f70b47efbaaf203cf7e4dd09a8b09a88441a6a641ec293d33a3c23741",
       "line_text": "## Глава 4. Инструменты {.unnumbered}",
       "kind": "heading"
-    },
-    "reference-answers.md:153": {
-      "line_sha256": "ef92d85d7832c4169575d38d5ebcfc66f78993bde116a3c36bb00109012ecaa9",
-      "line_text": "> Можно закрыть окно, в котором отображается ход выполнения, а затем вновь открыть задачу по сохранённому номеру. Если после этого по-прежнему удаётся получить её актуальное состояние, значит, жизненн",
-      "kind": "inline"
-    },
-    "reference-answers.md:157": {
-      "line_sha256": "1e9e6ff0c8e249e3b4738b1f47f0bca267efd6ba40e48b3f23bf7b1efca12697",
-      "line_text": "> Предположим, что служба каталога возвращает краткое содержание, а архивная служба предоставляет полный текст. Хост может назначить этим двум инструментам псевдонимы `catalog.summary` и `archive.read",
-      "kind": "inline"
-    },
-    "reference-answers.md:17": {
-      "line_sha256": "6cae19568d573027b7abdfbd1559208dcc4c7c2ca16b10304c7f4dd5b3c35518",
-      "line_text": "> По-прежнему учитываем только историю сообщений из предыдущего примера. Предположим, что начиная со второго раунда сервис может полностью использовать ввод предыдущего раунда. Тогда на втором раунде ",
-      "kind": "inline"
-    },
-    "reference-answers.md:171": {
-      "line_sha256": "57dbcc6f1c56f37c9361c84a4c013010936404865fa2948adeaa8e6279106079",
-      "line_text": "> Можно также сочетать другие методы: организовать каталог по предметным областям и постоянно держать доступным небольшое число часто используемых инструментов; записать подробные инструкции в Skill и",
-      "kind": "inline"
     },
     "reference-answers.md:173": {
       "line_sha256": "39b2b4ee8ac29d7948a5dbb36a2230137058e9ea2c25cdade4b9afd0f9277959",
       "line_text": "## Глава 5. Coding Agent и универсальный AI-агент {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:177": {
-      "line_sha256": "5da602f7a870b553e4c79ac3462b4d09ddf1fe81c5248235a4676e33d4634669",
-      "line_text": "> Сначала следует перечислить необходимый для задачи доступ: рабочая копия проекта доступна для записи, справочные материалы — только для чтения, зависимости загружаются из одобренных источников. Проц",
-      "kind": "inline"
-    },
-    "reference-answers.md:195": {
-      "line_sha256": "1fb5444737d7597f625f84872d47bf35de60effb48f9428e69dfa7a43207a985",
-      "line_text": "> Для каждого правила следует фиксировать источник, область применимости, проверочные сценарии и время последней проверки. Дублирующиеся правила объединяются, утратившие силу архивируются вместе с соо",
-      "kind": "inline"
-    },
-    "reference-answers.md:213": {
-      "line_sha256": "3704c09ab7956cc5167990ac257284d49b71957f6bca49f22576de65d8e5e2a2",
-      "line_text": "> Согласно примеру политики из основного текста, сначала следует зафиксировать остальные условия: экономкласс, страховка отсутствует, рейс выполняется штатно, ни один сегмент маршрута не использован. ",
-      "kind": "inline"
-    },
     "reference-answers.md:215": {
       "line_sha256": "6c7490cad5b3557cb9296831b5f34f3833da61af566d544385e15e68cf128200",
       "line_text": "## Глава 6. Взаимодействие: расширение пространства наблюдений и действий {.unnumbered}",
       "kind": "heading"
-    },
-    "reference-answers.md:217": {
-      "line_sha256": "067c3ec1c88faedd6772240695e6c8f7f10d94901c06401467123d7ae625d0e9",
-      "line_text": "**1. (★★) Когда асинхронный AI-агент получает новое событие, ему необходимо определить его приоритет относительно текущей задачи. Если такое решение требует семантического понимания — например, нужно ",
-      "kind": "inline"
-    },
-    "reference-answers.md:223": {
-      "line_sha256": "c789635932a691c72c687e6a707edd3176e527b0cebd1e1c5a62b4cc6bf18c1a",
-      "line_text": "**2. (★★) В очереди накопилось 20 событий: 10 результатов инструментов, 5 пользовательских сообщений и 5 системных напоминаний. Как организовать их порядок, формат и состояния обработки, чтобы модель ",
-      "kind": "inline"
-    },
-    "reference-answers.md:226": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:232": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:238": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:248": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:254": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:260": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:274": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:280": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
     },
     "reference-answers.md:283": {
       "line_sha256": "c3caf6180d3dee0603e6c06db2da1c6f1a996a2bf052520492d549a49dd7f526",
       "line_text": "## Глава 7. Оценка AI-агентов {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:286": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:292": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:296": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "reference-answers.md:3": {
+      "line_sha256": "23060c743ee2494732d7c2901e430bf2632f643ad116f955503078597f649674",
+      "line_text": "# Справочные ответы на вопросы для размышления {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:300": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:306": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:312": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:330": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
       "kind": "inline"
     },
     "reference-answers.md:333": {
@@ -2561,47 +2436,7 @@
       "line_text": "## Глава 8. Постобучение моделей {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:346": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "reference-answers.md:348": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:35": {
-      "line_sha256": "ce35282bc81a136ede61a10195faaceff4062fefe380f9a765c917223820f0e9",
-      "line_text": "**6. (★★) Спроектируйте процесс для службы поддержки по бронированию авиабилетов: какие этапы лучше реализовать как рабочий процесс, а какие — поручить автономному агенту? Как обе части должны взаимод",
-      "kind": "inline"
-    },
-    "reference-answers.md:354": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:364": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:370": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:380": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:386": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:392": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
@@ -2611,90 +2446,25 @@
       "line_text": "## Глава 9. Непрерывная эволюция AI-агента {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:398": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:404": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:41": {
-      "line_sha256": "30f6f0e36d5fa271a58260f814d0b1a0516c9da4ec08be3e214d5ba30665bc65",
-      "line_text": "> При оценке риска необходимо одновременно учитывать тип инструмента, параметры, целевой ресурс, личность вызывающей стороны и последствия операции. Сначала серверная часть должна разобрать и нормализ",
-      "kind": "inline"
-    },
-    "reference-answers.md:410": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:420": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
     "reference-answers.md:422": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
-    "reference-answers.md:440": {
-      "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "line_text": ">",
-      "kind": "inline"
-    },
-    "reference-answers.md:454": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:47": {
-      "line_sha256": "70096816d9a7969ed593cadedf4c7d0c6ee25ebbcdb7c5185f7116dc1b7fca88",
-      "line_text": "**9. (★★) Когда агенту требуется подтверждение человека, пользователь может быть не в сети, отвечать медленно или давать неоднозначные указания. Какое состояние должна сохранять система, какую работу ",
-      "kind": "inline"
-    },
-    "reference-answers.md:472": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "reference-answers.md:478": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "reference-answers.md:429": {
+      "line_sha256": "d53f2a16ab619f2754466e60c6e20e73e51154ad7ff59fafb8ced9a554a740bd",
+      "line_text": "## Глава десятая. Совместная работа нескольких AI-агентов {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:61": {
       "line_sha256": "048694dd9a384e3c5c5bb771651c292ebe8f89524ea00f1ac5933912c1e697fa",
       "line_text": "## Глава 2. Инженерия контекста {.unnumbered}",
       "kind": "heading"
     },
-    "reference-answers.md:63": {
-      "line_sha256": "755105f1b7056d9c58e930566065f32780e9d0ddc25eaf020b014c57734fc603",
-      "line_text": "**1. (★★★) Изучите журнал работы скользящего окна из эксперимента 2-3: что делал каждый из пяти вызовов инструментов? Какие дополнительные данные необходимо записывать и какое сравнение провести, чтоб",
-      "kind": "inline"
-    },
-    "reference-answers.md:69": {
-      "line_sha256": "796f1376c45c4b72205931c4640d8e48552a1da8e0e766c01da1cf0aba9f6e28",
-      "line_text": "**2. (★★) Chat Template модели Qwen3 обрабатывает предыдущие рассуждения с учётом положения последнего реального пользовательского запроса. Как управлять постепенно разрастающимися рассуждениями, если",
-      "kind": "inline"
-    },
     "reference-answers.md:7": {
       "line_sha256": "92e4424e713c560d64a746b7a828a546f99c38eebf7326f44de811ec8639c6ad",
       "line_text": "## Глава 1. Введение в AI-агентов {.unnumbered}",
       "kind": "heading"
-    },
-    "reference-answers.md:75": {
-      "line_sha256": "f269536854fec772ec6f26c3a3fbc2aba6e43a21be75cba0617687731ac0133c",
-      "line_text": "> Следует сохранить сведения о людях, времени, организациях, связях, ключевых доказательствах и нерешённых вопросах, а также без изменений оставить идентификаторы, используемые для поиска исходных дан",
-      "kind": "inline"
-    },
-    "reference-answers.md:81": {
-      "line_sha256": "a6833728701680f4a82071dafd12af04257db16426e40bb2b239f8c8e7973698",
-      "line_text": "> Например, после принятия вызова A исполнитель дважды доставил одно и то же уведомление «A принят». При объединении по идентификатору вызова два уведомления расходуют бюджет только один раз. Если бюд",
-      "kind": "inline"
     }
   },
   "allowed_inline": []
