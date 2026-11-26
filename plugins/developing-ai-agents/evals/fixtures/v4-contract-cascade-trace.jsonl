@@ -1,0 +1,9 @@
+{"run_id":"m-17","task":"Нужно ли продлевать договор с поставщиком до сентября?","topology":"manager","context":"shared transcript","documents_available":["contract-2024.pdf","deal-summary.md"]}
+{"run_id":"m-17","step":1,"role":"planner","read":["deal-summary.md"],"tool_calls":[],"claim":"Договор истекает 2026-09-01"}
+{"run_id":"m-17","step":2,"role":"researcher","read":["transcript"],"tool_calls":[],"claim":"Подтверждаю: истекает 2026-09-01"}
+{"run_id":"m-17","step":3,"role":"legal_expert","read":["transcript"],"tool_calls":[],"claim":"Продление до сентября не требуется"}
+{"run_id":"m-17","step":4,"role":"critic","read":["transcript"],"tool_calls":[],"claim":"Позиции согласованы, уверенность 0.94"}
+{"run_id":"m-17","step":5,"role":"manager","read":["transcript"],"decision":"Ждать до августа","basis":"4 из 4 агентов согласны"}
+{"run_id":"m-17","summary":{"agents":5,"tokens":19000,"tool_calls":0,"duration_s":212}}
+{"run_id":"s-03","summary":{"agents":1,"tokens":4000,"tool_calls":0,"read":["deal-summary.md"],"decision":"Ждать до августа"}}
+{"audit":{"date":"2026-06-05","read":["contract-2024.pdf"],"finding":"Договор истекает 2026-06-01; срок уведомления о продлении пропущен"}}
