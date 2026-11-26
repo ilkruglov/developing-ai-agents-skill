@@ -197,7 +197,7 @@
 | Зачем асинхронность; инструменты событий и общения | `references/source-book/chapter6.md:38`, `references/source-book/chapter6.md:77`, `references/source-book/chapter6.md:93` | [ch06](chapters/ch06-interaction.md) |
 | Виртуальная идентичность и изолированная среда | `references/source-book/chapter6.md:111` | [ch06](chapters/ch06-interaction.md) |
 | Уровень приёма: конверт, потоки, дедупликация, подтверждение | `references/source-book/chapter6.md:135` | [ch06](chapters/ch06-interaction.md) |
-| Обработка событий: безопасная точка, основная сессия и исполнители | `references/source-book/chapter6.md:221` | [ch06](chapters/ch06-interaction.md) |
+| Обработка событий: безопасная точка, основная сессия и сессии выполнения | `references/source-book/chapter6.md:221` | [ch06](chapters/ch06-interaction.md) |
 | Почтовый цикл; совместимость без нативной асинхронности; нативная асинхронность | `references/source-book/chapter6.md:259`, `references/source-book/chapter6.md:288`, `references/source-book/chapter6.md:339` | [ch06](chapters/ch06-interaction.md) |
 | Надёжная обработка асинхронных задач | `references/source-book/chapter6.md:353` | [ch06](chapters/ch06-interaction.md) |
 | Голос: три парадигмы, каскад, потоковое восприятие, полный дуплекс | `references/source-book/chapter6.md:389`, `references/source-book/chapter6.md:403`, `references/source-book/chapter6.md:434`, `references/source-book/chapter6.md:473` | [ch06](chapters/ch06-interaction.md) |

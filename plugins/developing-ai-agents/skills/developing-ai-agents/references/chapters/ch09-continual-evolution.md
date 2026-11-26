@@ -246,4 +246,4 @@
 - LLM-as-a-Judge, τ²-bench telecom и регрессионные наборы — `references/chapters/ch07-evaluation.md`.
 - Перенос опыта в параметры: SFT, пары предпочтений, RL — `references/chapters/ch08-post-training.md`.
 - Цикл открытий, в котором нужны эксперименты и обратная связь, — `references/chapters/ch01-agent-foundations.md`.
-- Ревьюер, который должен видеть ту же версию материалов, что и инициатор изменения, — `references/chapters/ch10-multi-agent.md`.
+- Проверяющий, который должен видеть ту же версию материалов, что и предлагающий, — `references/chapters/ch10-multi-agent.md`.
