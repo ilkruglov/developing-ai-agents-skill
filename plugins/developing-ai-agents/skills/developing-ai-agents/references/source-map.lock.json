@@ -496,10 +496,20 @@
       "line_text": "[^ch4-tool-examples]: Anthropic, *Introducing advanced tool use on the Claude Developer Platform*, 24 ноября 2025 года, раздел Tool Use Examples.",
       "kind": "inline"
     },
+    "chapter4.md:108": {
+      "line_sha256": "daad631e905822be7670de48bf4e0a39614cac06ec0dcd86d9b9b047fb957538",
+      "line_text": "### Точность передачи параметров",
+      "kind": "heading"
+    },
     "chapter4.md:11": {
       "line_sha256": "2eab091469381397f4986f4fd0f931fc8d2a245f7eb288ee6091453fab3fa5a4",
       "line_text": "Рассмотрим проверку электронной почты. Модель выбирает следующее действие, Harness проверяет параметры и разрешения и отправляет запрос, а почтовый сервис непосредственно читает или записывает данные.",
       "kind": "inline"
+    },
+    "chapter4.md:120": {
+      "line_sha256": "9c1ac499b10642cceeb72aab6bda31bd3c8cdd645fb024042a21374a6e77e326",
+      "line_text": "## Экосистема инструментов: MCP и Skill Hub",
+      "kind": "heading"
     },
     "chapter4.md:137": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -511,39 +521,79 @@
       "line_text": "",
       "kind": "inline"
     },
-    "chapter4.md:185": {
-      "line_sha256": "95742cc8fe39a19bad5c0960545ab090d03a9aa4245a119528b0a18a856bb3ac",
-      "line_text": "- **Инструменты анализа**: извлекают информацию из неструктурированного содержимого — например, выполняют OCR изображений, анализ видео или транскрибирование аудио.",
-      "kind": "inline"
+    "chapter4.md:165": {
+      "line_sha256": "356ce2d9e975365eae9b087f1d39b19965f51301fddbd804190d3a80a233fef0",
+      "line_text": "## Что делать, если инструментов слишком много: иерархическая организация и активное обнаружение инструментов",
+      "kind": "heading"
     },
-    "chapter4.md:189": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter4.md:171": {
+      "line_sha256": "75810ac27ae324b1c9b4a9c814654ea559c9e4445f2cfaca2176054159ab21ee",
+      "line_text": "### Иерархическая организация и загрузка по запросу",
+      "kind": "heading"
+    },
+    "chapter4.md:192": {
+      "line_sha256": "4bdb519d62e717b54fff81989471c9c163a1d5fa229e0bf0a7289e5fa833f6a8",
+      "line_text": "### Нативное для модели активное обнаружение инструментов",
+      "kind": "heading"
     },
     "chapter4.md:230": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
       "kind": "inline"
     },
+    "chapter4.md:237": {
+      "line_sha256": "cfd0d7a726fbf71be929b8a4dc9382bee261b7180fc9c1a48bc5c5a209dcdd11",
+      "line_text": "### Skills: обнаружение инструментов как «обращение по мере необходимости»",
+      "kind": "heading"
+    },
+    "chapter4.md:255": {
+      "line_sha256": "98e281e1759b18b87ecf11815ca08a2240c5dd8eca8c1d567ca8e55d1fcd2301",
+      "line_text": "## Инструменты восприятия",
+      "kind": "heading"
+    },
     "chapter4.md:282": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
       "kind": "inline"
     },
-    "chapter4.md:379": {
-      "line_sha256": "a003471b5e300498c9a7085794085bee9bd0214db95b4338cf1720afa5ab106c",
-      "line_text": "| Основная задача | Независимая проверка предложения или результата | Выполнение специализированных задач совместно с основным циклом |",
-      "kind": "inline"
+    "chapter4.md:285": {
+      "line_sha256": "365cd7565d48e30c2e362f4b108daefac63e3052f7d885ac5a70b8b183c3e12b",
+      "line_text": "### Мультимодальное восприятие",
+      "kind": "heading"
+    },
+    "chapter4.md:289": {
+      "line_sha256": "5a21cbab0321aad4bd2fa67cf03d3ae1d572ab1fea39381240dbaa686bfe1e1a",
+      "line_text": "#### Встроенная мультимодальная обработка",
+      "kind": "heading"
+    },
+    "chapter4.md:3": {
+      "line_sha256": "840b0511e6f5e799066c286ba05d27d620baf4b45f5604c2e8ff5e80d36da212",
+      "line_text": "# Инструменты",
+      "kind": "heading"
+    },
+    "chapter4.md:301": {
+      "line_sha256": "a965039f29b383ecac9fc88ada232d4e5c8afc2e7659125cc316ff1563256dea",
+      "line_text": "#### Извлечение в текст",
+      "kind": "heading"
+    },
+    "chapter4.md:311": {
+      "line_sha256": "1145182d76b9e99e686a3aaf36c53962a8acf3ed390c635c3aa8bfe4da1e549f",
+      "line_text": "#### Мультимодальный анализ как инструмент",
+      "kind": "heading"
+    },
+    "chapter4.md:331": {
+      "line_sha256": "79ede4f81b981a5b28d5cf05c7f873dae82df162e45cb4b98092a63b19ac785f",
+      "line_text": "## Инструменты выполнения",
+      "kind": "heading"
+    },
+    "chapter4.md:35": {
+      "line_sha256": "c42f3967aa3b810f1f3085b987e24b89962dfe13b594c72649ba8e1ebf08fc49",
+      "line_text": "## Общие принципы проектирования инструментов",
+      "kind": "heading"
     },
     "chapter4.md:38": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
-      "kind": "inline"
-    },
-    "chapter4.md:383": {
-      "line_sha256": "8823ab55dfcec04755b731e7a016bf8fdbb53528ce7988879ec8632ca83f961a",
-      "line_text": "| Типичные применения | Одобрение критически важных операций, проверка качества документов, проверка конфигураций | Шлюзовая проверка вызовов, отбор сведений из памяти, суммаризация вывода |",
       "kind": "inline"
     },
     "chapter4.md:398": {
@@ -556,10 +606,35 @@
       "line_text": "",
       "kind": "inline"
     },
-    "chapter4.md:74": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter4.md:43": {
+      "line_sha256": "87a649be02bbd0a34dac747bec412d3fcadf272fa4b727586de5c5f15c1beadf",
+      "line_text": "### Формы представления возможностей: специализированные инструменты, универсальные исполнители и Skill",
+      "kind": "heading"
+    },
+    "chapter4.md:461": {
+      "line_sha256": "e28bbfbd4285b1b376ee4e7186f6ade2efb0738f6a058c3522f6d25e62584615",
+      "line_text": "## Инструменты совместной работы",
+      "kind": "heading"
+    },
+    "chapter4.md:508": {
+      "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
+      "line_text": "## Итоги главы",
+      "kind": "heading"
+    },
+    "chapter4.md:516": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
+    },
+    "chapter4.md:86": {
+      "line_sha256": "81449009e1227727a62b12bb398d4cd7bb07faaa61277726f5c47255f1c141ae",
+      "line_text": "### Описание инструментов: назначение, параметры и обратная связь",
+      "kind": "heading"
+    },
+    "chapter4.md:9": {
+      "line_sha256": "2f39083955fe7449e2338e04b198e2f17cbf91b979b4f963c01df0767ceb67b1",
+      "line_text": "## Классификация инструментов",
+      "kind": "heading"
     },
     "chapter5.md:13": {
       "line_sha256": "53bf467461744332149d761b6d6d4b1d8826c647e4973aac010ccd0c94b44ab7",
@@ -1650,6 +1725,11 @@
       "line_sha256": "ba909c2065c6f070a3543ee171ac7bfd33795fb3b6beb1ab982dfbb28220dc83",
       "line_text": "**9. (★★★) Разработайте для базы пользовательской памяти в Markdown процесс инкрементального обновления и периодической реорганизации. Какие ошибки легко пропустить, если проверяющий и автор предложен",
       "kind": "inline"
+    },
+    "reference-answers.md:147": {
+      "line_sha256": "817df61f70b47efbaaf203cf7e4dd09a8b09a88441a6a641ec293d33a3c23741",
+      "line_text": "## Глава 4. Инструменты {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:153": {
       "line_sha256": "ef92d85d7832c4169575d38d5ebcfc66f78993bde116a3c36bb00109012ecaa9",
