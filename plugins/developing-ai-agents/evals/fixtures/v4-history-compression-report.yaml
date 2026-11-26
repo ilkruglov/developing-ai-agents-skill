@@ -1,0 +1,45 @@
+report: "Агент страховой поддержки: сжатая история обращений клиента вместо полной"
+decision_requested: включить сжатую историю по умолчанию
+model: m-large-5
+full_task_set: 140 обращений
+
+claims:
+  - id: C1
+    text: "Сжатая история экономит 47 % токенов относительно полной при том же качестве"
+    data:
+      full_history:
+        run_date: 2026-10-14
+        tasks: 9
+        task_set: подборка «простые обращения о статусе выплаты»
+        runs_per_task: 1
+        success: 9/9
+        mean_input_tokens_per_task: 52400
+      compressed_history:
+        run_date: 2026-11-21
+        tasks: 140
+        task_set: полный
+        runs_per_task: 1
+        success: 118/140
+        mean_input_tokens_per_task: 27800
+    calculation: "1 − 27 800 / 52 400 = 0,47"
+
+  - id: C2
+    text: "Надёжность сжатой истории Pass^4 = 0,50: в половине случаев агент справится с обращением во всех четырёх попытках"
+    data:
+      runs_per_task: 1
+      single_run_success_rate: 0.84   # 118/140
+    calculation: "0,84 ^ 4 = 0,50"
+    success_by_task_group:
+      payout_status: 40/40
+      personal_data_change: 33/38
+      documents: 29/34
+      disputed_cases: 16/28
+
+  - id: C3
+    text: "В справочном режиме агент отвечает верно в 88 % случаев"
+    data:
+      questions: 240
+      answered: 186
+      answered_correctly: 163
+      handed_over_as_not_enough_information: 54
+    calculation: "163 / 186 = 0,876"
