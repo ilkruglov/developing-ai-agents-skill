@@ -1,0 +1,18 @@
+{
+  "suite": "validator-fixture",
+  "evals": [
+    {
+      "name": "fixture-playbook-and-template",
+      "covers": [
+        "references/playbooks/fixture-playbook.md",
+        "references/templates/fixture-template.md"
+      ]
+    },
+    {
+      "name": "fixture-playbook-again",
+      "covers": [
+        "references/playbooks/fixture-playbook.md"
+      ]
+    }
+  ]
+}

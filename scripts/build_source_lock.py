@@ -22,8 +22,11 @@ from source_anchors import (
     iter_skill_documents,
 )
 
-UPSTREAM_COMMIT = "c3352738f4b6fe42fe34e3cf6a79bcb424a133b8"
-TRANSLATION_COMMIT = "e10bb46b19710153a4a5a19630bcefdfe983723c"
+# Оригинал — bojieli/ai-agent-book post-v3.1; перевод — ilkruglov/ai-agent-book,
+# русское издание 3.1 из каталога TRANSLATION_DIRECTORY.
+UPSTREAM_COMMIT = "40f4ce5778e6cc93e3606c3079bf8cf13a0c4d04"
+TRANSLATION_COMMIT = "69530e3a4336468d1d186799a33e37008884b1e8"
+TRANSLATION_DIRECTORY = "updates/v3.1/book"
 LINE_TEXT_LIMIT = 200
 
 
@@ -55,6 +58,7 @@ def build_lock(root: Path) -> dict:
         "book": {
             "upstream_commit": UPSTREAM_COMMIT,
             "translation_commit": TRANSLATION_COMMIT,
+            "translation_directory": TRANSLATION_DIRECTORY,
         },
         "anchors": dict(sorted(anchors.items())),
         "allowed_inline": [],

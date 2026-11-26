@@ -6,14 +6,16 @@ Developing AI Agents Skill
 Автор книги: Bojie Li
 Профиль автора: https://github.com/bojieli
 Оригинальная книга: https://github.com/bojieli/ai-agent-book
-Original source commit: c3352738f4b6fe42fe34e3cf6a79bcb424a133b8
+Original source commit: 40f4ce5778e6cc93e3606c3079bf8cf13a0c4d04
+Original source version: post-v3.1
 
 Русский перевод: community edition
 Репозиторий перевода: https://github.com/ilkruglov/ai-agent-book
-Translation source commit: e10bb46b19710153a4a5a19630bcefdfe983723c
+Translation source commit: 69530e3a4336468d1d186799a33e37008884b1e8
+Translation source directory: updates/v3.1/book (русское издание 3.1)
 Русское издание содержит помеченные редакционные уточнения: отступления
-от текста автора отмечены строкой «Уточнение русского издания» с исходной
-формулировкой автора и источником.
+от авторского смысла помечены «Уточнение русского издания» с пояснением
+и источником.
 
 Изменения включают структурирование книжных принципов как Agent Skill,
 инженерные конспекты, локальные source anchors, eval-наборы, benchmark и

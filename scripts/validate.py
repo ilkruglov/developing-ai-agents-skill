@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from build_source_lock import TRANSLATION_COMMIT, TRANSLATION_DIRECTORY, UPSTREAM_COMMIT
 from source_anchors import (
     LOCAL_SOURCE_ANCHOR,
     LOCK_RELATIVE_PATH,
@@ -60,36 +61,26 @@ REQUIRED_PATHS = (
     str(SKILL_DIRECTORY / "references" / "source-book" / "afterword.md"),
     str(SKILL_DIRECTORY / "references" / "source-book" / "reference-answers.md"),
 )
+AUTHOR_ATTRIBUTION = (
+    "Bojie Li",
+    "https://github.com/bojieli",
+    "https://github.com/bojieli/ai-agent-book",
+    "https://github.com/ilkruglov/ai-agent-book",
+)
+# NOTICE и SOURCE.json называют те же коммиты и каталог перевода, по которым
+# собраны вложенная книга и lock-файл якорей: при смене издания устаревшие
+# метаданные иначе остались бы в пакете незамеченными.
+SOURCE_ATTRIBUTION = AUTHOR_ATTRIBUTION + (
+    UPSTREAM_COMMIT,
+    TRANSLATION_COMMIT,
+    TRANSLATION_DIRECTORY,
+)
 REQUIRED_ATTRIBUTIONS = {
-    "README.md": (
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
-    "NOTICE": (
-        "Bojie Li",
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
-    "SOURCE.json": (
-        "Bojie Li",
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
-    str(PLUGIN_DIRECTORY / "NOTICE"): (
-        "Bojie Li",
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
-    str(PLUGIN_DIRECTORY / "SOURCE.json"): (
-        "Bojie Li",
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
+    "README.md": AUTHOR_ATTRIBUTION,
+    "NOTICE": SOURCE_ATTRIBUTION,
+    "SOURCE.json": SOURCE_ATTRIBUTION,
+    str(PLUGIN_DIRECTORY / "NOTICE"): SOURCE_ATTRIBUTION,
+    str(PLUGIN_DIRECTORY / "SOURCE.json"): SOURCE_ATTRIBUTION,
 }
 NON_LOCAL_SOURCE_PATH = re.compile(r"(?<![-\w/])book/")
 MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\]]*\]\((?P<target>[^)]+)\)")

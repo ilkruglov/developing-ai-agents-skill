@@ -8,17 +8,25 @@
     "author": "Bojie Li",
     "author_url": "https://github.com/bojieli",
     "repository": "https://github.com/bojieli/ai-agent-book",
-    "commit": "c3352738f4b6fe42fe34e3cf6a79bcb424a133b8",
-    "version": "v2.0"
+    "commit": "40f4ce5778e6cc93e3606c3079bf8cf13a0c4d04",
+    "version": "post-v3.1"
   },
   "russian_translation": {
     "attribution": "Русский перевод: community edition",
     "repository": "https://github.com/ilkruglov/ai-agent-book",
-    "commit": "e10bb46b19710153a4a5a19630bcefdfe983723c",
+    "commit": "69530e3a4336468d1d186799a33e37008884b1e8",
+    "directory": "updates/v3.1/book",
+    "edition": "3.1",
     "editorial_corrections": {
-      "marking": "Departures of the Russian edition from the author's text are marked inline with «Уточнение русского издания», quoting the author's wording and citing a source (235 notes).",
-      "restored": "24 earlier rewrites that lacked sufficient evidence were restored to the author's text in e10bb46b.",
-      "registry": "updates/v2.0/editorial-annotations.json"
+      "marking": "Departures of the Russian edition from the author's meaning are marked «Уточнение русского издания» with an explanation and a source.",
+      "notes": 9,
+      "notes_by_file": {
+        "chapter5.md": 1,
+        "chapter6.md": 1,
+        "chapter7.md": 1,
+        "chapter8.md": 6
+      },
+      "counted_in": "updates/v3.1/verification/edition.json"
     }
   },
   "bundled_sources": {

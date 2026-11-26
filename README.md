@@ -137,12 +137,14 @@ claude plugin validate . --strict
 ## Источники и лицензия
 
 - Автор книги: [Bojie Li](https://github.com/bojieli).
-- Оригинал: [bojieli/ai-agent-book](https://github.com/bojieli/ai-agent-book).
+- Оригинал: [bojieli/ai-agent-book](https://github.com/bojieli/ai-agent-book),
+  версия post-v3.1, коммит `40f4ce57`.
 - Русский перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book),
-  «Русский перевод: community edition».
+  «Русский перевод: community edition», издание 3.1: каталог
+  `updates/v3.1/book`, коммит `69530e3a`.
   Русское издание содержит помеченные редакционные уточнения: отступления от
-  текста автора отмечены строкой «Уточнение русского издания» с исходной
-  формулировкой автора и источником.
+  авторского смысла помечены «Уточнение русского издания» с пояснением и
+  источником.
 
 Версии исходных материалов — в [`SOURCE.json`](SOURCE.json), уведомление об
 авторстве — в [`NOTICE`](NOTICE). Лицензия Apache 2.0, см.
