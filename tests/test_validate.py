@@ -1071,7 +1071,42 @@ class SectionTitleTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn(
             f"section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: entry "
-            '"Вступление главы" must point at the chapter heading (#)',
+            '"Вступление главы" must point at the chapter heading '
+            "references/source-book/chapter7.md:3, "
+            f"references/source-book/chapter7.md:{section} is ",
+            result.stdout,
+        )
+
+    def test_chapter_intro_rejects_hash_line_inside_code_block(self) -> None:
+        # В главе 2 после заголовка главы есть строки «# …» — комментарии в
+        # блоках кода; заголовок главы — только первая из них.
+        with fixture_repository() as copied_root:
+            hash_lines = [
+                number
+                for number, line in enumerate(
+                    book_lines(copied_root, "chapter2.md"), start=1
+                )
+                if line.startswith("# ")
+            ]
+            chapter_heading, code_comment = hash_lines[0], hash_lines[1]
+            lines = self.chapter_lines(copied_root)
+            index = self.intro_section_index(lines)
+            lines[index] = self.CHAPTER7_REFERENCE.sub(
+                f"references/source-book/chapter2.md:{code_comment}",
+                lines[index],
+                count=1,
+            )
+            self.write_chapter(copied_root, lines)
+            build_lock(copied_root)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(
+            f"section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: entry "
+            '"Вступление главы" must point at the chapter heading '
+            f"references/source-book/chapter2.md:{chapter_heading}, "
+            f"references/source-book/chapter2.md:{code_comment} is ",
             result.stdout,
         )
 

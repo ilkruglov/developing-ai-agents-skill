@@ -972,12 +972,23 @@ def section_title_errors(
     if heading is None:
         return [f"{prefix} {anchor} is not a heading"]
     if entry_title == CHAPTER_INTRO_TITLE:
-        if len(heading.group("hashes")) == 1:
+        # Заголовок главы — первая строка «#» файла; дальше «#» встречается в
+        # комментариях блоков кода и в заголовках вложенных примеров файлов.
+        chapter_heading = next(
+            (
+                number
+                for number, line in enumerate(book, start=1)
+                if (found := HEADING.match(line)) and len(found.group("hashes")) == 1
+            ),
+            None,
+        )
+        if start == chapter_heading:
             return []
         return [
             (
                 f'{prefix} entry "{CHAPTER_INTRO_TITLE}" must point at the chapter '
-                f'heading (#), {anchor} is "{book[start - 1]}"'
+                f"heading {match.group('path')}:{chapter_heading}, "
+                f'{anchor} is "{book[start - 1]}"'
             )
         ]
     book_title = heading_title(book[start - 1])
