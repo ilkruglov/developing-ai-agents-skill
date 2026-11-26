@@ -1077,8 +1077,14 @@ def validate_benchmark_coverage(root: Path, errors: list[str]) -> None:
     # Минимум считается в разных сценариях: повтор пути в одном сценарии
     # иначе засчитывался бы как второй сценарий.
     covered: dict[str, set[int]] = {}
+    names: set[str] = set()
     for index, scenario in enumerate(scenarios):
         name = scenario.get("name", "?")
+        # Имя связывает оценки и замеры со сценарием; повтор смешал бы их.
+        if isinstance(name, str) and "name" in scenario:
+            if name in names:
+                errors.append(f"duplicate benchmark scenario name: {name}")
+            names.add(name)
         for target in scenario.get("covers", []):
             if index in covered.get(target, set()):
                 errors.append(

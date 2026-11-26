@@ -1373,6 +1373,23 @@ class BenchmarkCoverageTests(unittest.TestCase):
             result.stdout,
         )
 
+    def test_rejects_duplicate_scenario_name(self) -> None:
+        # Имя сценария связывает оценки и замеры со сценарием: повтор имени
+        # смешал бы результаты двух разных сценариев.
+        with fixture_repository() as copied_root:
+            self.rewrite_benchmark(
+                copied_root,
+                [
+                    {"name": "same", "covers": [PLAYBOOK_KEY, TEMPLATE_KEY]},
+                    {"name": "same", "covers": [PLAYBOOK_KEY]},
+                ],
+            )
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("duplicate benchmark scenario name: same", result.stdout)
+
     def test_accepts_fixture_coverage_at_the_minimums(self) -> None:
         with fixture_repository() as copied_root:
             payload = json.loads(
