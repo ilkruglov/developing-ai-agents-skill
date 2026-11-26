@@ -1028,6 +1028,11 @@ class SectionTitleTests(unittest.TestCase):
 
         # В образце 31 запись; без строки «Раздел» — только две служебные.
         self.assertEqual(29, len(section_lines))
+        # Первая ссылка каждой строки «Раздел» ведёт в файл из «Источник:».
+        self.assertEqual(
+            {"references/source-book/chapter7.md"},
+            {line.split("`")[1].rsplit(":", 1)[0] for line in section_lines},
+        )
         self.assertEqual(
             ["Что решает глава", "Связи"], self.entries_without_section_line(lines)
         )
@@ -1196,11 +1201,42 @@ class SectionTitleTests(unittest.TestCase):
         self.assertEqual(
             [
                 (
-                    f"ERROR: section title mismatch: {FIXTURE_CHAPTER}:{index + 1}: "
-                    'entry "Вступление главы" must point at the chapter heading '
-                    "references/source-book/chapter7.md:3, "
-                    "references/source-book/chapter6.md:3 is "
-                    f'"{book_lines(ROOT, "chapter6.md")[2]}"'
+                    "ERROR: section line points outside the summary's book file: "
+                    f"{FIXTURE_CHAPTER}:{index + 1}: "
+                    "references/source-book/chapter6.md:3 is not in "
+                    "references/source-book/chapter7.md"
+                )
+            ],
+            self.errors(result.stdout),
+        )
+
+    def test_rejects_entry_pointing_into_another_book_file(self) -> None:
+        with fixture_repository() as copied_root:
+            other_section = next(
+                number
+                for number, line in enumerate(
+                    book_lines(copied_root, "chapter6.md"), start=1
+                )
+                if line.startswith("## ")
+            )
+            lines = self.chapter_lines(copied_root)
+            index, _, start, _ = self.entry_with_subsections(lines)
+            lines[index] = lines[index].replace(
+                f"chapter7.md:{start}`", f"chapter6.md:{other_section}`", 1
+            )
+            self.write_chapter(copied_root, lines)
+            build_lock(copied_root)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual(
+            [
+                (
+                    "ERROR: section line points outside the summary's book file: "
+                    f"{FIXTURE_CHAPTER}:{index + 1}: "
+                    f"references/source-book/chapter6.md:{other_section} is not in "
+                    "references/source-book/chapter7.md"
                 )
             ],
             self.errors(result.stdout),
@@ -1235,21 +1271,17 @@ class SectionTitleTests(unittest.TestCase):
                 )
 
     def test_ignores_heading_attributes_and_extra_spaces(self) -> None:
+        # Атрибут {.unnumbered} в заголовке книги и лишние пробелы в заголовке
+        # записи не мешают совпадению.
         with fixture_repository() as copied_root:
-            afterword = book_lines(copied_root, "afterword.md")
-            section, section_line = next(
-                (number, line)
-                for number, line in enumerate(afterword, start=1)
-                if line.startswith("## ") and "{.unnumbered}" in line
-            )
-            title = section_line.removeprefix("## ").replace(" {.unnumbered}", "")
             lines = self.chapter_lines(copied_root)
-            lines += [
-                "",
-                "###   " + "   ".join(title.split(" ")),
-                "",
-                f"Раздел: `references/source-book/afterword.md:{section}`.",
-            ]
+            _, title, start, _ = self.entry_with_subsections(lines)
+            book_path = copied_root / SOURCE_BOOK_DIRECTORY / "chapter7.md"
+            book = book_path.read_text(encoding="utf-8").splitlines(keepends=True)
+            book[start - 1] = book[start - 1].rstrip("\n") + " {.unnumbered}\n"
+            book_path.write_text("".join(book), encoding="utf-8")
+            heading = lines.index(f"## {title}")
+            lines[heading] = "##   " + "   ".join(title.split(" "))
             self.write_chapter(copied_root, lines)
             build_lock(copied_root)
 

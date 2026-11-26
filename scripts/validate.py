@@ -995,13 +995,12 @@ def section_title_errors(
     prefix: str,
     entry_title: str,
     match: re.Match[str],
-    summary_source: str | None,
     line_cache: dict[Path, list[str]],
 ) -> list[str]:
     """Сверить заголовок записи с заголовком книги по первой ссылке «Раздел».
 
-    ``summary_source`` — файл книги из строки «Источник» шапки конспекта;
-    «Вступление главы» обязано ссылаться ровно на заголовок этого файла.
+    Что ссылка ведёт в файл книги из строки «Источник», проверяет вызывающий
+    код; «Вступление главы» обязано ссылаться ровно на заголовок этого файла.
     """
     book = read_book(root, match.group("path"), line_cache)
     if book is None:
@@ -1014,19 +1013,13 @@ def section_title_errors(
     if heading is None:
         return [f"{prefix} {anchor} is not a heading"]
     if entry_title == CHAPTER_INTRO_TITLE:
-        # Без строки «Источник» (о ней отдельная ошибка) файл главы — тот,
-        # на который ведёт ссылка.
-        chapter_path = summary_source or match.group("path")
-        chapter_book = read_book(root, chapter_path, line_cache)
-        if chapter_book is None:
-            return []
-        chapter_heading = chapter_heading_line(chapter_book)
-        if chapter_path == match.group("path") and start == chapter_heading:
+        chapter_heading = chapter_heading_line(book)
+        if start == chapter_heading:
             return []
         return [
             (
                 f'{prefix} entry "{CHAPTER_INTRO_TITLE}" must point at the chapter '
-                f"heading {chapter_path}:{chapter_heading}, "
+                f"heading {match.group('path')}:{chapter_heading}, "
                 f'{anchor} is "{book[start - 1]}"'
             )
         ]
@@ -1095,10 +1088,17 @@ def validate_section_titles(root: Path, errors: list[str]) -> None:
                     f"{prefix} no entry heading (## or ###) above the section line"
                 )
                 continue
-            errors.extend(
-                section_title_errors(
-                    root, prefix, entries[-1][1], match, summary_source, line_cache
+            # Конспект пересказывает один файл книги — тот, что в «Источник».
+            if summary_source is not None and match.group("path") != summary_source:
+                errors.append(
+                    "section line points outside the summary's book file: "
+                    f"{relative_path}:{number}: "
+                    f"{match.group('path')}:{match.group('start')} "
+                    f"is not in {summary_source}"
                 )
+                continue
+            errors.extend(
+                section_title_errors(root, prefix, entries[-1][1], match, line_cache)
             )
 
         for number, title, has_section in entries:
