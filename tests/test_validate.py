@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import re
 import unittest
-from itertools import takewhile
 from pathlib import Path
 
 from repository_fixture import (
@@ -11,7 +10,6 @@ from repository_fixture import (
     BOOK_PINS,
     FIXTURE_CHAPTER,
     FIXTURE_PLAYBOOK,
-    FIXTURE_SKILL,
     LOCK_PATH,
     PLUGIN_DIRECTORY,
     ROOT,
@@ -19,13 +17,11 @@ from repository_fixture import (
     SOURCE_BOOK_DIRECTORY,
     build_lock,
     fixture_repository,
-    repository_copy,
     run_validator,
 )
 from source_anchors import anchor_kind
-from validate import ENTRY_HEADING, SOURCE_LINE, chapter_heading_line
+from validate import chapter_heading_line
 
-CHAPTERS_DIRECTORY = SKILL_DIRECTORY / "references" / "chapters"
 PLAYBOOK_KEY = "references/playbooks/fixture-playbook.md"
 TEMPLATE_KEY = "references/templates/fixture-template.md"
 
@@ -72,155 +68,11 @@ def first_code_line(lines: list[str], prefix: str) -> int:
     )
 
 
-# Файлы скилла, ещё не переписанные под издание 3.1: они ссылаются на строки
-# издания 2.0. Инструкция — в is_pending_content_error. После этапа 3 список
-# пуст: прежнее содержимое переписано или удалено. Механизм остаётся до
-# этапа 5, пока репозиторий не проходит валидацию без набора v4.
-PENDING_FILES: frozenset[str] = frozenset()
-# Путь файла скилла в тексте ошибки: конспект, «referenced in» и т. п.
-SKILL_FILE = re.compile(re.escape(f"{SKILL_DIRECTORY}/") + r"[^\s:;)]+")
-
-
-def is_pending_content_error(
-    error: str, pending: frozenset[str] = PENDING_FILES
-) -> bool:
-    """Ошибка файла скилла, который ещё не переписан под издание 3.1.
-
-    Выпуск 0.9.0 переписывает содержимое скилла по этапам, и до конца работ
-    репозиторий целиком валидацию не проходит. Ошибка ожидаема, только если все
-    файлы скилла, которые она называет, есть в pending; отдельно ожидаемо
-    отсутствие набора сценариев v4 до этапа 5.
-
-    Этап, который переписал или удалил файл, убирает его из PENDING_FILES.
-    Когда список опустеет и набор v4 появится, снять expectedFailure с
-    test_repository_validates_offline и удалить PENDING_FILES, эту функцию и
-    test_repository_fails_only_on_content_pending_rewrite: unittest напомнит
-    об этом неожиданным успехом.
-    """
-    if error == f"missing required file: {ACTIVE_BENCHMARK}":
-        return True
-    files = SKILL_FILE.findall(error)
-    return bool(files) and all(path in pending for path in files)
-
-
-def pending_files_with_source_line(
-    root: Path, pending: frozenset[str] = PENDING_FILES
-) -> list[str]:
-    """Конспекты из списка pending, в шапке которых уже есть строка «Источник».
-
-    По этой строке валидатор узнаёт конспект нового формата, у старых
-    конспектов её нет. Шапка — строки до первой записи, как в валидаторе: в
-    теле старой шпаргалки строки «Источник: …» тоже встречаются.
-    """
-    found = []
-    for path in sorted(pending):
-        if not path.startswith(f"{CHAPTERS_DIRECTORY}/") or not (root / path).is_file():
-            continue
-        lines = (root / path).read_text(encoding="utf-8").splitlines()
-        header = takewhile(lambda line: not ENTRY_HEADING.match(line), lines)
-        if any(SOURCE_LINE.match(line) for line in header):
-            found.append(path)
-    return found
-
-
-class PendingContentFilterTests(unittest.TestCase):
-    """Фильтр ожидаемых ошибок пропускает только файлы из списка pending."""
-
-    # PENDING_FILES после этапа 3 пуст, поэтому фильтр проверяется на своём
-    # списке из одного условного файла.
-    PENDING_FILE = f"{SKILL_DIRECTORY}/references/pending-example.md"
-    PENDING = frozenset({PENDING_FILE})
-    NEW_PLAYBOOK = f"{SKILL_DIRECTORY}/references/playbooks/context-design.md"
-
-    def test_passes_errors_of_files_pending_rewrite(self) -> None:
-        for error in (
-            (
-                f"quote not found in anchor section: {self.PENDING_FILE} -> "
-                "references/source-book/chapter1.md:13"
-            ),
-            (
-                "anchor is not a heading: chapter1.md:15 "
-                f"(referenced in {self.PENDING_FILE}); point at a section heading"
-            ),
-            (
-                "source anchor out of range: references/source-book/chapter7.md:904 "
-                f"(file has 887 lines; referenced in {self.PENDING_FILE})"
-            ),
-            f"section title mismatch: {self.PENDING_FILE}:12: entry",
-            f"missing required file: {ACTIVE_BENCHMARK}",
-        ):
-            with self.subTest(error=error):
-                self.assertTrue(is_pending_content_error(error, self.PENDING))
-
-    def test_rejects_errors_of_rewritten_or_new_files(self) -> None:
-        new_chapter = f"{SKILL_DIRECTORY}/references/chapters/ch00-preface.md"
-        for error in (
-            (
-                f"quote not found in anchor section: {new_chapter} -> "
-                "references/source-book/introduction.md:3"
-            ),
-            (
-                "anchor is not a heading: chapter1.md:15 "
-                f"(referenced in {self.NEW_PLAYBOOK}); point at a section heading"
-            ),
-            (
-                "source anchor out of range: references/source-book/chapter7.md:904 "
-                f"(file has 887 lines; referenced in {self.NEW_PLAYBOOK})"
-            ),
-            "invalid JSON in plugins/developing-ai-agents/evals/benchmark-v4.json",
-            "missing required file: README.md",
-        ):
-            with self.subTest(error=error):
-                self.assertFalse(is_pending_content_error(error, self.PENDING))
-
-    def test_pending_files_exist(self) -> None:
-        # Удалённый или переименованный файл убирают из списка вместе с ним.
-        missing = sorted(path for path in PENDING_FILES if not (ROOT / path).is_file())
-
-        self.assertEqual([], missing)
-
-    def test_pending_files_are_not_rewritten_summaries(self) -> None:
-        # Конспект в новом формате начинается со строки «Источник»; у старых
-        # её нет. Переписанный конспект, забытый в списке, тест называет.
-        self.assertEqual([], pending_files_with_source_line(ROOT))
-
-    def test_detects_rewritten_summary_left_on_the_list(self) -> None:
-        # Список задан явно: конспекты по одному уходят из PENDING_FILES, и
-        # проверка не должна зависеть от того, какие ещё не переписаны.
-        old_summary = f"{SKILL_DIRECTORY}/references/chapters/ch07-evaluation.md"
-        pending = PENDING_FILES | {old_summary}
-        with repository_copy() as copied_root:
-            (copied_root / old_summary).write_text(
-                (
-                    FIXTURE_SKILL / FIXTURE_CHAPTER.relative_to(SKILL_DIRECTORY)
-                ).read_text(encoding="utf-8"),
-                encoding="utf-8",
-            )
-
-            found = pending_files_with_source_line(copied_root, pending)
-
-        self.assertEqual([old_summary], found)
-
-
 class ValidateRepositoryTests(unittest.TestCase):
-    @unittest.expectedFailure
     def test_repository_validates_offline(self) -> None:
         result = run_validator(ROOT)
 
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-
-    def test_repository_fails_only_on_content_pending_rewrite(self) -> None:
-        result = run_validator(ROOT)
-        errors = [
-            line.removeprefix("ERROR: ")
-            for line in result.stdout.splitlines()
-            if line.startswith("ERROR: ")
-        ]
-
-        unexpected = [error for error in errors if not is_pending_content_error(error)]
-
-        self.assertNotEqual([], errors, "repository validates: drop this test")
-        self.assertEqual([], unexpected)
 
     def test_fixture_repository_validates(self) -> None:
         with fixture_repository() as copied_root:
