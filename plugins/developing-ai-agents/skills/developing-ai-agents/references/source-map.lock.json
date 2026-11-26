@@ -1566,40 +1566,35 @@
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
     },
-    "chapter9.md:107": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter9.md:122": {
+      "line_sha256": "6bc4229ffcf671b29ec2a3ada4d096116bb5ba0ed900fe29922eb172fd32ceb0",
+      "line_text": "### Превращение опыта в инструкции",
+      "kind": "heading"
     },
-    "chapter9.md:113": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter9.md:119": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter9.md:131": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
-    },
-    "chapter9.md:135": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter9.md:134": {
+      "line_sha256": "8415f909db5a7114c7562c2c01388d2d26ab2a7944b679196cb57c7aed531fc8",
+      "line_text": "#### Пример 1. Чёткие границы передачи человеку и использования инструментов",
+      "kind": "heading"
     },
     "chapter9.md:145": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
+    "chapter9.md:162": {
+      "line_sha256": "10640ee019da0beadf3baa9e664090c8314ab7894f93064e6cb79501b7bbeddb",
+      "line_text": "#### Пример 2. Улучшение Skill уточнения требований на основе пользовательской обратной связи",
+      "kind": "heading"
+    },
     "chapter9.md:177": {
       "line_sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "line_text": ">",
       "kind": "inline"
+    },
+    "chapter9.md:188": {
+      "line_sha256": "cc0e1e176820b735ae47ee60289cacabdf94f3038094d2f5ddc1dc35e570a7cf",
+      "line_text": "### Превращение опыта в программу",
+      "kind": "heading"
     },
     "chapter9.md:21": {
       "line_sha256": "7ceb7db430c717913782ba65afe16b2e524d1540ad03ad5f1d06a554cd2aad99",
@@ -1611,20 +1606,30 @@
       "line_text": "",
       "kind": "inline"
     },
-    "chapter9.md:252": {
-      "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "line_text": "",
-      "kind": "inline"
+    "chapter9.md:241": {
+      "line_sha256": "d9cc66e35728518a5227b36aecc49f425c8cf846295c939dcd86059967fd8ba3",
+      "line_text": "#### Пример: модульные обновления DeepSeek Harness",
+      "kind": "heading"
     },
     "chapter9.md:262": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
+    "chapter9.md:263": {
+      "line_sha256": "ca91d1bf1e936f48341f357185b72cdcf9b361767ea17b6f53381af690b720b3",
+      "line_text": "### Преобразование опыта в параметры",
+      "kind": "heading"
+    },
     "chapter9.md:270": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
+    },
+    "chapter9.md:273": {
+      "line_sha256": "3d221839fa5320d835da050602c9178236d6d09ff104e4c0125ac2610184bc16",
+      "line_text": "### От обновления результата к оптимизации метода обновления",
+      "kind": "heading"
     },
     "chapter9.md:3": {
       "line_sha256": "8e79dcb68cd832931b6d24d098964972e26cf61ac80869a2b64017a25a89dc84",
@@ -1636,6 +1641,11 @@
       "line_text": "",
       "kind": "inline"
     },
+    "chapter9.md:311": {
+      "line_sha256": "4c2568ea5cb8b11f9f86ac8944a7dfe50c1f11888464ca8656c52d22163cfd60",
+      "line_text": "## Построение замкнутого цикла непрерывного развития для долгосрочной работы",
+      "kind": "heading"
+    },
     "chapter9.md:343": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
@@ -1646,20 +1656,55 @@
       "line_text": "> В этом эксперименте для каждого из трёх вариантов памяти выполнялись запуски с тремя начальными значениями генератора случайных чисел, в каждом из которых последовательно решалось 14 задач, — всего ",
       "kind": "inline"
     },
+    "chapter9.md:358": {
+      "line_sha256": "bbb8bcea90bff91e7086d5add2b5fcadff36ae445c6b8f5e7afcf2866cddb969",
+      "line_text": "### Доказательства и оценка в открытых задачах",
+      "kind": "heading"
+    },
     "chapter9.md:366": {
       "line_sha256": "1ec1a188578d12b5e2ff67d5f96d776598f68e33cf76f2a8c9bcbbbf3a59dc26",
       "line_text": "- **Связывать выводы с источниками.** Раздельно фиксировать доказательства для цитат, чисел, методов и умозаключений. В ScientistOne архитектура Chain-of-Evidence связывает утверждения с проверяемыми ",
       "kind": "inline"
+    },
+    "chapter9.md:377": {
+      "line_sha256": "2bcbc9d54076ab138a1cd54a034092c8e0effb4b856d64cba4f53d3da1be55fd",
+      "line_text": "### Границы безопасности непрерывной эволюции",
+      "kind": "heading"
+    },
+    "chapter9.md:387": {
+      "line_sha256": "fdf93176da5b65680632b7f2bc969f20b0c8dd453992d3361b72adbc7e4916ff",
+      "line_text": "### Обучение во сне: консолидация, забывание и поддержание актуальности возможностей",
+      "kind": "heading"
+    },
+    "chapter9.md:440": {
+      "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
+      "line_text": "## Итоги главы",
+      "kind": "heading"
+    },
+    "chapter9.md:450": {
+      "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
+      "line_text": "## Вопросы для размышления",
+      "kind": "heading"
     },
     "chapter9.md:58": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
     },
+    "chapter9.md:65": {
+      "line_sha256": "2b7ef57bc9b06c39ffe56dbad08489968d8553049196bdd7076d9674601b9374",
+      "line_text": "## Четыре способа непрерывной эволюции AI-агента",
+      "kind": "heading"
+    },
     "chapter9.md:77": {
       "line_sha256": "d90c5dce06c4771ed64095d984c16639726feb97635a10103ba834c1d7fd3633",
       "line_text": "| База знаний об опыте | Факты, опыт, исключения и источники | Быстро обновляется, обеспечивает прослеживаемость и поиск по требованию | Качество поиска, условия применимости и способность модели прав",
       "kind": "inline"
+    },
+    "chapter9.md:84": {
+      "line_sha256": "1d01177ab99faecc32dc5982414d3bfa30ee252e76d1bc760db639f98b4f7508",
+      "line_text": "### Преобразование опыта в знания",
+      "kind": "heading"
     },
     "chapter9.md:99": {
       "line_sha256": "ab3925bc660036c7bf00e11939102d82421c7e974df52b6886f4f208309b2b60",
@@ -1880,6 +1925,11 @@
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "line_text": "",
       "kind": "inline"
+    },
+    "reference-answers.md:395": {
+      "line_sha256": "ab4a6e32efe09507ed057ff9ccd6da492b473e66dcf3de146382a5b9e1a59107",
+      "line_text": "## Глава 9. Непрерывная эволюция AI-агента {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:398": {
       "line_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
