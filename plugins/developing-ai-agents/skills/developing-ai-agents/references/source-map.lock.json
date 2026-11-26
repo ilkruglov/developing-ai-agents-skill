@@ -1611,9 +1611,19 @@
       "line_text": "2. Сформировать анализ каждого запуска, записав тип задачи, необходимые способности, фактическую стратегию, ошибки и исключения.",
       "kind": "inline"
     },
+    "introduction.md:105": {
+      "line_sha256": "1abc9e7ba2fac44590fa6056af198159c98f4c0bb7190935eaa8efff6c42ca01",
+      "line_text": "## Благодарности {.unnumbered}",
+      "kind": "heading"
+    },
     "introduction.md:3": {
       "line_sha256": "f9fe031d34328fdf40eb6dc923bbac4cce63b6571eeb1722f0b8febcb012283c",
       "line_text": "# Предисловие {.unnumbered}",
+      "kind": "heading"
+    },
+    "introduction.md:31": {
+      "line_sha256": "4058ebe7bcd29cc3074c30040a84796d21ab2323a3638d6faa32fbef2a8e6350",
+      "line_text": "## Миссия этой книги {.unnumbered}",
       "kind": "heading"
     },
     "introduction.md:39": {
@@ -1621,10 +1631,25 @@
       "line_text": "Читатели, знакомые с обучением с подкреплением (Reinforcement Learning, RL), могут также осмыслить это разделение через политику, наблюдения и действия. LLM выбирает следующий шаг на основе контекста,",
       "kind": "inline"
     },
+    "introduction.md:47": {
+      "line_sha256": "55ac0df2670f404b3bd2e64c0b028dd631736ea6ac63ec42ce5b51affb00b206",
+      "line_text": "## Структура книги {.unnumbered}",
+      "kind": "heading"
+    },
     "introduction.md:56": {
       "line_sha256": "4610cfcb737e43e3e0d4f8284dc90159fd872ce06342c19513dccb2b788a7dc4",
       "line_text": "- **Глава 4 (Инструменты)** рассматривает, как агент получает наблюдения, выполняет действия и запрашивает совместную работу. Классификация инструментов, проектирование интерфейсов, MCP и управление в",
       "kind": "inline"
+    },
+    "introduction.md:64": {
+      "line_sha256": "572bfeb035c712db2cf7f6dc5a5a5439083c156a45f4c050cccfb4eec7a8ff2b",
+      "line_text": "## Как читать эту книгу {.unnumbered}",
+      "kind": "heading"
+    },
+    "introduction.md:84": {
+      "line_sha256": "22bd8b7b10847d084361d4bb9ccb7bf7f735551d6e1f89325600d0bc90936e62",
+      "line_text": "## Предварительные знания {.unnumbered}",
+      "kind": "heading"
     },
     "reference-answers.md:103": {
       "line_sha256": "0de93fe510d552a04f26df2f7eb529bccafcab4ce9ba9085f9da81fdf8a66ae3",
