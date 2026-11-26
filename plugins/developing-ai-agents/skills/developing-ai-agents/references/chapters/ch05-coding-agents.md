@@ -312,7 +312,7 @@
 
 ## Связи
 
-- Агент = модель + Harness, пять функций Harness, три уровня защиты, парадигма «предлагающий — проверяющий» — `references/chapters/ch01-agent-foundations.md`.
+- Агент = модель + Harness, пять функций Harness, три уровня защиты, схема с предлагающим и проверяющим — `references/chapters/ch01-agent-foundations.md`.
 - Строка состояния, стабильный префикс, удалённая совместная работа — `references/chapters/ch02-context-engineering.md`.
 - Перекрёстный кодировщик и гибридный поиск — `references/chapters/ch03-memory-and-knowledge.md`.
 - Точность параметров, обрезка длинного вывода, идемпотентность, Sidecar, стоимость песочницы — `references/chapters/ch04-tools.md`.
