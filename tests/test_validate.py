@@ -68,7 +68,6 @@ PENDING_FILES = frozenset(
         "references/chapters/ch07-evaluation.md",
         "references/chapters/ch08-post-training.md",
         "references/chapters/ch09-continual-evolution.md",
-        "references/chapters/ch11-afterword.md",
         "references/chapters/ch12-reference-answers.md",
         "references/playbooks/build-evals.md",
         "references/playbooks/design-agent.md",
