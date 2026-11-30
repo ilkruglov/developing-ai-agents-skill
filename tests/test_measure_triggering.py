@@ -250,22 +250,62 @@ def results_for(positive_hits: int, negative_hits: int) -> list[dict[str, object
     return results
 
 
+FULL = (25, 25)
+
+
 class SummaryTests(unittest.TestCase):
+    def test_run_short_of_the_set_fails_gate_as_partial(self) -> None:
+        positives_only = results_for(25, 0)[:25]
+
+        summary = mt.summarize(
+            positives_only, min_positive=23, max_negative=1, set_sizes=FULL
+        )
+
+        self.assertEqual({"triggered": 25, "total": 25}, summary["positive"])
+        self.assertEqual({"triggered": 0, "total": 0}, summary["negative"])
+        self.assertIs(False, summary["gate_passed"])
+        self.assertTrue(any("partial run" in f for f in summary["gate_failures"]))
+
+    def test_filtered_run_never_passes_gate(self) -> None:
+        summary = mt.summarize(
+            results_for(25, 0),
+            min_positive=23,
+            max_negative=1,
+            set_sizes=FULL,
+            filtered=True,
+        )
+
+        self.assertIs(False, summary["gate_passed"])
+        self.assertTrue(any("partial run" in f for f in summary["gate_failures"]))
+
+    def test_passed_gate_has_no_failures(self) -> None:
+        summary = mt.summarize(
+            results_for(25, 0), min_positive=23, max_negative=1, set_sizes=FULL
+        )
+
+        self.assertEqual([], summary["gate_failures"])
+
     def test_gate_passes_at_threshold(self) -> None:
-        summary = mt.summarize(results_for(23, 1), min_positive=23, max_negative=1)
+        summary = mt.summarize(
+            results_for(23, 1), min_positive=23, max_negative=1, set_sizes=FULL
+        )
 
         self.assertEqual({"triggered": 23, "total": 25}, summary["positive"])
         self.assertEqual({"triggered": 1, "total": 25}, summary["negative"])
         self.assertIs(True, summary["gate_passed"])
 
     def test_too_few_positive_fails_gate(self) -> None:
-        summary = mt.summarize(results_for(22, 0), min_positive=23, max_negative=1)
+        summary = mt.summarize(
+            results_for(22, 0), min_positive=23, max_negative=1, set_sizes=FULL
+        )
 
         self.assertIs(False, summary["gate_passed"])
         self.assertEqual(3, len(summary["misses"]))
 
     def test_too_many_negative_fails_gate(self) -> None:
-        summary = mt.summarize(results_for(25, 2), min_positive=23, max_negative=1)
+        summary = mt.summarize(
+            results_for(25, 2), min_positive=23, max_negative=1, set_sizes=FULL
+        )
 
         self.assertIs(False, summary["gate_passed"])
         self.assertEqual(["n0", "n1"], summary["false_triggers"])
@@ -274,7 +314,7 @@ class SummaryTests(unittest.TestCase):
         results = results_for(25, 0)
         results[-1] = mt.query_result(query("n24", False), [[failed_attempt()] * 3])
 
-        summary = mt.summarize(results, min_positive=23, max_negative=1)
+        summary = mt.summarize(results, min_positive=23, max_negative=1, set_sizes=FULL)
 
         self.assertEqual(["n24"], summary["incomplete"])
         self.assertEqual(3, summary["failed_attempts"])
@@ -597,6 +637,50 @@ class MainTests(unittest.TestCase):
         self.assertTrue(all(cwd.parent == self.base for cwd in directories))
         self.assertTrue(all("CLAUDECODE" not in env for _, _, env in runs))
         self.assertEqual([], list(self.base.iterdir()))
+
+    def write_full_set(self) -> FakeClaude:
+        queries = []
+        triggers: dict[str, bool] = {}
+        for kind, should in (("p", True), ("n", False)):
+            for index in range(25):
+                text = f"{kind}{index} запрос"
+                triggers[text] = should
+                queries.append(
+                    {
+                        "id": f"{kind}{index:02d}",
+                        "query": text,
+                        "should_trigger": should,
+                        "reason": "r",
+                        "borderline": False,
+                        "group": "g",
+                    }
+                )
+        self.eval_set.write_text(json.dumps({"queries": queries}), encoding="utf-8")
+        return FakeClaude(triggers)
+
+    def test_limited_run_fails_gate_as_partial(self) -> None:
+        fake = self.write_full_set()
+
+        code, payload = self.run_main(
+            fake, "--limit", "25", "--min-positive", "23", "--max-negative", "1"
+        )
+
+        self.assertEqual(1, code)
+        summary = payload["summary"]
+        self.assertEqual({"triggered": 25, "total": 25}, summary["positive"])
+        self.assertEqual({"triggered": 0, "total": 0}, summary["negative"])
+        self.assertIs(False, summary["gate_passed"])
+        self.assertTrue(any("partial run" in f for f in summary["gate_failures"]))
+
+    def test_full_run_of_the_same_set_passes(self) -> None:
+        fake = self.write_full_set()
+
+        code, payload = self.run_main(
+            fake, "--min-positive", "23", "--max-negative", "1"
+        )
+
+        self.assertEqual(0, code)
+        self.assertIs(True, payload["summary"]["gate_passed"])
 
     def test_gate_failure_gives_exit_code_one(self) -> None:
         fake = FakeClaude({"нужный": False, "лишний": False})

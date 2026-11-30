@@ -342,13 +342,37 @@ def query_result(query: Query, slots: list[list[Attempt]]) -> dict[str, Any]:
 
 
 def summarize(
-    results: Sequence[Mapping[str, Any]], min_positive: int, max_negative: int
+    results: Sequence[Mapping[str, Any]],
+    min_positive: int,
+    max_negative: int,
+    *,
+    set_sizes: tuple[int, int],
+    filtered: bool = False,
 ) -> dict[str, Any]:
+    """Свести исходы; set_sizes — число нужных и лишних запросов во всём наборе.
+
+    Гейт проходит только полный прогон набора: иначе, например, `--limit 25`
+    на наборе, где сначала идут 25 нужных, даёт 25/25 и 0/0 лишних.
+    """
     positive = [r for r in results if r["should_trigger"]]
     negative = [r for r in results if not r["should_trigger"]]
     positive_hits = sum(1 for r in positive if r["triggered"] is True)
     negative_hits = sum(1 for r in negative if r["triggered"] is True)
     incomplete = [r["id"] for r in results if not r["complete"]]
+    failures: list[str] = []
+    if filtered:
+        failures.append("partial run: набор отфильтрован --ids или --limit")
+    if (len(positive), len(negative)) != set_sizes:
+        failures.append(
+            f"partial run: прогнано {len(positive)}/{len(negative)} запросов,"
+            f" в наборе {set_sizes[0]}/{set_sizes[1]}"
+        )
+    if incomplete:
+        failures.append(f"без успешного запуска: {', '.join(incomplete)}")
+    if positive_hits < min_positive:
+        failures.append(f"нужные {positive_hits} < {min_positive}")
+    if negative_hits > max_negative:
+        failures.append(f"лишние {negative_hits} > {max_negative}")
     leftover_dirs = [
         attempt["workdir_kept"]
         for r in results
@@ -369,9 +393,9 @@ def summarize(
         "leftover_dirs": leftover_dirs,
         "min_positive": min_positive,
         "max_negative": max_negative,
-        "gate_passed": not incomplete
-        and positive_hits >= min_positive
-        and negative_hits <= max_negative,
+        "set_sizes": list(set_sizes),
+        "gate_failures": failures,
+        "gate_passed": not failures,
     }
 
 
@@ -531,6 +555,11 @@ def main(
     except (EvalSetError, NotNeutralError) as error:
         print(error, file=sys.stderr)
         return 2
+    set_sizes = (
+        sum(1 for q in queries if q.should_trigger),
+        sum(1 for q in queries if not q.should_trigger),
+    )
+    filtered = bool(arguments.ids or arguments.limit)
     if arguments.ids:
         wanted = set(arguments.ids.split(","))
         queries = [q for q in queries if q.id in wanted]
@@ -583,7 +612,13 @@ def main(
     for (query, _), slot in zip(tasks, slots, strict=True):
         by_query[query.id].append(slot)
     results = [query_result(q, by_query[q.id]) for q in queries]
-    summary = summarize(results, arguments.min_positive, arguments.max_negative)
+    summary = summarize(
+        results,
+        arguments.min_positive,
+        arguments.max_negative,
+        set_sizes=set_sizes,
+        filtered=filtered,
+    )
     models = sorted(
         {
             attempt.model
@@ -627,8 +662,6 @@ def main(
     print(f"нужные: {summary['positive']['triggered']}/{summary['positive']['total']}")
     print(f"лишние: {summary['negative']['triggered']}/{summary['negative']['total']}")
     print(f"сбои запусков: {summary['failed_attempts']}")
-    if summary["incomplete"]:
-        print(f"без успешного запуска: {', '.join(summary['incomplete'])}")
     for result in results:
         if result["pass"] is False:
             mark = "пропуск" if result["should_trigger"] else "ложное"
@@ -636,6 +669,8 @@ def main(
                 f"  [{mark}] {result['id']} {result['outcomes']}: {result['query'][:90]}"
             )
     print(f"гейт: {'пройден' if summary['gate_passed'] else 'НЕ пройден'}")
+    for failure in summary["gate_failures"]:
+        print(f"  {failure}")
     return 0 if summary["gate_passed"] else 1
 
 
