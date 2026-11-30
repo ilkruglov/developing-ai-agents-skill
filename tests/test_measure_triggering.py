@@ -150,6 +150,29 @@ class InspectRunTests(unittest.TestCase):
         self.assertFalse(attempt.ok)
         self.assertIn("timeout", attempt.error or "")
 
+    def test_nonzero_exit_reports_result_text(self) -> None:
+        result = {
+            "type": "result",
+            "subtype": "success",
+            "is_error": True,
+            "result": "You've hit your weekly limit · resets Nov 29",
+        }
+
+        attempt = inspect(1, init_event(EXPECTED), result)
+
+        self.assertEqual(
+            "exit code 1: You've hit your weekly limit · resets Nov 29", attempt.error
+        )
+
+    def test_timeout_keeps_what_the_partial_output_shows(self) -> None:
+        partial = stream(init_event(EXPECTED), skill_event(CANDIDATE))
+
+        attempt = mt.inspect_run(None, partial, EXPECTED)
+
+        self.assertFalse(attempt.ok)
+        self.assertEqual([CANDIDATE], attempt.skills)
+        self.assertEqual("claude-test", attempt.model)
+
     def test_garbage_lines_are_skipped(self) -> None:
         text = "not json\n" + stream(init_event(EXPECTED), RESULT_OK)
 
@@ -208,6 +231,18 @@ class SkillListTests(unittest.TestCase):
 
         self.assertTrue(attempt.ok)
         self.assertEqual(["dataviz", "run"], attempt.unnamespaced_skills)
+
+
+class RunSubprocessTests(unittest.TestCase):
+    def test_timeout_returns_decoded_partial_output(self) -> None:
+        script = "import time; print('partial', flush=True); time.sleep(30)"
+
+        completed = mt.run_subprocess(
+            [sys.executable, "-c", script], Path.cwd(), {}, timeout=2
+        )
+
+        self.assertIsNone(completed.returncode)
+        self.assertEqual("partial\n", completed.stdout)
 
 
 class SlotTests(unittest.TestCase):
@@ -782,6 +817,40 @@ class MainTests(unittest.TestCase):
 
         self.assertEqual(1, code)
         self.assertEqual(["p1"], payload["summary"]["incomplete"])
+
+    def test_launch_error_is_a_failed_attempt_not_a_crash(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False})
+
+        def runner(
+            command: Sequence[str], cwd: Path, env: Mapping[str, str], timeout: float
+        ) -> mt.Completed:
+            if list(command[:3]) == ["claude", "-p", "нужный"]:
+                raise FileNotFoundError(2, "No such file or directory", "claude")
+            return fake(command, cwd, env, timeout)
+
+        code, payload = self.run_main(runner)
+
+        self.assertEqual(1, code)
+        self.assertEqual(["p1"], payload["summary"]["incomplete"])
+        errors = [a["error"] for a in payload["results"][0]["attempts"][0]]
+        self.assertEqual(3, len(errors))
+        self.assertTrue(all("FileNotFoundError" in str(e) for e in errors))
+        self.assertIs(True, payload["results"][1]["complete"])
+
+    def test_version_launch_error_does_not_stop_the_run(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False})
+
+        def runner(
+            command: Sequence[str], cwd: Path, env: Mapping[str, str], timeout: float
+        ) -> mt.Completed:
+            if list(command) == ["claude", "--version"]:
+                raise PermissionError(13, "Permission denied", "claude")
+            return fake(command, cwd, env, timeout)
+
+        code, payload = self.run_main(runner)
+
+        self.assertEqual(0, code)
+        self.assertIn("PermissionError", payload["meta"]["claude_version"])
 
     def test_leftover_files_are_recorded_and_kept(self) -> None:
         fake = FakeClaude({"нужный": True, "лишний": False}, leftover="notes.md")

@@ -166,9 +166,17 @@ def run_subprocess(
             timeout=timeout,
             check=False,
         )
-    except subprocess.TimeoutExpired:
-        return Completed(None, "", "")
+    except subprocess.TimeoutExpired as expired:
+        # Частичный вывод нужен для разбора: что модель успела сделать.
+        # В TimeoutExpired он приходит байтами даже при text=True.
+        return Completed(None, _decode(expired.stdout), _decode(expired.stderr))
     return Completed(result.returncode, result.stdout, result.stderr)
+
+
+def _decode(data: bytes | str | None) -> str:
+    if isinstance(data, bytes):
+        return data.decode("utf-8", errors="replace")
+    return data or ""
 
 
 def load_eval_set(path: Path) -> list[Query]:
@@ -306,6 +314,8 @@ def inspect_run(
         error = "timeout"
     elif returncode != 0:
         error = f"exit code {returncode}"
+        if result is not None and result.get("result"):
+            error += f": {str(result['result'])[:200]}"
     elif result is None:
         error = "нет события result"
     elif result.get("is_error") is not False or result.get("subtype") != "success":
@@ -514,8 +524,20 @@ def _attempt_once(
     workdir = Path(tempfile.mkdtemp(dir=base))
     command = build_command(query.query, list(plugins.values()), model)
     started = time.monotonic()
-    completed = runner(command, workdir, env, QUERY_TIMEOUT)
-    attempt = inspect_run(completed.returncode, completed.stdout, plugins)
+    try:
+        completed = runner(command, workdir, env, QUERY_TIMEOUT)
+    except OSError as error:
+        # Процесс не запустился: это сбой попытки, а не всего замера.
+        completed = Completed(None, "", "")
+        attempt = Attempt(
+            ok=False,
+            triggered=None,
+            skills=[],
+            exit_code=None,
+            error=f"запуск не удался: {type(error).__name__}: {error}",
+        )
+    else:
+        attempt = inspect_run(completed.returncode, completed.stdout, plugins)
     attempt.seconds = round(time.monotonic() - started, 1)
     if not attempt.ok and completed.stderr:
         attempt.error = f"{attempt.error}; stderr: {completed.stderr.strip()[:300]}"
@@ -616,7 +638,12 @@ def main(
                 plugin_root / "neighbor",
             )
         plugins = {SKILL_ID: candidate.path, NEIGHBOR_ID: neighbor.path}
-        version = runner(["claude", "--version"], arguments.workdir_base, env, 60.0)
+        try:
+            version = runner(
+                ["claude", "--version"], arguments.workdir_base, env, 60.0
+            ).stdout.strip()
+        except OSError as error:
+            version = f"неизвестна: {type(error).__name__}: {error}"
 
         tasks = [(q, slot) for q in queries for slot in range(runs_required(q))]
 
@@ -660,7 +687,7 @@ def main(
     meta = {
         "date_started": started,
         "date_finished": datetime.now(UTC).isoformat(timespec="seconds"),
-        "claude_version": version.stdout.strip(),
+        "claude_version": version,
         "script_sha256": SCRIPT_SHA256,
         "model_requested": arguments.model,
         "models_seen": models,
