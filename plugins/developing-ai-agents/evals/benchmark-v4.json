@@ -32,7 +32,8 @@
         "references/source-book/chapter5.md:430",
         "references/source-book/chapter7.md:729",
         "references/source-book/chapter10.md:25",
-        "references/source-book/chapter10.md:761"
+        "references/source-book/chapter10.md:761",
+        "references/source-book/reference-answers.md:429"
       ],
       "sources_2_0": [
         "chapter1.md:266",
@@ -421,6 +422,7 @@
         "references/source-book/chapter10.md:89",
         "references/source-book/chapter10.md:222",
         "references/source-book/chapter10.md:571",
+        "references/source-book/chapter10.md:577",
         "references/source-book/chapter10.md:761",
         "references/source-book/reference-answers.md:429"
       ],
@@ -907,6 +909,7 @@
         "references/source-book/introduction.md:3",
         "references/source-book/chapter1.md:324",
         "references/source-book/chapter7.md:406",
+        "references/source-book/chapter10.md:468",
         "references/source-book/chapter10.md:571"
       ]
     },
