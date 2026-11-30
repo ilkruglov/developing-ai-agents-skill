@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "book": {
-    "upstream_commit": "40f4ce5778e6cc93e3606c3079bf8cf13a0c4d04",
-    "translation_commit": "c492b1d164efff16bef1c36886c5380c8f2a69a7",
+    "upstream_commit": "b8cdc9c0470836bb1e78514baeb52d831597a6ef",
+    "translation_commit": "ff476269c24e5090f91341d755192af0197998a7",
     "translation_directory": "updates/v3.1/book"
   },
   "anchors": {
@@ -21,27 +21,32 @@
       "line_text": "## Совместная эволюция модели и AI-агента {.unnumbered}",
       "kind": "heading"
     },
-    "chapter1.md:130": {
+    "afterword.md:79": {
+      "line_sha256": "779c50acfa2a42a508ba382b87eef847e07d496e1bcb8a5ab8c0f6dde64b626c",
+      "line_text": "## Приложение: основные изменения в версии 3.0 {.unnumbered}",
+      "kind": "heading"
+    },
+    "chapter1.md:134": {
       "line_sha256": "386e366b483cad79ffe65ef4d6e9c98c5267b71209b8c99c425eb13a893df055",
       "line_text": "### LLM: мозг AI-агента",
       "kind": "heading"
     },
-    "chapter1.md:136": {
+    "chapter1.md:140": {
       "line_sha256": "20019d24780083b139b356beb13c15c7969e741e03e931d8cc7989db046a9602",
       "line_text": "#### Встроенные в модель вызовы инструментов",
       "kind": "heading"
     },
-    "chapter1.md:152": {
+    "chapter1.md:156": {
       "line_sha256": "996c7eef2ddbff3302ecfe879f7e725ae5b94baa42db0fe97f92644cb2888c35",
       "line_text": "#### Механизмы обучения агента: от адаптации к контексту до устойчивого обновления",
       "kind": "heading"
     },
-    "chapter1.md:166": {
+    "chapter1.md:170": {
       "line_sha256": "19dcf79cf49554f879f8f4345a9a525daaab558148853023e9ca7f48570f3189",
       "line_text": "### Контекст: текущее поле принятия решений AI-агента",
       "kind": "heading"
     },
-    "chapter1.md:198": {
+    "chapter1.md:202": {
       "line_sha256": "ca55743a5986c572da99459c1abff42311abbc9c220b220405dce4424c6ab4fd",
       "line_text": "### Цикл ReAct",
       "kind": "heading"
@@ -51,12 +56,12 @@
       "line_text": "# Введение в AI-агентов",
       "kind": "heading"
     },
-    "chapter1.md:320": {
+    "chapter1.md:324": {
       "line_sha256": "b0e5f21a5da778391a6de6021ee9d8970846090acd335a00aca21b2fe33c00c6",
       "line_text": "## Инженерия Harness: конкурентоспособность за пределами модели",
       "kind": "heading"
     },
-    "chapter1.md:395": {
+    "chapter1.md:399": {
       "line_sha256": "987627b491f49932acf56af89ab66ddca0a8c23dcaba73ff9c0baa4f9d8dad46",
       "line_text": "### От промпт-инжиниринга к графовому инжинирингу: расширение сферы инженерного внимания",
       "kind": "heading"
@@ -66,72 +71,72 @@
       "line_text": "### Пространство наблюдений и пространство действий: интерфейс между моделью и миром",
       "kind": "heading"
     },
-    "chapter1.md:417": {
+    "chapter1.md:421": {
       "line_sha256": "f286b872af9c268417ae6c3d7b15e6fd5c7baef313ba43f29318bdbb4f7f6d12",
       "line_text": "### Основные принципы построения эффективного AI-агента",
       "kind": "heading"
     },
-    "chapter1.md:437": {
+    "chapter1.md:441": {
       "line_sha256": "e7a96e15d86036b16f0716487669a081b6ee981b49e9953b15c6a0714955d7ff",
       "line_text": "### Как выбрать модель",
       "kind": "heading"
     },
-    "chapter1.md:455": {
+    "chapter1.md:459": {
       "line_sha256": "3213a81bcfa193e2ec0bb5d6e154200ada5bf2de5ba3a6684351338e5250f4c8",
       "line_text": "### Режимы оркестрации: рабочие процессы и автономность",
       "kind": "heading"
     },
-    "chapter1.md:463": {
+    "chapter1.md:467": {
       "line_sha256": "d8676a9a8f8bb84d95a96a1041c471b232df0c8cd1a418fa94e5bb69a18858ba",
       "line_text": "#### Режим рабочего процесса: предопределённая оркестрация",
       "kind": "heading"
     },
-    "chapter1.md:501": {
+    "chapter1.md:505": {
       "line_sha256": "db75691348ba9b18fdd30d391a7b7170494ebd71922f083f8d7d47f0c8e2c20e",
       "line_text": "#### Автономный AI-агент: динамическое принятие решений",
       "kind": "heading"
     },
-    "chapter1.md:513": {
+    "chapter1.md:517": {
       "line_sha256": "02fbf1fdf96a510ee0c5da8d0e9940d868d9daeb6533b9e8e061ba233d55e8cf",
       "line_text": "#### Выбор и сочетание двух режимов",
       "kind": "heading"
     },
-    "chapter1.md:547": {
+    "chapter1.md:551": {
       "line_sha256": "8a77b15f7288d0080aa608b7643158021746239ddd6ae7b7e616ec94d0b94aec",
       "line_text": "### Защитные барьеры и безопасность",
       "kind": "heading"
     },
-    "chapter1.md:553": {
+    "chapter1.md:557": {
       "line_sha256": "9d12b56847bbeec275539a0fb87a303f730124e2c4ce41ba3726e94b9eedd5ea",
       "line_text": "#### Типы защитных барьеров",
       "kind": "heading"
     },
-    "chapter1.md:576": {
+    "chapter1.md:580": {
       "line_sha256": "9901e698012c4fd72b99468d9ec7d283bcd69c8168343ef91b402e28c3de6eab",
       "line_text": "#### Участие человека",
       "kind": "heading"
     },
-    "chapter1.md:584": {
+    "chapter1.md:588": {
       "line_sha256": "cdc3ade78e52b17a91f428750c56f1b49a8afc675e79ddb9c518bb5df5429cdc",
       "line_text": "### Соответствие пяти функций Harness структуре книги",
       "kind": "heading"
     },
-    "chapter1.md:606": {
+    "chapter1.md:610": {
       "line_sha256": "4ba60646ae4bf8cc7741af8d18467202a1080554aaea5816870b1cb0dd0bd5fb",
       "line_text": "## Сквозные паттерны проектирования",
       "kind": "heading"
     },
-    "chapter1.md:620": {
+    "chapter1.md:624": {
       "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
       "line_text": "## Итоги главы",
       "kind": "heading"
     },
-    "chapter1.md:636": {
+    "chapter1.md:640": {
       "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
     },
-    "chapter1.md:83": {
+    "chapter1.md:87": {
       "line_sha256": "5501d36cb31690d64e1f6ec5589b524b27495e944c98be578237822cc8ddf083",
       "line_text": "### Инструменты: органы чувств, руки и ноги AI-агента",
       "kind": "heading"
@@ -141,59 +146,64 @@
       "line_text": "## Современный AI-агент = LLM + контекст + инструменты",
       "kind": "heading"
     },
-    "chapter10.md:117": {
-      "line_sha256": "0f3f5cfa23dda18400440d0c3a7d42a9402f2e433b61e03a5ad73e57fbee762d",
-      "line_text": "## Мультиагентное взаимодействие без общего контекста",
+    "chapter10.md:103": {
+      "line_sha256": "3c6d38e35c2863d2d39304db74227229cfb641b079d08eda272acde34494dab6",
+      "line_text": "### Несколько ролей с общим контекстом",
       "kind": "heading"
     },
-    "chapter10.md:13": {
-      "line_sha256": "1cba9cbf6d98d10746dea0d2591c63369aa4c3d33c594014686ebf1b953d9d17",
-      "line_text": "## Классификация взаимодействия нескольких AI-агентов",
+    "chapter10.md:130": {
+      "line_sha256": "242b67d3fc9dc4ebfac0514a3ece79c1bc5ff3c9b4b4a170b98733eec18fce59",
+      "line_text": "### Несколько агентов с независимыми контекстами",
       "kind": "heading"
     },
-    "chapter10.md:148": {
+    "chapter10.md:159": {
       "line_sha256": "eb5461c3e2bc327dc79ad17884b028afc1620aaaedf557677ca1594c163ca77d",
       "line_text": "### Файловая система с точки зрения AI-агента",
       "kind": "heading"
     },
-    "chapter10.md:17": {
-      "line_sha256": "557fa471a536897624e75712ef72088d25cb8680dd5187a63980f930f451d424",
-      "line_text": "### Аспект 1: общий ли контекст",
-      "kind": "heading"
-    },
-    "chapter10.md:179": {
+    "chapter10.md:190": {
       "line_sha256": "be4acb5e494c19bfeb00547da699f39964ec12bc9c456d0610e46f827b60cf65",
       "line_text": "### Коммуникация и управление между AI-агентами",
       "kind": "heading"
     },
-    "chapter10.md:211": {
-      "line_sha256": "ef707487c3b73f52a771e9807f66b37b0bb2ed2463c982d77df0e9387c4d9ffc",
-      "line_text": "### Одноранговое взаимодействие: взаимная проверка и итеративное улучшение",
+    "chapter10.md:212": {
+      "line_sha256": "c1ae3d88b9b110c96767d73b2be18470683472ec8c79641658e81cdb4a79e8ad",
+      "line_text": "## Модели взаимодействия агентов",
       "kind": "heading"
     },
-    "chapter10.md:217": {
-      "line_sha256": "243dcd2eae084c892356d1fea3226924454aaf60f2ee74c897da3dfa130f9d02",
-      "line_text": "#### Инженерия циклов",
+    "chapter10.md:216": {
+      "line_sha256": "3a0abe4dc8f26b810c6f7b368f8cfba0958d8c89fe57a8890188c178a6112c71",
+      "line_text": "### Одноранговая работа: многократная доработка одного результата",
       "kind": "heading"
     },
-    "chapter10.md:249": {
+    "chapter10.md:222": {
       "line_sha256": "0105dc7388d20898fecaa61c1d02bf4a6bee6311c179eb47f162d1493e3d38a9",
       "line_text": "#### Парадигма «предлагающий — проверяющий»",
       "kind": "heading"
     },
-    "chapter10.md:283": {
+    "chapter10.md:25": {
+      "line_sha256": "fab1067a3f283c5ff72ae84b79ad2dfa1ef0f13831fc1abff920d92f910f8b40",
+      "line_text": "### Когда несколько AI-агентов превосходят одного агента",
+      "kind": "heading"
+    },
+    "chapter10.md:261": {
       "line_sha256": "4b3182284c1a16b110a19c603607d60c2af959ed73697c0834ef98f04840d183",
       "line_text": "#### Дискуссионная модель",
       "kind": "heading"
     },
-    "chapter10.md:293": {
+    "chapter10.md:271": {
       "line_sha256": "914735e47f3eb8be5f1ef89d45d751a58b318f49102e0db253811abe9c0fcd93",
       "line_text": "#### Модель мозгового штурма",
       "kind": "heading"
     },
-    "chapter10.md:299": {
+    "chapter10.md:277": {
       "line_sha256": "35800336db41b54028350bd3b6c6d5b5ee4c5d62d35dbd86767bff7d7fc3f890",
       "line_text": "#### Модель экспертной группы",
+      "kind": "heading"
+    },
+    "chapter10.md:291": {
+      "line_sha256": "7b13982b74033df847d4cff1ab4dd8ddad0f731a6841c7a2f0d1670f79f61726",
+      "line_text": "### Модель управляющего: централизованное распределение и решения по нескольким задачам",
       "kind": "heading"
     },
     "chapter10.md:3": {
@@ -201,114 +211,159 @@
       "line_text": "# Совместная работа нескольких AI-агентов",
       "kind": "heading"
     },
-    "chapter10.md:309": {
-      "line_sha256": "c39ae77a83364732d49c1d44f919a089065a5dac5185cb7e49fc127da237d28f",
-      "line_text": "### Режим управляющего: централизованная координация",
+    "chapter10.md:362": {
+      "line_sha256": "d8d8daa6903a19537bfdc743b93912dcf20d926aafa651d3cab13b5f1fdace81",
+      "line_text": "#### Многоуровневое делегирование",
       "kind": "heading"
     },
-    "chapter10.md:35": {
-      "line_sha256": "e787512f6ec3da914edb6a3cc7f13118bba5dcc29c03641b821ffa7739825fa8",
-      "line_text": "### Аспект 2: топология взаимодействия",
+    "chapter10.md:370": {
+      "line_sha256": "2693f9b1085c58043f0d942c8a492c9bb2f640d4e7bee4dd2da2ef7b5c141500",
+      "line_text": "#### Два эксперимента с управляющим",
       "kind": "heading"
     },
-    "chapter10.md:457": {
+    "chapter10.md:424": {
       "line_sha256": "d39201b6b5b05b891346f262c7027882c626bb04984e7c8c65c466b037d7bd66",
       "line_text": "### Децентрализованный режим",
       "kind": "heading"
     },
-    "chapter10.md:47": {
-      "line_sha256": "88966f5fa4e379e770a881bd075fe64b0419a98d6267547fbfd95eeb7d8da8af",
-      "line_text": "## Когда несколько AI-агентов превосходят одного агента",
+    "chapter10.md:462": {
+      "line_sha256": "7210d8c5dc0f055fe23d4a9c88d293d5b4ba1368df9abac6ffe4cc635d2d1dde",
+      "line_text": "## Приёмка, отмена и восстановление работы",
       "kind": "heading"
     },
-    "chapter10.md:511": {
+    "chapter10.md:468": {
+      "line_sha256": "2a756af0814925e73306835b337c9604ab85e9cdf4a7d45d4b25b0836b169e5a",
+      "line_text": "### Инженерия циклов",
+      "kind": "heading"
+    },
+    "chapter10.md:49": {
+      "line_sha256": "6d920ba3b15dea1733493303404c30cebc519292ea4141f3c544ae0834f3a75c",
+      "line_text": "## От зависимостей между задачами к распределению ролей",
+      "kind": "heading"
+    },
+    "chapter10.md:500": {
+      "line_sha256": "663afb11c7a0a5239476916bbc39884e33d4058c154eb9e439295efc5a4d4c4c",
+      "line_text": "### Как завершать параллельные ветви",
+      "kind": "heading"
+    },
+    "chapter10.md:51": {
+      "line_sha256": "4e65f36df6994ba5466a70e85945f6f6218e458085db36a42e291a3c84ebdca1",
+      "line_text": "### Что приходится делать вместе",
+      "kind": "heading"
+    },
+    "chapter10.md:533": {
+      "line_sha256": "773584f5bd3fc4915cc66ce00137d751dad5ac1621cc1409cb661a143e66414e",
+      "line_text": "### Резерв на проверку и доработку",
+      "kind": "heading"
+    },
+    "chapter10.md:545": {
+      "line_sha256": "e1a9f3fdcd1b030f97da660a618f3d36818881f9c35307b89c1cdfd0f3916efe",
+      "line_text": "### Режимы отказа при взаимодействии нескольких AI-агентов",
+      "kind": "heading"
+    },
+    "chapter10.md:559": {
+      "line_sha256": "da9b52d7a289df50182f525b532e82831d37df3b3ea8b8a6b93d1a4a2d8616bc",
+      "line_text": "#### Режим отказа 1: конкурентные конфликты в общей файловой системе",
+      "kind": "heading"
+    },
+    "chapter10.md:571": {
+      "line_sha256": "e2bb5fa71ebd6137e6ac863b2efdb402ea4c66c4b93ad68bec303f9eb1ae99fb",
+      "line_text": "#### Режим отказа 2: каскадное усиление ошибок",
+      "kind": "heading"
+    },
+    "chapter10.md:577": {
+      "line_sha256": "db078765105d83899bf4dfc4dd0e607bdf56b94a76f5e11b4e8ba843633d96a6",
+      "line_text": "#### Режим отказа 3: однородная конвергенция",
+      "kind": "heading"
+    },
+    "chapter10.md:585": {
+      "line_sha256": "973680a0786f91b2c95b2f7de2e72b70a4ffd3d5e766dffc904ba1c0aeaadaab",
+      "line_text": "#### Режим отказа 4: споры об обязанностях и конфликт целей",
+      "kind": "heading"
+    },
+    "chapter10.md:59": {
+      "line_sha256": "c230d3214fd64d820259c09e56c70310542f4da34837c6d85564c18a652956b4",
+      "line_text": "### Роли, полномочия и уровни управления",
+      "kind": "heading"
+    },
+    "chapter10.md:593": {
+      "line_sha256": "9837af951c6236eadce1254cfa789828a6719ca1c9a68d698b4e74481f354749",
+      "line_text": "#### Режим отказа 5: неуправляемый цикл",
+      "kind": "heading"
+    },
+    "chapter10.md:605": {
+      "line_sha256": "c07fde0f8ebaf0284171923beb036c90b116a4557dd2d05dc037d0d30bd90e90",
+      "line_text": "#### Режим отказа 6: долг понимания и когнитивная капитуляция",
+      "kind": "heading"
+    },
+    "chapter10.md:613": {
+      "line_sha256": "b4f9d7b60df6281ce41c487560810c43dde552f78f358c5308fc9cd68174b197",
+      "line_text": "## От общего задания к собственным целям",
+      "kind": "heading"
+    },
+    "chapter10.md:617": {
       "line_sha256": "91678442559e3b213c1101ec6649b03bcd5fb265b90acd3b8a4c6f933198c24d",
       "line_text": "### Межорганизационное взаимодействие: протокол A2A",
       "kind": "heading"
     },
-    "chapter10.md:544": {
-      "line_sha256": "92f1e0b29aae572214a7eafca24f8be2827f6ce9221cd74c828509e7d92e0f96",
-      "line_text": "## Режимы отказа при взаимодействии нескольких AI-агентов",
+    "chapter10.md:650": {
+      "line_sha256": "3b6e47e31214b4d74e6d9c332b7289fb47f28c1b0a2af3dbc949bf4c919f47d3",
+      "line_text": "### Общество AI-агентов",
       "kind": "heading"
     },
-    "chapter10.md:558": {
-      "line_sha256": "ef5812005c9599c88af42d3a6c53c3c600bb2366b136352f973af37d6293f0f0",
-      "line_text": "### Режим отказа 1: конкурентные конфликты в общей файловой системе",
+    "chapter10.md:656": {
+      "line_sha256": "6b5547c146b9be81c1eec5f6070de917b1d12f772fbbdfa81e4290d82b9b2505",
+      "line_text": "#### Стэнфордский AI-городок: социальная симуляция генеративных агентов",
       "kind": "heading"
     },
-    "chapter10.md:570": {
-      "line_sha256": "2bbe227615f0fcfc5bb97391fb7641181572da3e997cea02c6b4ef95bb7b9651",
-      "line_text": "### Режим отказа 2: каскадное усиление ошибок",
+    "chapter10.md:687": {
+      "line_sha256": "2b419a08f6be09eb4da08b80ee8cbadf450d067010c28680023ba03541ed2c74",
+      "line_text": "#### Agentopia: долгосрочная симуляция жизни в масштабе десятилетия",
       "kind": "heading"
     },
-    "chapter10.md:576": {
-      "line_sha256": "a30460908a08eaad547b0813596caab2842d5c76e5beb58c78407a715c9e6285",
-      "line_text": "### Режим отказа 3: однородная конвергенция",
+    "chapter10.md:69": {
+      "line_sha256": "18d4793a4986d886f965f6e67c6903011bc66919233135528fb33742825c6d40",
+      "line_text": "### Как привлекать участников с учётом стоимости контекста",
       "kind": "heading"
     },
-    "chapter10.md:584": {
-      "line_sha256": "95ff6d3cab3bff81b8f9ed4d2d73a8986df42bbfd8d8c55f424f1ca50a0394c8",
-      "line_text": "### Режим отказа 4: споры об обязанностях и конфликт целей",
+    "chapter10.md:699": {
+      "line_sha256": "c0febc21e4e4db7933d71f5f4fa70594800475e15297bec6cf2a93bf0490c873",
+      "line_text": "#### Moltbook: взаимодействие агентов на открытой платформе",
       "kind": "heading"
     },
-    "chapter10.md:592": {
-      "line_sha256": "811798ef31b55d2b459c7959aa0a2c57d320c708f139e6977985d98909de0caf",
-      "line_text": "### Режим отказа 5: неуправляемый цикл",
+    "chapter10.md:7": {
+      "line_sha256": "66344ba073852dbe1ae6e1bb1f8bb31061da999ab4e60ffc207897d378e6dd28",
+      "line_text": "## Экономика контекста",
       "kind": "heading"
     },
-    "chapter10.md:604": {
-      "line_sha256": "86979dbb43d6c2d294ae4b2dd2e006fb02da61c853a28d50dc20fba3ddd27b81",
-      "line_text": "### Режим отказа 6: долг понимания и когнитивная капитуляция",
+    "chapter10.md:707": {
+      "line_sha256": "211c51e6321a2d5eaaea44dd5f917637c9335211c42789916d3c07390b05951c",
+      "line_text": "#### От виртуального общества к экономической конкуренции: Vending-Bench Arena",
       "kind": "heading"
     },
-    "chapter10.md:612": {
-      "line_sha256": "2c133b6a7a421ecab600584e807fff98e78c20a7fc30a0104413af2f15d87403",
-      "line_text": "## Общество AI-агентов",
+    "chapter10.md:717": {
+      "line_sha256": "905d4b5c98ce2a09e2abe747928c6e60bbb11a6c13460298d37a315ebf694167",
+      "line_text": "#### Экономика агентов: Pinchwork и RentAHuman",
       "kind": "heading"
     },
-    "chapter10.md:622": {
-      "line_sha256": "c8e46cffb387022fa872862eb19be4ad2e7dc4a96128c1470e66c5fe2e5fb9a2",
-      "line_text": "### Стэнфордский AI-городок: социальная симуляция генеративных агентов",
+    "chapter10.md:729": {
+      "line_sha256": "b1fea14a251e6fc586571dac784426de134f5a01ddae6738c1d790489ec1738d",
+      "line_text": "#### Стратегическая игра при информационной асимметрии: «Оборотни»",
       "kind": "heading"
     },
-    "chapter10.md:655": {
-      "line_sha256": "d46197512220ac449b00c4080cd44ed49b24704cb9e199961a33c08e32087ce6",
-      "line_text": "### Agentopia: долгосрочная симуляция жизни в масштабе десятилетия",
-      "kind": "heading"
-    },
-    "chapter10.md:672": {
-      "line_sha256": "3edff7e0f38ad85260914c48b2e016f52d729e2412bba526486bdfdcc46c5742",
-      "line_text": "### Moltbook: взаимодействие агентов на открытой платформе",
-      "kind": "heading"
-    },
-    "chapter10.md:682": {
-      "line_sha256": "a00fc3a97af66e490c9075d349b56c8ff0f756a980b1dc2bbdcd6ccb21916228",
-      "line_text": "### От виртуального общества к экономической конкуренции: Vending-Bench Arena",
-      "kind": "heading"
-    },
-    "chapter10.md:698": {
-      "line_sha256": "bd045ef69af9bc689e6a3700884f79b93b2787cf65ee6083f02f042b34382123",
-      "line_text": "### Экономика агентов: Pinchwork и RentAHuman",
-      "kind": "heading"
-    },
-    "chapter10.md:710": {
-      "line_sha256": "5d43f61f0ebc2e1482de7fb965b9b0802dbceec88b447bb0905cc380902079ab",
-      "line_text": "### Стратегическая игра при информационной асимметрии: «Оборотни»",
-      "kind": "heading"
-    },
-    "chapter10.md:742": {
+    "chapter10.md:761": {
       "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
       "line_text": "## Итоги главы",
       "kind": "heading"
     },
-    "chapter10.md:752": {
+    "chapter10.md:767": {
       "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
     },
-    "chapter10.md:86": {
-      "line_sha256": "a272c08f564a2bfd282d2784895c08147f7fddcaf599a7bcfbc0a17b759865b4",
-      "line_text": "## Мультиагентное взаимодействие с общим контекстом",
+    "chapter10.md:89": {
+      "line_sha256": "e1fc2856299cf20479f288dc1327b4310f0e6bca7a36982b88df27d826bab33b",
+      "line_text": "## Что передавать следующему участнику и какой записи доверять",
       "kind": "heading"
     },
     "chapter2.md:1001": {
@@ -741,17 +796,17 @@
       "line_text": "### Формы представления возможностей: специализированные инструменты, универсальные исполнители и Skill",
       "kind": "heading"
     },
-    "chapter4.md:461": {
+    "chapter4.md:465": {
       "line_sha256": "e28bbfbd4285b1b376ee4e7186f6ade2efb0738f6a058c3522f6d25e62584615",
       "line_text": "## Инструменты совместной работы",
       "kind": "heading"
     },
-    "chapter4.md:508": {
+    "chapter4.md:512": {
       "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
       "line_text": "## Итоги главы",
       "kind": "heading"
     },
-    "chapter4.md:516": {
+    "chapter4.md:520": {
       "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
@@ -862,11 +917,16 @@
       "kind": "heading"
     },
     "chapter5.md:832": {
+      "line_sha256": "0a045d566df16253a508986ffee94e99354799dcc195cb8070d4b49d11f9ca05",
+      "line_text": "### Выполнение сгенерированного кода на компьютере пользователя",
+      "kind": "heading"
+    },
+    "chapter5.md:859": {
       "line_sha256": "ce8eb7fc4f4558e3e8b9bec6197129ea00583dc4b7c61d484d7efa5548985ea3",
       "line_text": "## Итоги главы",
       "kind": "heading"
     },
-    "chapter5.md:842": {
+    "chapter5.md:869": {
       "line_sha256": "2cefc5215076469e357166ecc7856db98743ca737a8cdd9bc0819f4f58237230",
       "line_text": "## Вопросы для размышления",
       "kind": "heading"
