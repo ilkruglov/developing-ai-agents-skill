@@ -33,6 +33,15 @@ SKILL_DIRECTORY = PLUGIN_DIRECTORY / "skills" / PLUGIN_NAME
 # остаются в репозитории как история: покрытие они не подтверждают, и
 # обязательными не считаются.
 ACTIVE_BENCHMARK = PLUGIN_DIRECTORY / "evals" / "benchmark-v4.json"
+# Предел спецификации Agent Skills (agentskills.io/specification). Claude Code
+# режет описание в списке скиллов только после 1536 символов, но плагин уходит
+# и в Codex, и в другие клиенты спецификации.
+MAX_DESCRIPTION_LENGTH = 1024
+DESCRIPTION_KEY = "description:"
+# С этих символов простой скаляр YAML начинаться не может: кавычки, блоки,
+# якоря и ссылки, теги, директивы, списки, отображения, комментарии.
+DESCRIPTION_BAD_START = "'\"|>&*!%@`[{#?-"
+DESCRIPTION_HINT = "пиши description одной простой строкой"
 
 REQUIRED_PATHS = (
     ".agents/plugins/marketplace.json",
@@ -233,11 +242,65 @@ def parse_frontmatter(text: str) -> dict[str, str]:
     for line in lines[1:]:
         if line == "---":
             return values
-        if ":" not in line:
+        # Только ключи верхнего уровня: вложенный ключ с тем же именем не
+        # должен подменять верхний.
+        if ":" not in line or line[:1] in (" ", "\t"):
             continue
         key, value = line.split(":", maxsplit=1)
         values[key.strip()] = value.strip()
     return {}
+
+
+def description_errors(text: str) -> list[str]:
+    """Проверить, что description в SKILL.md — одна простая строка YAML.
+
+    Для такой строки построчное чтение и YAML дают одно и то же значение,
+    поэтому её длину можно считать, а саму строку хешировать без парсера
+    YAML. Кавычки, блоки, комментарии и продолжения на следующей строке
+    меняют значение в YAML и здесь отвергаются, а не угадываются.
+    """
+    lines = text.splitlines()
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
+        return []  # отсутствие frontmatter ловит общая проверка
+    block = lines[1 : lines.index("---", 1)]
+
+    def problem(reason: str) -> list[str]:
+        return [f"invalid SKILL.md description: {reason}; {DESCRIPTION_HINT}"]
+
+    # Ключ верхнего уровня — строка без отступа; вложенный description под
+    # другим ключом верхний не подменяет.
+    keys = [
+        index
+        for index, line in enumerate(block)
+        if line[:1] not in (" ", "\t")
+        and line.split(":", 1)[0].strip() == "description"
+    ]
+    if len(keys) != 1:
+        return problem(
+            f"ожидался один ключ description верхнего уровня, найдено {len(keys)}"
+        )
+    line = block[keys[0]]
+    if not line.startswith(DESCRIPTION_KEY + " ") and line != DESCRIPTION_KEY:
+        return problem("строка должна начинаться ровно с «description: »")
+    value = line.removeprefix(DESCRIPTION_KEY).strip()
+    if not value:
+        return problem("пустое значение")
+    if value[0] in DESCRIPTION_BAD_START:
+        return problem(f"значение начинается с {value[0]!r}")
+    if ": " in value or value.endswith(":"):
+        return problem("в значении есть «: »")
+    if " #" in value:
+        return problem("в значении есть « #» — начало комментария")
+    following = next((rest for rest in block[keys[0] + 1 :] if rest.strip()), "")
+    if following[:1] in (" ", "\t"):
+        return problem("значение продолжается на следующей строке с отступом")
+    if len(value) > MAX_DESCRIPTION_LENGTH:
+        limit = MAX_DESCRIPTION_LENGTH
+        return [
+            f"SKILL.md description has {len(value)} characters; "
+            + f"the Agent Skills specification allows at most {limit}"
+        ]
+    return []
 
 
 def is_non_empty_string(value: object) -> bool:
@@ -1259,7 +1322,8 @@ def validate_repository(root: Path) -> list[str]:
 
     skill_path = root / SKILL_DIRECTORY / "SKILL.md"
     if skill_path.is_file():
-        frontmatter = parse_frontmatter(skill_path.read_text(encoding="utf-8"))
+        skill_text = skill_path.read_text(encoding="utf-8")
+        frontmatter = parse_frontmatter(skill_text)
         if frontmatter.get("name") != "developing-ai-agents" or not frontmatter.get(
             "description"
         ):
@@ -1267,6 +1331,7 @@ def validate_repository(root: Path) -> list[str]:
                 "invalid SKILL.md frontmatter: expected name "
                 "developing-ai-agents and a non-empty description"
             )
+        errors.extend(description_errors(skill_text))
 
     for json_path in root.rglob("*.json"):
         relative_path = json_path.relative_to(root)
