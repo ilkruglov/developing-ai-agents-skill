@@ -563,6 +563,17 @@ class MainTests(unittest.TestCase):
             payload["meta"]["script_sha256"],
         )
 
+    def test_script_hash_is_taken_when_the_script_is_loaded(self) -> None:
+        # Скрипт могут править во время долгого замера: в результат идёт хеш
+        # того кода, который работал, а не файла на диске в конце.
+        original = mt.SCRIPT_SHA256
+        self.addCleanup(setattr, mt, "SCRIPT_SHA256", original)
+        mt.SCRIPT_SHA256 = "loaded"
+
+        _, payload = self.run_main(FakeClaude({"нужный": True, "лишний": False}))
+
+        self.assertEqual("loaded", payload["meta"]["script_sha256"])
+
     def test_saved_metadata_has_no_local_absolute_paths(self) -> None:
         fake = FakeClaude({"нужный": True, "лишний": False})
 
@@ -656,6 +667,8 @@ class MainTests(unittest.TestCase):
         resumed = payload["meta"]["resumed_from"]
         self.assertEqual(1 + 9, resumed["claude_runs"])
         self.assertEqual(3, payload["meta"]["claude_runs"])
+        earlier = json.loads(previous.read_text(encoding="utf-8"))["meta"]
+        self.assertEqual(earlier["script_sha256"], resumed["script_sha256"])
 
     def test_resume_refuses_another_candidate(self) -> None:
         self.run_main(FakeClaude({"нужный": True, "лишний": False}))

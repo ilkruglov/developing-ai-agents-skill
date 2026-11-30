@@ -48,6 +48,9 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+# Хеш берётся при загрузке: файл могут поправить, пока идёт долгий замер,
+# а в результат должен попасть код, который на самом деле работал.
+SCRIPT_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 SKILL_ID = "developing-ai-agents"
 NEIGHBOR_ID = "designing-ai-infra"
 TRIGGER_NAMES = frozenset({SKILL_ID, f"{SKILL_ID}:{SKILL_ID}"})
@@ -638,7 +641,7 @@ def main(
         "date_started": started,
         "date_finished": datetime.now(UTC).isoformat(timespec="seconds"),
         "claude_version": version.stdout.strip(),
-        "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "script_sha256": SCRIPT_SHA256,
         "model_requested": arguments.model,
         "models_seen": models,
         "candidate": candidate.to_json(),
@@ -666,6 +669,7 @@ def main(
                 "date_started"
             ],
             "date_finished": earlier_meta["date_finished"],
+            "script_sha256": earlier_meta.get("script_sha256"),
             "claude_runs": earlier_meta["claude_runs"]
             + earlier_meta.get("resumed_from", {}).get("claude_runs", 0),
             "reused_queries": sorted(reused),
