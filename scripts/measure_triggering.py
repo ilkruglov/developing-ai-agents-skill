@@ -663,7 +663,11 @@ def main(
     if arguments.raw_dir:
         arguments.raw_dir.mkdir(parents=True, exist_ok=True)
     started = datetime.now(UTC).isoformat(timespec="seconds")
-    with tempfile.TemporaryDirectory(prefix="trigger-plugins-") as raw:
+    # Распакованные плагины лежат рядом с каталогами запусков, а не в /tmp:
+    # всё, что создаёт замер, — в одном выбранном месте.
+    with tempfile.TemporaryDirectory(
+        prefix="trigger-plugins-", dir=arguments.workdir_base
+    ) as raw:
         plugin_root = Path(raw)
         try:
             candidate = export_plugin(

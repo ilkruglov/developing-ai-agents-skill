@@ -15,12 +15,23 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+# Временные файлы тестов — в .tmp/ проекта, как в tests/repository_fixture.py.
+TEMP_ROOT = ROOT / ".tmp" / "tests"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import measure_triggering as mt
 
 CANDIDATE = "developing-ai-agents"
 NEIGHBOR = "designing-ai-infra"
+
+
+def temp_root() -> Path:
+    TEMP_ROOT.mkdir(parents=True, exist_ok=True)
+    return TEMP_ROOT
+
+
+def temp_dir() -> Path:
+    return Path(tempfile.mkdtemp(dir=temp_root()))
 
 
 def init_event(
@@ -434,7 +445,7 @@ class SummaryTests(unittest.TestCase):
 
 class EvalSetTests(unittest.TestCase):
     def write(self, queries: list[dict[str, object]]) -> Path:
-        directory = Path(tempfile.mkdtemp())
+        directory = temp_dir()
         self.addCleanup(shutil.rmtree, directory)
         path = directory / "set.json"
         path.write_text(json.dumps({"queries": queries}), encoding="utf-8")
@@ -622,14 +633,14 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual({}, mt.isolated_env(dict.fromkeys(seen, "x")))
 
     def test_neutral_base_passes(self) -> None:
-        with tempfile.TemporaryDirectory() as raw:
+        with tempfile.TemporaryDirectory(dir=temp_root()) as raw:
             base = Path(raw) / "a" / "b"
             base.mkdir(parents=True)
 
             mt.check_neutral(base, stop=Path(raw))
 
     def test_git_repository_is_not_neutral(self) -> None:
-        with tempfile.TemporaryDirectory() as raw:
+        with tempfile.TemporaryDirectory(dir=temp_root()) as raw:
             (Path(raw) / ".git").mkdir()
             base = Path(raw) / "work"
             base.mkdir()
@@ -638,7 +649,7 @@ class IsolationTests(unittest.TestCase):
                 mt.check_neutral(base, stop=Path(raw))
 
     def test_claude_md_in_ancestor_is_not_neutral(self) -> None:
-        with tempfile.TemporaryDirectory() as raw:
+        with tempfile.TemporaryDirectory(dir=temp_root()) as raw:
             (Path(raw) / "CLAUDE.md").write_text("x", encoding="utf-8")
             base = Path(raw) / "work"
             base.mkdir()
@@ -728,7 +739,7 @@ def no_check(base: Path) -> None:
 
 class MainTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.temp = Path(tempfile.mkdtemp())
+        self.temp = temp_dir()
         self.addCleanup(shutil.rmtree, self.temp)
         self.repo = make_plugin_repo(self.temp, CANDIDATE, "9.0.0", "Committed text")
         self.neighbor = make_plugin_repo(self.temp, NEIGHBOR, "1.2.3", "Infra text")
@@ -859,6 +870,21 @@ class MainTests(unittest.TestCase):
         self.assertEqual(
             ["dataviz"], payload["meta"]["isolation"]["unnamespaced_skills"]
         )
+
+    def test_plugins_are_unpacked_under_the_workdir_base(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False})
+
+        self.run_main(fake)
+
+        runs = [call[0] for call in fake.calls if call[0][:2] == ["claude", "-p"]]
+        plugin_dirs = {
+            Path(command[i + 1])
+            for command in runs
+            for i, arg in enumerate(command)
+            if arg == "--plugin-dir"
+        }
+        self.assertEqual(2, len(plugin_dirs))
+        self.assertTrue(all(d.is_relative_to(self.base) for d in plugin_dirs))
 
     def test_runs_in_fresh_neutral_directories_with_clean_env(self) -> None:
         fake = FakeClaude({"нужный": True, "лишний": False})
