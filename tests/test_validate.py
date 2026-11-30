@@ -20,7 +20,7 @@ from repository_fixture import (
     run_validator,
 )
 from source_anchors import anchor_kind
-from validate import chapter_heading_line
+from validate import chapter_heading_line, description_errors
 
 PLAYBOOK_KEY = "references/playbooks/fixture-playbook.md"
 TEMPLATE_KEY = "references/templates/fixture-template.md"
@@ -577,6 +577,15 @@ class ValidateRepositoryTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("SKILL.md description has 1025 characters", result.stdout)
 
+    def test_rejects_quoted_description(self) -> None:
+        with fixture_repository() as copied_root:
+            self.write_description(copied_root, '"Use when testing"')
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("пиши description одной простой строкой", result.stdout)
+
     def test_accepts_description_at_agent_skills_limit(self) -> None:
         with fixture_repository() as copied_root:
             self.write_description(copied_root, "a" * 1024)
@@ -584,6 +593,76 @@ class ValidateRepositoryTests(unittest.TestCase):
             result = run_validator(copied_root)
 
         self.assertEqual(0, result.returncode, result.stdout)
+
+
+def skill_md(*frontmatter: str) -> str:
+    return "\n".join(["---", "name: developing-ai-agents", *frontmatter, "---", "# X"])
+
+
+class DescriptionLineTests(unittest.TestCase):
+    """description в SKILL.md — одна простая строка YAML.
+
+    Только для такой строки построчный разбор и YAML дают одно значение, и
+    только её длину и хеш можно считать без парсера YAML.
+    """
+
+    def assert_rejected(self, text: str) -> None:
+        errors = description_errors(text)
+        self.assertEqual(1, len(errors), errors)
+        self.assertIn("пиши description одной простой строкой", errors[0])
+
+    def test_plain_line_passes(self) -> None:
+        self.assertEqual([], description_errors(skill_md("description: Use - a b, c")))
+
+    def test_block_scalar_is_rejected(self) -> None:
+        self.assert_rejected(skill_md("description: |-", "  " + "a" * 1025))
+
+    def test_quoted_values_are_rejected(self) -> None:
+        for value in ('"hello world"', "'hello world'"):
+            with self.subTest(value=value):
+                self.assert_rejected(skill_md(f"description: {value}"))
+
+    def test_space_before_colon_is_rejected(self) -> None:
+        self.assert_rejected(skill_md("description : actual"))
+
+    def test_comment_after_value_is_rejected(self) -> None:
+        self.assert_rejected(skill_md("description: actual # note"))
+
+    def test_colon_space_inside_value_is_rejected(self) -> None:
+        self.assert_rejected(skill_md("description: Use for: agents"))
+
+    def test_continuation_line_is_rejected(self) -> None:
+        self.assert_rejected(skill_md("description: actual", "  more"))
+
+    def test_continuation_after_blank_line_is_rejected(self) -> None:
+        self.assert_rejected(skill_md("description: actual", "", "  more"))
+
+    def test_every_special_first_character_is_rejected(self) -> None:
+        for first in "'\"|>&*!%@`[{#?-":
+            with self.subTest(first=first):
+                self.assert_rejected(skill_md(f"description: {first}value"))
+
+    def test_nested_description_does_not_replace_top_level(self) -> None:
+        long = "a" * 1025
+        nested_long = skill_md(
+            "description: Top", "metadata:", f"  description: {long}"
+        )
+        top_long = skill_md(f"description: {long}", "metadata:", "  description: x")
+
+        self.assertEqual([], description_errors(nested_long))
+        errors = description_errors(top_long)
+        self.assertEqual(1, len(errors), errors)
+        self.assertIn("has 1025 characters", errors[0])
+
+    def test_missing_top_level_description_is_rejected(self) -> None:
+        self.assert_rejected(skill_md("metadata:", "  description: nested"))
+
+    def test_length_is_counted_on_the_value(self) -> None:
+        self.assertEqual([], description_errors(skill_md("description: " + "a" * 1024)))
+        self.assertIn(
+            "has 1025 characters",
+            description_errors(skill_md("description: " + "a" * 1025))[0],
+        )
 
 
 class SourceLockTests(unittest.TestCase):
