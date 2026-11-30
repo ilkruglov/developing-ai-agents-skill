@@ -21,6 +21,11 @@
       "line_text": "## Совместная эволюция модели и AI-агента {.unnumbered}",
       "kind": "heading"
     },
+    "afterword.md:79": {
+      "line_sha256": "779c50acfa2a42a508ba382b87eef847e07d496e1bcb8a5ab8c0f6dde64b626c",
+      "line_text": "## Приложение: основные изменения в версии 3.0 {.unnumbered}",
+      "kind": "heading"
+    },
     "chapter1.md:134": {
       "line_sha256": "386e366b483cad79ffe65ef4d6e9c98c5267b71209b8c99c425eb13a893df055",
       "line_text": "### LLM: мозг AI-агента",
@@ -859,6 +864,11 @@
     "chapter5.md:790": {
       "line_sha256": "d9a1ee9323c84107e1f63a534a1c30b43254a5e6e04690609d696972376b0c47",
       "line_text": "### Код создаёт код: самозагрузка AI-агента",
+      "kind": "heading"
+    },
+    "chapter5.md:832": {
+      "line_sha256": "0a045d566df16253a508986ffee94e99354799dcc195cb8070d4b49d11f9ca05",
+      "line_text": "### Выполнение сгенерированного кода на компьютере пользователя",
       "kind": "heading"
     },
     "chapter5.md:859": {
