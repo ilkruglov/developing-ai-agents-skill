@@ -487,17 +487,6 @@ def _relative(path: Path, root: Path) -> str:
     return str(path)
 
 
-def _resume_mismatch(
-    previous: Mapping[str, Any], candidate: PluginInfo, eval_sha: str
-) -> str | None:
-    meta = previous["meta"]
-    if meta["candidate"]["commit"] != candidate.commit:
-        return f"прежний результат — кандидат {meta['candidate']['commit']}"
-    if meta["eval_set"]["sha256"] != eval_sha:
-        return "прежний результат получен на другом наборе запросов"
-    return None
-
-
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Measure skill triggering")
     parser.add_argument("--repo", type=Path, default=ROOT)
@@ -519,12 +508,6 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument(
         "--raw-dir", type=Path, default=None, help="сохранить вывод каждого запуска"
-    )
-    parser.add_argument(
-        "--resume",
-        type=Path,
-        default=None,
-        help="прежний результат того же кандидата: перезапустить только запросы без успешного запуска",
     )
     parser.add_argument("--min-positive", type=int, default=23)
     parser.add_argument("--max-negative", type=int, default=1)
@@ -554,9 +537,6 @@ def main(
     if arguments.limit:
         queries = queries[: arguments.limit]
 
-    previous: dict[str, Any] | None = None
-    if arguments.resume:
-        previous = json.loads(arguments.resume.read_text(encoding="utf-8"))
     eval_sha = hashlib.sha256(arguments.eval_set.read_bytes()).hexdigest()
     env = isolated_env(os.environ)
     if arguments.raw_dir:
@@ -577,22 +557,9 @@ def main(
                 plugin_root / "neighbor",
             )
         plugins = {SKILL_ID: candidate.path, NEIGHBOR_ID: neighbor.path}
-        reused: dict[str, dict[str, Any]] = {}
-        if previous is not None:
-            mismatch = _resume_mismatch(previous, candidate, eval_sha)
-            if mismatch:
-                print(f"--resume: {mismatch}", file=sys.stderr)
-                return 2
-            texts = {q.id: q.query for q in queries}
-            reused = {
-                r["id"]: r
-                for r in previous["results"]
-                if r["complete"] and texts.get(r["id"]) == r["query"]
-            }
         version = runner(["claude", "--version"], arguments.workdir_base, env, 60.0)
 
-        todo = [q for q in queries if q.id not in reused]
-        tasks = [(q, slot) for q in todo for slot in range(runs_required(q))]
+        tasks = [(q, slot) for q in queries for slot in range(runs_required(q))]
 
         def run_task(task: tuple[Query, int]) -> list[Attempt]:
             query = task[0]
@@ -612,21 +579,10 @@ def main(
         with ThreadPoolExecutor(max_workers=arguments.workers) as pool:
             slots = list(pool.map(run_task, tasks))
 
-    by_query: dict[str, list[list[Attempt]]] = {q.id: [] for q in todo}
+    by_query: dict[str, list[list[Attempt]]] = {q.id: [] for q in queries}
     for (query, _), slot in zip(tasks, slots, strict=True):
         by_query[query.id].append(slot)
-    earlier = {r["id"]: r for r in previous["results"]} if previous else {}
-    results: list[dict[str, Any]] = []
-    for query in queries:
-        if query.id in reused:
-            results.append(reused[query.id])
-            continue
-        result = query_result(query, by_query[query.id])
-        if query.id in earlier:
-            # Неудачные попытки прежнего прогона остаются в записи и в счёте сбоев.
-            result["earlier_attempts"] = earlier[query.id]["attempts"]
-            result["failed_attempts"] += earlier[query.id]["failed_attempts"]
-        results.append(result)
+    results = [query_result(q, by_query[q.id]) for q in queries]
     summary = summarize(results, arguments.min_positive, arguments.max_negative)
     models = sorted(
         {
@@ -635,7 +591,6 @@ def main(
             for attempt in slot
             if attempt.model is not None
         }
-        | set(previous["meta"]["models_seen"] if previous else [])
     )
     meta = {
         "date_started": started,
@@ -662,18 +617,6 @@ def main(
         "timeout_seconds": QUERY_TIMEOUT,
         "claude_runs": sum(len(slot) for slot in slots),
     }
-    if previous is not None:
-        earlier_meta = previous["meta"]
-        meta["resumed_from"] = {
-            "date_started": earlier_meta.get("resumed_from", earlier_meta)[
-                "date_started"
-            ],
-            "date_finished": earlier_meta["date_finished"],
-            "script_sha256": earlier_meta.get("script_sha256"),
-            "claude_runs": earlier_meta["claude_runs"]
-            + earlier_meta.get("resumed_from", {}).get("claude_runs", 0),
-            "reused_queries": sorted(reused),
-        }
     payload = {"meta": meta, "summary": summary, "results": results}
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
     arguments.output.write_text(

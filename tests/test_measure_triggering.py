@@ -646,42 +646,17 @@ class MainTests(unittest.TestCase):
         saved = (raw / names[1]).read_text(encoding="utf-8")
         self.assertIn('"subtype": "init"', saved)
 
-    def test_resume_reruns_only_queries_without_successful_run(self) -> None:
-        broken = FakeClaude({"нужный": True, "лишний": False}, failures={"лишний": 9})
-        code, _ = self.run_main(broken)
-        self.assertEqual(1, code)
-        previous = self.temp / "previous.json"
-        self.output.rename(previous)
+    def test_resume_option_is_gone(self) -> None:
+        # Склейка прогонов дала три ошибки; полный прогон идёт около 10 минут.
         fake = FakeClaude({"нужный": True, "лишний": False})
 
-        code, payload = self.run_main(fake, "--resume", str(previous))
+        with (
+            contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaises(SystemExit) as raised,
+        ):
+            self.main(fake, "--resume", str(self.output))
 
-        self.assertEqual(0, code)
-        queries = [call[0][2] for call in fake.calls if call[0][:2] == ["claude", "-p"]]
-        self.assertEqual(["лишний"] * 3, queries)
-        rerun = payload["results"][1]
-        self.assertEqual([False, False, False], rerun["outcomes"])
-        self.assertEqual(9, sum(len(slot) for slot in rerun["earlier_attempts"]))
-        self.assertEqual(9, payload["summary"]["failed_attempts"])
-        self.assertEqual([], payload["summary"]["incomplete"])
-        resumed = payload["meta"]["resumed_from"]
-        self.assertEqual(1 + 9, resumed["claude_runs"])
-        self.assertEqual(3, payload["meta"]["claude_runs"])
-        earlier = json.loads(previous.read_text(encoding="utf-8"))["meta"]
-        self.assertEqual(earlier["script_sha256"], resumed["script_sha256"])
-
-    def test_resume_refuses_another_candidate(self) -> None:
-        self.run_main(FakeClaude({"нужный": True, "лишний": False}))
-        previous = self.temp / "previous.json"
-        data = json.loads(self.output.read_text(encoding="utf-8"))
-        data["meta"]["candidate"]["commit"] = "0" * 40
-        previous.write_text(json.dumps(data), encoding="utf-8")
-        fake = FakeClaude({"нужный": True, "лишний": False})
-
-        with contextlib.redirect_stderr(io.StringIO()):
-            code = self.main(fake, "--resume", str(previous))
-
-        self.assertEqual(2, code)
+        self.assertEqual(2, raised.exception.code)
         self.assertEqual([], fake.calls)
 
     def test_raw_output_is_not_saved_by_default(self) -> None:
