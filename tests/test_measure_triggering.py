@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import io
+import itertools
 import json
 import shutil
 import subprocess
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import measure_triggering as mt
+import validate
 
 CANDIDATE = "developing-ai-agents"
 NEIGHBOR = "designing-ai-infra"
@@ -299,6 +301,16 @@ class QueryResultTests(unittest.TestCase):
         self.assertIsNone(result["triggered"])
         self.assertIsNone(result["pass"])
 
+    def test_majority_on_every_combination_of_three_votes(self) -> None:
+        for votes in itertools.product([True, False], repeat=3):
+            with self.subTest(votes=votes):
+                slots = [[ok_attempt(vote)] for vote in votes]
+
+                result = mt.query_result(query("b", True, borderline=True), slots)
+
+                self.assertEqual(list(votes), result["outcomes"])
+                self.assertIs(sum(votes) >= 2, result["triggered"])
+
     def test_runs_required_follows_borderline_flag(self) -> None:
         self.assertEqual(1, mt.runs_required(query("p", True)))
         self.assertEqual(3, mt.runs_required(query("b", True, borderline=True)))
@@ -423,9 +435,60 @@ class EvalSetTests(unittest.TestCase):
         with self.assertRaises(mt.EvalSetError):
             mt.load_eval_set(self.write([entry]))
 
+    def test_id_that_is_unsafe_in_a_file_name_is_rejected(self) -> None:
+        for identifier in ("../x", "p 1", "p/1", ""):
+            with (
+                self.subTest(identifier=identifier),
+                self.assertRaises(mt.EvalSetError),
+            ):
+                mt.load_eval_set(self.write([self.valid(identifier)]))
+
+    def test_id_with_letters_digits_dash_underscore_is_accepted(self) -> None:
+        queries = mt.load_eval_set(self.write([self.valid("p_01-a")]))
+
+        self.assertEqual("p_01-a", queries[0].id)
+
     def test_duplicate_id_is_rejected(self) -> None:
         with self.assertRaises(mt.EvalSetError):
             mt.load_eval_set(self.write([self.valid("a"), self.valid("a")]))
+
+
+class DescriptionTests(unittest.TestCase):
+    def skill_md(self, *frontmatter: str) -> str:
+        return "\n".join(["---", "name: x", *frontmatter, "---", "", "# Body"]) + "\n"
+
+    def test_plain_description_is_read_like_validate(self) -> None:
+        text = self.skill_md("description: Use when - a plain line, with commas")
+
+        self.assertEqual(
+            validate.parse_frontmatter(text)["description"],
+            mt.frontmatter_description(text),
+        )
+        self.assertEqual(
+            "Use when - a plain line, with commas", mt.frontmatter_description(text)
+        )
+
+    def test_forms_whose_yaml_value_differs_are_rejected(self) -> None:
+        # Здесь построчный разбор дал бы не ту строку, что видит Claude Code.
+        cases = {
+            "quoted": ['description: "hello world"'],
+            "single quoted": ["description: 'hello world'"],
+            "comment": ["description: hello world # note"],
+            "folded": ["description: >", "  hello world"],
+            "continued": ["description: hello", "  world"],
+        }
+        for name, lines in cases.items():
+            with self.subTest(name), self.assertRaises(ValueError):
+                mt.frontmatter_description(self.skill_md(*lines))
+
+    def test_nested_block_after_description_is_not_a_continuation(self) -> None:
+        text = self.skill_md("description: plain", "metadata:", "  author: x")
+
+        self.assertEqual("plain", mt.frontmatter_description(text))
+
+    def test_missing_description_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            mt.frontmatter_description(self.skill_md())
 
 
 class IsolationTests(unittest.TestCase):
@@ -875,6 +938,39 @@ class MainTests(unittest.TestCase):
         self.assertTrue(all(name.startswith("p1-") for name in names))
         saved = (raw / names[1]).read_text(encoding="utf-8")
         self.assertIn('"subtype": "init"', saved)
+
+    def test_neighbor_commit_with_neighbor_dir_is_rejected(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False})
+        argv = [
+            "--candidate",
+            "HEAD",
+            "--neighbor-dir",
+            str(self.neighbor),
+            "--neighbor-commit",
+            "HEAD",
+            "--output",
+            str(self.output),
+        ]
+
+        with (
+            contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaises(SystemExit) as raised,
+        ):
+            mt.main(argv, runner=fake, neutral_check=no_check)
+
+        self.assertEqual(2, raised.exception.code)
+        self.assertEqual([], fake.calls)
+
+    def test_source_names_the_repository_not_the_worktree(self) -> None:
+        worktree = self.temp / "wt-s6"
+        git(self.repo, "worktree", "add", "-q", str(worktree))
+
+        _, payload = self.run_main(
+            FakeClaude({"нужный": True, "лишний": False}), "--repo", str(worktree)
+        )
+
+        candidate = payload["meta"]["candidate"]
+        self.assertEqual(f"{self.repo.name}@{candidate['commit']}", candidate["source"])
 
     def test_resume_option_is_gone(self) -> None:
         # Склейка прогонов дала три ошибки; полный прогон идёт около 10 минут.

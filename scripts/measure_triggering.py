@@ -35,6 +35,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -47,6 +48,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from validate import parse_frontmatter
 
 ROOT = Path(__file__).resolve().parents[1]
 # Хеш берётся при загрузке: файл могут поправить, пока идёт долгий замер,
@@ -76,6 +79,8 @@ KEEP_ENV = frozenset(
     }
 )
 BEHAVIOR_ENV = frozenset({"SLASH_COMMAND_TOOL_CHAR_BUDGET"})
+# id идёт в имя файла сырого вывода, поэтому только безопасные символы.
+QUERY_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 QUERY_FIELDS: dict[str, type] = {
     "id": str,
     "query": str,
@@ -194,6 +199,11 @@ def load_eval_set(path: Path) -> list[Query]:
                 raise EvalSetError(
                     f"{path}: запрос {index}: поле {name} должно быть {kind.__name__}"
                 )
+        if not QUERY_ID.match(entry["id"]):
+            raise EvalSetError(
+                f"{path}: запрос {index}: id {entry['id']!r} — только латиница,"
+                " цифры, _ и -"
+            )
         if entry["id"] in seen:
             raise EvalSetError(f"{path}: повтор id {entry['id']}")
         seen.add(entry["id"])
@@ -459,7 +469,7 @@ def _describe(
         (path / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
     )
     skill_md = (path / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-    description = _frontmatter_description(skill_md)
+    description = frontmatter_description(skill_md)
     return PluginInfo(
         path=path,
         source=source,
@@ -471,19 +481,26 @@ def _describe(
     )
 
 
-def _frontmatter_description(text: str) -> str:
+def frontmatter_description(text: str) -> str:
+    """Описание из frontmatter SKILL.md — тем же разбором, что в validate.py.
+
+    validate.parse_frontmatter читает строки «ключ: значение» без YAML. Для
+    кавычек, комментария, блочного или продолженного на следующей строке
+    значения YAML даёт другую строку, чем этот разбор, и хеш описания был бы
+    чужим, поэтому такие формы отвергаются.
+    """
+    value = parse_frontmatter(text).get("description")
+    if not value:
+        raise ValueError("в frontmatter SKILL.md нет description")
     lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        raise ValueError("SKILL.md без frontmatter")
-    for line in lines[1:]:
-        if line.strip() == "---":
-            break
-        if line.startswith("description:"):
-            value = line.removeprefix("description:").strip()
-            if not value or value[0] in "|>":
-                raise ValueError("description должен быть одной строкой")
-            return value
-    raise ValueError("в frontmatter нет description")
+    index = next(i for i, line in enumerate(lines) if line.startswith("description:"))
+    following = lines[index + 1] if index + 1 < len(lines) else ""
+    continued = following[:1] in (" ", "\t")
+    if value[0] in "\"'|>" or " #" in value or continued:
+        raise ValueError(
+            "description должен быть одной строкой YAML без кавычек и комментария"
+        )
+    return value
 
 
 def export_plugin(repo: Path, commit: str, name: str, dest: Path) -> PluginInfo:
@@ -498,7 +515,15 @@ def export_plugin(repo: Path, commit: str, name: str, dest: Path) -> PluginInfo:
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(dest, filter="data")
     tree = _git(repo, "rev-parse", f"{full}:{subdir}/skills/{name}")
-    return _describe(dest / subdir, name, f"{repo.resolve().name}@{full}", full, tree)
+    return _describe(dest / subdir, name, f"{_repo_name(repo)}@{full}", full, tree)
+
+
+def _repo_name(repo: Path) -> str:
+    """Имя репозитория, а не каталога рабочей копии: у worktree они разные."""
+    common = Path(_git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    if common.name == ".git":
+        return common.parent.name
+    return common.name.removesuffix(".git")
 
 
 def plugin_from_dir(path: Path, name: str) -> PluginInfo:
@@ -590,6 +615,8 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     arguments = parser.parse_args(argv)
     if arguments.neighbor_repo and not arguments.neighbor_commit:
         parser.error("--neighbor-repo требует --neighbor-commit")
+    if arguments.neighbor_dir and arguments.neighbor_commit:
+        parser.error("--neighbor-commit не сочетается с --neighbor-dir")
     if not 1 <= arguments.workers <= 6:
         parser.error("--workers: от 1 до 6")
     return arguments
