@@ -232,7 +232,7 @@
 | Бриф для субагента | `references/source-book/chapter4.md:465` | [ch04](chapters/ch04-tools.md) |
 | Собственные цели участников; протокол A2A | `references/source-book/chapter10.md:613`, `references/source-book/chapter10.md:617` | [ch10](chapters/ch10-multi-agent.md) |
 | Общество агентов | `references/source-book/chapter10.md:650` | [ch10](chapters/ch10-multi-agent.md) |
-| Итоги: сравнение команды с одиночным агентом при одинаковых свидетельствах, задаче и критериях приёмки | `references/source-book/chapter10.md:761` | [ch10](chapters/ch10-multi-agent.md) |
+| Итоги: сравнение команды с одиночным агентом — по возможности на одинаковых свидетельствах, задаче и критериях приёмки | `references/source-book/chapter10.md:761` | [ch10](chapters/ch10-multi-agent.md) |
 
 ## Пометки «Уточнение русского издания»
 
