@@ -67,14 +67,14 @@ DEFAULT_WORKDIR_BASE = Path("/var/tmp")
 CONTEXT_MARKERS = (".git", "CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", ".claude")
 ISOLATION_FLAGS = ("--setting-sources", "", "--strict-mcp-config")
 SESSION_ENV_PREFIXES = ("CLAUDE", "CODEX_COMPANION")
-KEEP_ENV = frozenset(
-    {
-        "CLAUDE_CODE_OAUTH_TOKEN",
-        "CLAUDE_CODE_USE_BEDROCK",
-        "CLAUDE_CODE_USE_VERTEX",
-        "CLAUDE_CODE_USE_FOUNDRY",
-        "CLAUDE_CONFIG_DIR",
-    }
+# Авторизация, провайдер и каталог настроек — семействами, а не перечнем:
+# у Claude Code таких переменных больше, и новые появляются с версиями.
+KEEP_ENV = re.compile(
+    r"CLAUDE_CODE_USE_\w+"
+    r"|CLAUDE_CODE_SKIP_\w+_AUTH"
+    r"|CLAUDE_CODE_CLIENT_\w+"
+    r"|CLAUDE_CODE_OAUTH_\w+"
+    r"|CLAUDE_CONFIG_DIR"
 )
 BEHAVIOR_ENV = frozenset({"SLASH_COMMAND_TOOL_CHAR_BUDGET"})
 # id идёт в имя файла сырого вывода, поэтому только безопасные символы.
@@ -223,7 +223,7 @@ def isolated_env(environ: Mapping[str, str]) -> dict[str, str]:
     return {
         key: value
         for key, value in environ.items()
-        if key in KEEP_ENV
+        if KEEP_ENV.fullmatch(key)
         or not (key.startswith(SESSION_ENV_PREFIXES) or key in BEHAVIOR_ENV)
     }
 

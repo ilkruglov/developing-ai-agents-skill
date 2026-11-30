@@ -526,6 +526,26 @@ class IsolationTests(unittest.TestCase):
 
         self.assertEqual(kept, mt.isolated_env(kept))
 
+    def test_env_keeps_provider_and_auth_families_by_pattern(self) -> None:
+        # Имена из бинарника Claude Code 2.1.332, которых нет в явном перечне.
+        names = [
+            "CLAUDE_CODE_USE_MANTLE",
+            "CLAUDE_CODE_USE_GATEWAY",
+            "CLAUDE_CODE_USE_ANTHROPIC_AWS",
+            "CLAUDE_CODE_SKIP_BEDROCK_AUTH",
+            "CLAUDE_CODE_CLIENT_CERT",
+            "CLAUDE_CODE_CLIENT_KEY",
+            "CLAUDE_CODE_OAUTH_REFRESH_TOKEN",
+        ]
+        environ = dict.fromkeys(names, "x")
+
+        self.assertEqual(environ, mt.isolated_env(environ))
+
+    def test_env_drops_skip_variables_that_are_not_auth(self) -> None:
+        env = mt.isolated_env({"CLAUDE_CODE_SKIP_PROMPT_HISTORY": "1"})
+
+        self.assertEqual({}, env)
+
     def test_env_drops_skill_listing_budget(self) -> None:
         env = mt.isolated_env({"SLASH_COMMAND_TOOL_CHAR_BUDGET": "100", "PATH": "/b"})
 
