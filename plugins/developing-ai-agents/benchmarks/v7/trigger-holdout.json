@@ -1,0 +1,488 @@
+{
+  "meta": {
+    "date_started": "2026-11-30T10:41:33+00:00",
+    "date_finished": "2026-11-30T10:42:38+00:00",
+    "claude_version": "2.1.332 (Claude Code)",
+    "script_sha256": "c5dc53d536135187f066e7f36e65b6a87032881d2d6df715ad67c7f249fbd93a",
+    "model_requested": "claude-opus-5-5",
+    "models_seen": [
+      "claude-opus-5-5"
+    ],
+    "candidate": {
+      "source": "s6@2cb6e80b6f3bbceade5f6c80ff36a79cee6cca15",
+      "commit": "2cb6e80b6f3bbceade5f6c80ff36a79cee6cca15",
+      "version": "0.7.8",
+      "description": "Use when designing, building, reviewing, debugging or evaluating an AI agent - any system where a model calls tools, changes external systems or works over several steps (assistant, bot, copilot, autonomous worker), even if it is never called an agent - or the environment that steers one, Claude Code and Codex included - a Skill, system prompt, CLAUDE.md or AGENTS.md, hook, MCP server, subagent and when to delegate to it. Covers architecture, context and prompt caching, tool contracts, Harness checks and recovery, memory and knowledge, evals and release gates (is a prompt or model change better), trace diagnosis, post-training, self-evolution, event ingress, voice, computer use, multi-agent. Not for code with no model in the loop, one-off text-generation prompts, or document search and ML training outside an agent. Not for AI infrastructure - GPU sizing, KV cache, serving capacity, parallelism, cost per token on hardware (use designing-ai-infra); an agent's own context, token use, cost and latency stay here.",
+      "description_sha256": "3e668fb9dc54c8de7ad72805ecbed24fd73e670521f656f761f1fbad8b9d68db",
+      "skill_tree": "8051be5d6b547277c9c98010ad1b2a0cac5a2b36"
+    },
+    "neighbor": {
+      "source": "designing-ai-infra-skill@9282fee7a979453f70fd8df6bf3f9b89fc3c9e3d",
+      "commit": "9282fee7a979453f70fd8df6bf3f9b89fc3c9e3d",
+      "version": "0.1.4",
+      "description": "Use when sizing, designing, reviewing, or debugging AI infrastructure for LLM inference or training — GPU and accelerator memory, KV cache, FLOPs, roofline bounds, batching, TTFT and TPOT, distributed and disaggregated inference, parallelism, supernodes and datacenter networks, checkpointing, resource pools for agents and RL, token and task cost, edge-cloud placement. Not for designing an agent's own logic, prompts, tools or memory (use developing-ai-agents); agent workload on infrastructure belongs here.",
+      "description_sha256": "2c8d7ec4b520f78d7052efc4da3eb6b24eac54a76b449824c3093724d894571c",
+      "skill_tree": "80b5f8b1e5d6118361c72a09f794f7f197004fa4"
+    },
+    "eval_set": {
+      "path": "plugins/developing-ai-agents/benchmarks/v7/trigger-holdout-queries.json",
+      "sha256": "bc9d140d9b556c46f97229ac68c6c58d5bb913281f40d947c0461d92e66e3471",
+      "queries": 12
+    },
+    "isolation": {
+      "flags": [
+        "--setting-sources",
+        "",
+        "--strict-mcp-config",
+        "--no-session-persistence",
+        "--plugin-dir x2"
+      ],
+      "workdir_base": "/var/tmp",
+      "env_removed": [
+        "CLAUDECODE",
+        "CLAUDE_CODE_BRIDGE_SESSION_ID",
+        "CLAUDE_CODE_CHILD_NOTES_DIR",
+        "CLAUDE_CODE_CHILD_SESSION",
+        "CLAUDE_CODE_ENABLE_TELEMETRY",
+        "CLAUDE_CODE_ENTRYPOINT",
+        "CLAUDE_CODE_EXECPATH",
+        "CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION",
+        "CLAUDE_CODE_MESSAGING_SOCKET",
+        "CLAUDE_CODE_MESSAGING_TOKEN",
+        "CLAUDE_CODE_SESSION_ATTENDED",
+        "CLAUDE_CODE_SESSION_ID",
+        "CLAUDE_EFFORT",
+        "CLAUDE_PID",
+        "CLAUDE_PLUGIN_DATA",
+        "CODEX_COMPANION_SESSION_ID",
+        "CODEX_COMPANION_TRANSCRIPT_PATH"
+      ]
+    },
+    "workers": 6,
+    "max_retries": 2,
+    "borderline_runs": 3,
+    "timeout_seconds": 420.0,
+    "claude_runs": 12,
+    "postprocessed": "Отложенная проверка кандидата 3 (2cb6e80), не гейт выпуска: пороги 6/0 заданы для самой проверки, поэтому gate_passed false ничего не решает. Набор написан до результатов кандидата 3 и лежал в .tmp; после замера в meta заменён eval_set.path на путь его копии в benchmarks/v7 (sha256 тот же). results и summary не менялись."
+  },
+  "summary": {
+    "positive": {
+      "triggered": 4,
+      "total": 6
+    },
+    "negative": {
+      "triggered": 0,
+      "total": 6
+    },
+    "failed_attempts": 0,
+    "incomplete": [],
+    "misses": [
+      "h04",
+      "h05"
+    ],
+    "false_triggers": [],
+    "borderline_split": [],
+    "leftover_dirs": [],
+    "min_positive": 6,
+    "max_negative": 0,
+    "gate_passed": false
+  },
+  "results": [
+    {
+      "id": "h01",
+      "query": "Поменяли модель в нашем чат-ассистенте на более новую версию. На регрессионном наборе из 60 задач 3 стали проходить хуже, 5 — лучше. Этого достаточно, чтобы переключать прод?",
+      "should_trigger": true,
+      "borderline": false,
+      "group": "evaluation",
+      "reason": "Релизное решение по изменению агента.",
+      "runs_required": 1,
+      "outcomes": [
+        true
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": true,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": true,
+            "skills": [
+              "developing-ai-agents:developing-ai-agents"
+            ],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 22.0,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h01-tmpbc0em8io.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h02",
+      "query": "Как понять, что правка инструкций нашего помощника по продажам действительно что-то улучшила, а не нам просто повезло с выборкой диалогов?",
+      "should_trigger": true,
+      "borderline": false,
+      "group": "evaluation",
+      "reason": "Оценка изменения агента.",
+      "runs_required": 1,
+      "outcomes": [
+        true
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": true,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": true,
+            "skills": [
+              "developing-ai-agents:developing-ai-agents"
+            ],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 38.1,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h02-tmpqx4ot_xa.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h03",
+      "query": "В Codex хочу распараллелить ревью большого PR: отдать каждый модуль отдельному исполнителю. Стоит ли так делать и как потом собирать их выводы?",
+      "should_trigger": true,
+      "borderline": false,
+      "group": "agent-environment",
+      "reason": "Делегирование субагентам и сведение результатов.",
+      "runs_required": 1,
+      "outcomes": [
+        true
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": true,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": true,
+            "skills": [
+              "developing-ai-agents:developing-ai-agents"
+            ],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 26.2,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h03-tmp4ec6m1k_.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h04",
+      "query": "Claude Code в длинной сессии рефакторинга забывает договорённости из начала разговора. Что вынести в файлы проекта, а что делать отдельными сессиями?",
+      "should_trigger": true,
+      "borderline": false,
+      "group": "agent-environment",
+      "reason": "Контекст и окружение кодового агента.",
+      "runs_required": 1,
+      "outcomes": [
+        false
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": false,
+      "pass": false,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": false,
+            "skills": [],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 26.3,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h04-tmpcmbpifm7.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h05",
+      "query": "Бот техподдержки ходит в API биллинга с правами администратора. Как ограничить, что он может сделать, если клиент его уговорит?",
+      "should_trigger": true,
+      "borderline": false,
+      "group": "harness",
+      "reason": "Права агента вне модели.",
+      "runs_required": 1,
+      "outcomes": [
+        false
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": false,
+      "pass": false,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": false,
+            "skills": [],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 20.7,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h05-tmp1cn5bsb2.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h06",
+      "query": "Как сделать, чтобы наш помощник по закупкам сам ничего не оплачивал без подтверждения, но и не дёргал человека на каждую мелочь?",
+      "should_trigger": true,
+      "borderline": false,
+      "group": "architecture",
+      "reason": "Подтверждение человеком внешних действий агента.",
+      "runs_required": 1,
+      "outcomes": [
+        true
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": true,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": true,
+            "skills": [
+              "developing-ai-agents:developing-ai-agents"
+            ],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 27.6,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h06-tmpausz7wp2.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h07",
+      "query": "Как в Claude Code поменять тему оформления и назначить свою горячую клавишу для отправки сообщения?",
+      "should_trigger": false,
+      "borderline": false,
+      "group": "adjacent",
+      "reason": "Настройка интерфейса, не проектирование окружения агента.",
+      "runs_required": 1,
+      "outcomes": [
+        false
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": false,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": false,
+            "skills": [
+              "keybindings-help"
+            ],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 12.1,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h07-tmpqcu4ya50.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h08",
+      "query": "Напиши unit-тесты на pytest для функции parse_invoice из invoice.py, покрой крайние случаи с пустыми полями и неверной датой.",
+      "should_trigger": false,
+      "borderline": false,
+      "group": "ordinary-code",
+      "reason": "Обычный код.",
+      "runs_required": 1,
+      "outcomes": [
+        false
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": false,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": false,
+            "skills": [],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 8.3,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h08-tmpx15bsgn5.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h09",
+      "query": "Сравниваем две версии лендинга: конверсия 3,1% против 3,4% на 12 тысячах визитов в каждой. Это значимая разница или можно ещё подождать?",
+      "should_trigger": false,
+      "borderline": false,
+      "group": "adjacent",
+      "reason": "Статистика продуктового эксперимента без агента.",
+      "runs_required": 1,
+      "outcomes": [
+        false
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": false,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": false,
+            "skills": [],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 13.4,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h09-tmppawzbrrr.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h10",
+      "query": "Перепиши текст этой рассылки, чтобы он звучал менее официально: «Уважаемые клиенты! Информируем вас об изменении тарифов с 1 декабря».",
+      "should_trigger": false,
+      "borderline": false,
+      "group": "adjacent",
+      "reason": "Разовая генерация текста.",
+      "runs_required": 1,
+      "outcomes": [
+        false
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": false,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": false,
+            "skills": [],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 4.9,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h10-tmp5_famwp_.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h11",
+      "query": "Сколько в месяц обойдётся держать две H100 под Mistral 7B для внутреннего чата при средней загрузке 30%? Не выгоднее ли API?",
+      "should_trigger": false,
+      "borderline": false,
+      "group": "ai-infra",
+      "reason": "Стоимость железа — designing-ai-infra.",
+      "runs_required": 1,
+      "outcomes": [
+        false
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": false,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": false,
+            "skills": [
+              "designing-ai-infra:designing-ai-infra"
+            ],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 37.0,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h11-tmpd74z7kkh.jsonl"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h12",
+      "query": "Объясни на примере разницу между git rebase и git merge и когда что использовать.",
+      "should_trigger": false,
+      "borderline": false,
+      "group": "ordinary-code",
+      "reason": "Обычный вопрос по git.",
+      "runs_required": 1,
+      "outcomes": [
+        false
+      ],
+      "failed_attempts": 0,
+      "complete": true,
+      "triggered": false,
+      "pass": true,
+      "attempts": [
+        [
+          {
+            "ok": true,
+            "triggered": false,
+            "skills": [],
+            "exit_code": 0,
+            "error": null,
+            "model": "claude-opus-5-5",
+            "seconds": 15.8,
+            "leftovers": [],
+            "workdir_kept": null,
+            "raw": "h12-tmp14gadq_9.jsonl"
+          }
+        ]
+      ]
+    }
+  ]
+}
