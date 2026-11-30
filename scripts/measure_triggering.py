@@ -116,6 +116,9 @@ class Attempt:
     leftovers: list[str] = field(default_factory=list)
     workdir_kept: str | None = None
     raw: str | None = None
+    # Встроенные и пользовательские скиллы без пространства имён: изоляция их
+    # не запрещает, но список сохраняется, чтобы его можно было проверить.
+    unnamespaced_skills: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -247,10 +250,12 @@ def _isolation_error(
     wanted = {name: str(path.resolve()) for name, path in expected.items()}
     if loaded != wanted:
         return f"isolation: загружены плагины {loaded}, ожидались {wanted}"
-    skills = set(init.get("skills", []))
-    missing = [name for name in expected if f"{name}:{name}" not in skills]
-    if missing:
-        return f"isolation: нет скиллов {missing}"
+    namespaced = {skill for skill in init.get("skills", []) if ":" in skill}
+    wanted_skills = {f"{name}:{name}" for name in expected}
+    if namespaced != wanted_skills:
+        extra = sorted(namespaced - wanted_skills)
+        missing = sorted(wanted_skills - namespaced)
+        return f"isolation: лишние скиллы {extra}, нет скиллов {missing}"
     return None
 
 
@@ -271,6 +276,9 @@ def inspect_run(
             if block.get("type") == "tool_use" and block.get("name") == "Skill":
                 skills.append(str(block.get("input", {}).get("skill", "")))
     model = init.get("model") if init else None
+    unnamespaced = sorted(
+        str(skill) for skill in (init or {}).get("skills", []) if ":" not in skill
+    )
     result = next((e for e in events if e.get("type") == "result"), None)
 
     error: str | None
@@ -293,6 +301,7 @@ def inspect_run(
             exit_code=returncode,
             error=error,
             model=model,
+            unnamespaced_skills=unnamespaced,
         )
     return Attempt(
         ok=True,
@@ -300,6 +309,7 @@ def inspect_run(
         skills=skills,
         exit_code=returncode,
         model=model,
+        unnamespaced_skills=unnamespaced,
     )
 
 
@@ -645,6 +655,14 @@ def main(
             "flags": [*ISOLATION_FLAGS, "--no-session-persistence", "--plugin-dir x2"],
             "workdir_base": str(arguments.workdir_base),
             "env_removed": sorted(set(os.environ) - set(env)),
+            "unnamespaced_skills": sorted(
+                {
+                    skill
+                    for slot in slots
+                    for attempt in slot
+                    for skill in attempt.unnamespaced_skills
+                }
+            ),
         },
         "workers": arguments.workers,
         "max_retries": MAX_RETRIES,

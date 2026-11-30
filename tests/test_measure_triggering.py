@@ -180,6 +180,36 @@ class InspectRunTests(unittest.TestCase):
         self.assertIn("isolation", attempt.error or "")
 
 
+class SkillListTests(unittest.TestCase):
+    def init_with_skills(self, skills: list[str]) -> dict[str, object]:
+        event = init_event(EXPECTED)
+        event["skills"] = skills
+        return event
+
+    def test_foreign_plugin_skill_breaks_isolation(self) -> None:
+        # Плагин не в списке plugins, но его скилл виден модели.
+        skills = [f"{CANDIDATE}:{CANDIDATE}", f"{NEIGHBOR}:{NEIGHBOR}", "duck:grill"]
+
+        attempt = inspect(0, self.init_with_skills(skills), RESULT_OK)
+
+        self.assertFalse(attempt.ok)
+        self.assertIn("isolation", attempt.error or "")
+        self.assertIn("duck:grill", attempt.error or "")
+
+    def test_skills_without_namespace_are_recorded(self) -> None:
+        skills = [
+            f"{CANDIDATE}:{CANDIDATE}",
+            f"{NEIGHBOR}:{NEIGHBOR}",
+            "dataviz",
+            "run",
+        ]
+
+        attempt = inspect(0, self.init_with_skills(skills), RESULT_OK)
+
+        self.assertTrue(attempt.ok)
+        self.assertEqual(["dataviz", "run"], attempt.unnamespaced_skills)
+
+
 class SlotTests(unittest.TestCase):
     def test_failure_is_retried_until_success(self) -> None:
         attempts = iter([failed_attempt(), ok_attempt(True)])
@@ -624,6 +654,13 @@ class MainTests(unittest.TestCase):
         self.assertEqual(f"{self.repo.name}@{candidate['commit']}", candidate["source"])
         self.assertNotIn(str(self.temp), json.dumps(payload["meta"]["candidate"]))
         self.assertNotIn(str(self.temp), json.dumps(payload["meta"]["neighbor"]))
+
+    def test_unnamespaced_skills_are_collected_in_meta(self) -> None:
+        _, payload = self.run_main(FakeClaude({"нужный": True, "лишний": False}))
+
+        self.assertEqual(
+            ["dataviz"], payload["meta"]["isolation"]["unnamespaced_skills"]
+        )
 
     def test_runs_in_fresh_neutral_directories_with_clean_env(self) -> None:
         fake = FakeClaude({"нужный": True, "лишний": False})
