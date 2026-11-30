@@ -57,6 +57,7 @@
 | Файлы проектных инструкций (`CLAUDE.md`, `AGENTS.md`) | `references/source-book/chapter5.md:77` | [ch05](chapters/ch05-coding-agents.md) |
 | Код как метаспособность; бизнес-правила в коде | `references/source-book/chapter5.md:381`, `references/source-book/chapter5.md:430` | [ch05](chapters/ch05-coding-agents.md) |
 | Что остаётся вне модели | `references/source-book/afterword.md:51` | [ch11](chapters/ch11-afterword.md) |
+| Основные изменения версии 3.0: специализированные модели для суждений, разрежение наблюдений, новые примеры | `references/source-book/afterword.md:79` | [ch11](chapters/ch11-afterword.md) |
 
 ### Контекст
 
@@ -107,7 +108,7 @@
 | MCP и Skill Hub | `references/source-book/chapter4.md:120` | [ch04](chapters/ch04-tools.md) |
 | Много инструментов: индекс, загрузка по запросу, активное обнаружение | `references/source-book/chapter4.md:165`, `references/source-book/chapter4.md:171`, `references/source-book/chapter4.md:192` | [ch04](chapters/ch04-tools.md) |
 | Инструменты восприятия: усечение, продолжение чтения, кэш | `references/source-book/chapter4.md:255` | [ch04](chapters/ch04-tools.md) |
-| Инструменты выполнения: проверка, Sidecar, песочница, идемпотентность, отмена | `references/source-book/chapter4.md:331` | [ch04](chapters/ch04-tools.md) |
+| Инструменты выполнения: проверка, Sidecar, программа одобрения Sentinel, песочница, идемпотентность, отмена | `references/source-book/chapter4.md:331` | [ch04](chapters/ch04-tools.md) |
 | Инструменты совместной работы | `references/source-book/chapter4.md:465` | [ch04](chapters/ch04-tools.md) |
 | Поиск и редактирование файлов в Coding-агенте | `references/source-book/chapter5.md:279`, `references/source-book/chapter5.md:307` | [ch05](chapters/ch05-coding-agents.md) |
 | Код как системный адаптер | `references/source-book/chapter5.md:619` | [ch05](chapters/ch05-coding-agents.md) |
@@ -119,6 +120,7 @@
 | Восстановление после сбоев: уровни, отпечаток вызова, тайм-ауты, нейтральная траектория, обрыв вывода | `references/source-book/chapter5.md:167` | [ch05](chapters/ch05-coding-agents.md) |
 | Смертельная триада, постоянная память, лояльность принципалу | `references/source-book/chapter5.md:341` | [ch05](chapters/ch05-coding-agents.md) |
 | Самозагрузка агента, детерминированные проверки среды | `references/source-book/chapter5.md:790` | [ch05](chapters/ch05-coding-agents.md) |
+| Сгенерированный код на компьютере пользователя: копии выбранных файлов, Bubblewrap и Landlock, проверка перед сохранением; эксперимент 5-17 | `references/source-book/chapter5.md:832` | [ch05](chapters/ch05-coding-agents.md) |
 
 ### Память и знания
 
