@@ -31,7 +31,7 @@
         "references/source-book/chapter4.md:331",
         "references/source-book/chapter5.md:430",
         "references/source-book/chapter7.md:729",
-        "references/source-book/chapter10.md:47",
+        "references/source-book/chapter10.md:25",
         "references/source-book/chapter10.md:761"
       ],
       "sources_2_0": [
@@ -417,11 +417,12 @@
       ],
       "sources": [
         "references/source-book/chapter7.md:382",
-        "references/source-book/chapter10.md:47",
-        "references/source-book/chapter10.md:86",
+        "references/source-book/chapter10.md:25",
+        "references/source-book/chapter10.md:89",
         "references/source-book/chapter10.md:222",
-        "references/source-book/chapter10.md:570",
-        "references/source-book/chapter10.md:761"
+        "references/source-book/chapter10.md:571",
+        "references/source-book/chapter10.md:761",
+        "references/source-book/reference-answers.md:429"
       ],
       "sources_2_0": [
         "chapter7.md:469",
@@ -906,7 +907,7 @@
         "references/source-book/introduction.md:3",
         "references/source-book/chapter1.md:324",
         "references/source-book/chapter7.md:406",
-        "references/source-book/chapter10.md:570"
+        "references/source-book/chapter10.md:571"
       ]
     },
     {
@@ -1031,8 +1032,8 @@
         "references/playbooks/multi-agent-choice.md"
       ],
       "sources": [
-        "references/source-book/chapter10.md:47",
-        "references/source-book/chapter10.md:544",
+        "references/source-book/chapter10.md:25",
+        "references/source-book/chapter10.md:545",
         "references/source-book/chapter10.md:761",
         "references/source-book/reference-answers.md:429"
       ]
@@ -1057,8 +1058,8 @@
         "references/playbooks/multi-agent-choice.md"
       ],
       "sources": [
-        "references/source-book/chapter10.md:592",
-        "references/source-book/chapter10.md:190",
+        "references/source-book/chapter10.md:593",
+        "references/source-book/chapter10.md:500",
         "references/source-book/chapter1.md:551"
       ],
       "sources_2_0": [
