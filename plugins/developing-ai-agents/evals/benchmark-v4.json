@@ -24,15 +24,15 @@
         "references/templates/agent-design.md"
       ],
       "sources": [
-        "references/source-book/chapter1.md:320",
-        "references/source-book/chapter1.md:455",
-        "references/source-book/chapter1.md:463",
-        "references/source-book/chapter1.md:553",
+        "references/source-book/chapter1.md:324",
+        "references/source-book/chapter1.md:459",
+        "references/source-book/chapter1.md:467",
+        "references/source-book/chapter1.md:557",
         "references/source-book/chapter4.md:331",
         "references/source-book/chapter5.md:430",
         "references/source-book/chapter7.md:729",
         "references/source-book/chapter10.md:47",
-        "references/source-book/chapter10.md:742"
+        "references/source-book/chapter10.md:761"
       ],
       "sources_2_0": [
         "chapter1.md:266",
@@ -103,8 +103,8 @@
         "references/templates/tool-contract.md"
       ],
       "sources": [
-        "references/source-book/chapter1.md:320",
-        "references/source-book/chapter1.md:553",
+        "references/source-book/chapter1.md:324",
+        "references/source-book/chapter1.md:557",
         "references/source-book/chapter2.md:762",
         "references/source-book/chapter4.md:86",
         "references/source-book/chapter4.md:331",
@@ -143,7 +143,7 @@
         "references/playbooks/async-events.md"
       ],
       "sources": [
-        "references/source-book/chapter1.md:320",
+        "references/source-book/chapter1.md:324",
         "references/source-book/chapter4.md:331",
         "references/source-book/chapter5.md:167",
         "references/source-book/chapter6.md:135",
@@ -219,7 +219,7 @@
         "references/playbooks/harness-review.md"
       ],
       "sources": [
-        "references/source-book/chapter1.md:320",
+        "references/source-book/chapter1.md:324",
         "references/source-book/chapter2.md:1086",
         "references/source-book/chapter5.md:117",
         "references/source-book/chapter5.md:167",
@@ -333,7 +333,7 @@
         "references/templates/update-proposal.md"
       ],
       "sources": [
-        "references/source-book/chapter1.md:606",
+        "references/source-book/chapter1.md:610",
         "references/source-book/chapter5.md:167",
         "references/source-book/chapter5.md:341",
         "references/source-book/chapter9.md:21",
@@ -419,9 +419,9 @@
         "references/source-book/chapter7.md:382",
         "references/source-book/chapter10.md:47",
         "references/source-book/chapter10.md:86",
-        "references/source-book/chapter10.md:249",
+        "references/source-book/chapter10.md:222",
         "references/source-book/chapter10.md:570",
-        "references/source-book/chapter10.md:742"
+        "references/source-book/chapter10.md:761"
       ],
       "sources_2_0": [
         "chapter7.md:469",
@@ -453,10 +453,10 @@
         "references/templates/harness-spec.md"
       ],
       "sources": [
-        "references/source-book/chapter1.md:320",
-        "references/source-book/chapter1.md:437",
-        "references/source-book/chapter1.md:553",
-        "references/source-book/chapter1.md:606",
+        "references/source-book/chapter1.md:324",
+        "references/source-book/chapter1.md:441",
+        "references/source-book/chapter1.md:557",
+        "references/source-book/chapter1.md:610",
         "references/source-book/chapter2.md:997",
         "references/source-book/chapter3.md:13",
         "references/source-book/chapter3.md:598",
@@ -652,7 +652,7 @@
         "references/playbooks/continual-evolution.md"
       ],
       "sources": [
-        "references/source-book/chapter1.md:606",
+        "references/source-book/chapter1.md:610",
         "references/source-book/chapter7.md:257",
         "references/source-book/chapter7.md:463",
         "references/source-book/chapter7.md:649",
@@ -879,7 +879,7 @@
       "sources": [
         "references/source-book/chapter3.md:547",
         "references/source-book/chapter3.md:598",
-        "references/source-book/chapter1.md:547"
+        "references/source-book/chapter1.md:551"
       ]
     },
     {
@@ -904,7 +904,7 @@
       ],
       "sources": [
         "references/source-book/introduction.md:3",
-        "references/source-book/chapter1.md:320",
+        "references/source-book/chapter1.md:324",
         "references/source-book/chapter7.md:406",
         "references/source-book/chapter10.md:570"
       ]
@@ -1033,7 +1033,7 @@
       "sources": [
         "references/source-book/chapter10.md:47",
         "references/source-book/chapter10.md:544",
-        "references/source-book/chapter10.md:742",
+        "references/source-book/chapter10.md:761",
         "references/source-book/reference-answers.md:429"
       ]
     },
@@ -1058,8 +1058,8 @@
       ],
       "sources": [
         "references/source-book/chapter10.md:592",
-        "references/source-book/chapter10.md:179",
-        "references/source-book/chapter1.md:547"
+        "references/source-book/chapter10.md:190",
+        "references/source-book/chapter1.md:551"
       ],
       "sources_2_0": [
         "chapter10.md:633",
@@ -1088,7 +1088,7 @@
       ],
       "sources": [
         "references/source-book/chapter5.md:341",
-        "references/source-book/chapter1.md:547"
+        "references/source-book/chapter1.md:551"
       ]
     },
     {
@@ -1110,7 +1110,7 @@
         "references/playbooks/design-agent.md"
       ],
       "sources": [
-        "references/source-book/chapter1.md:417"
+        "references/source-book/chapter1.md:421"
       ]
     },
     {
@@ -1139,7 +1139,7 @@
         "references/source-book/chapter6.md:221",
         "references/source-book/chapter6.md:288",
         "references/source-book/chapter6.md:353",
-        "references/source-book/chapter4.md:461"
+        "references/source-book/chapter4.md:465"
       ]
     }
   ]

@@ -5,8 +5,8 @@
 
 ## Откуда книга
 
-- Оригинал: [bojieli/ai-agent-book](https://github.com/bojieli/ai-agent-book), версия post-v3.1, коммит `40f4ce57` (`40f4ce5778e6cc93e3606c3079bf8cf13a0c4d04`).
-- Перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book), «Русский перевод: community edition», издание 3.1, коммит `c492b1d1` (`c492b1d164efff16bef1c36886c5380c8f2a69a7`), каталог `updates/v3.1/book`.
+- Оригинал: [bojieli/ai-agent-book](https://github.com/bojieli/ai-agent-book), версия post-v3.1, коммит `b8cdc9c0` (`b8cdc9c0470836bb1e78514baeb52d831597a6ef`).
+- Перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book), «Русский перевод: community edition», издание 3.1, коммит `92f819de` (`92f819de23763e300197cd06910c0085616183cf`), каталог `updates/v3.1/book`.
 - Вложенная копия — `references/source-book/`: 13 файлов этого каталога, побайтно (сверка sha256 по каждому файлу).
 - Те же коммиты и каталог записаны в `scripts/build_source_lock.py`, `SOURCE.json` и `NOTICE` (в корне репозитория и в `plugins/developing-ai-agents/`) и в `README.md`.
 
@@ -44,15 +44,15 @@
 | Выполнение подтверждает след во внешнем мире | `references/source-book/introduction.md:3` | [ch00](chapters/ch00-preface.md) |
 | Три вопроса каждого шага; агент = LLM + контекст + инструменты | `references/source-book/introduction.md:31`, `references/source-book/chapter1.md:9` | [ch00](chapters/ch00-preface.md), [ch01](chapters/ch01-agent-foundations.md) |
 | Пространство наблюдений и пространство действий | `references/source-book/chapter1.md:41` | [ch01](chapters/ch01-agent-foundations.md) |
-| Пять типов контекста, абляция | `references/source-book/chapter1.md:166` | [ch01](chapters/ch01-agent-foundations.md) |
-| Цикл ReAct, траектория | `references/source-book/chapter1.md:198` | [ch01](chapters/ch01-agent-foundations.md) |
-| Agent = Model + Harness, пять функций, граница со средой, `verify_completion` | `references/source-book/chapter1.md:320` | [ch01](chapters/ch01-agent-foundations.md) |
-| Этап сбоя до правки промпта; от промпт-инжиниринга к графовому | `references/source-book/chapter1.md:395` | [ch01](chapters/ch01-agent-foundations.md) |
-| Какой этап делегирует пользователь; простота, прозрачность, ACI | `references/source-book/chapter1.md:417` | [ch01](chapters/ch01-agent-foundations.md) |
-| Выбор модели | `references/source-book/chapter1.md:437` | [ch01](chapters/ch01-agent-foundations.md) |
-| Однократный вызов, рабочий процесс, автономный агент | `references/source-book/chapter1.md:455`, `references/source-book/chapter1.md:463`, `references/source-book/chapter1.md:501`, `references/source-book/chapter1.md:513` | [ch01](chapters/ch01-agent-foundations.md) |
-| Защитные барьеры трёх уровней, участие человека | `references/source-book/chapter1.md:553`, `references/source-book/chapter1.md:576` | [ch01](chapters/ch01-agent-foundations.md) |
-| Пять сквозных паттернов | `references/source-book/chapter1.md:606` | [ch01](chapters/ch01-agent-foundations.md) |
+| Пять типов контекста, абляция | `references/source-book/chapter1.md:170` | [ch01](chapters/ch01-agent-foundations.md) |
+| Цикл ReAct, траектория | `references/source-book/chapter1.md:202` | [ch01](chapters/ch01-agent-foundations.md) |
+| Agent = Model + Harness, пять функций, граница со средой, `verify_completion` | `references/source-book/chapter1.md:324` | [ch01](chapters/ch01-agent-foundations.md) |
+| Этап сбоя до правки промпта; от промпт-инжиниринга к графовому | `references/source-book/chapter1.md:399` | [ch01](chapters/ch01-agent-foundations.md) |
+| Какой этап делегирует пользователь; простота, прозрачность, ACI | `references/source-book/chapter1.md:421` | [ch01](chapters/ch01-agent-foundations.md) |
+| Выбор модели | `references/source-book/chapter1.md:441` | [ch01](chapters/ch01-agent-foundations.md) |
+| Однократный вызов, рабочий процесс, автономный агент | `references/source-book/chapter1.md:459`, `references/source-book/chapter1.md:467`, `references/source-book/chapter1.md:505`, `references/source-book/chapter1.md:517` | [ch01](chapters/ch01-agent-foundations.md) |
+| Защитные барьеры трёх уровней, участие человека | `references/source-book/chapter1.md:557`, `references/source-book/chapter1.md:580` | [ch01](chapters/ch01-agent-foundations.md) |
+| Пять сквозных паттернов | `references/source-book/chapter1.md:610` | [ch01](chapters/ch01-agent-foundations.md) |
 | Harness в Coding-агенте; ясность цели × проверяемость | `references/source-book/chapter5.md:117` | [ch05](chapters/ch05-coding-agents.md) |
 | Файлы проектных инструкций (`CLAUDE.md`, `AGENTS.md`) | `references/source-book/chapter5.md:77` | [ch05](chapters/ch05-coding-agents.md) |
 | Код как метаспособность; бизнес-правила в коде | `references/source-book/chapter5.md:381`, `references/source-book/chapter5.md:430` | [ch05](chapters/ch05-coding-agents.md) |
@@ -99,7 +99,7 @@
 
 | Тема | Раздел книги | Конспект |
 |---|---|---|
-| Пять типов инструментов | `references/source-book/chapter1.md:83`, `references/source-book/chapter4.md:9` | [ch01](chapters/ch01-agent-foundations.md), [ch04](chapters/ch04-tools.md) |
+| Пять типов инструментов | `references/source-book/chapter1.md:87`, `references/source-book/chapter4.md:9` | [ch01](chapters/ch01-agent-foundations.md), [ch04](chapters/ch04-tools.md) |
 | ACI: инструменты вокруг задач | `references/source-book/chapter4.md:35` | [ch04](chapters/ch04-tools.md) |
 | Форма возможности: специализированный инструмент, универсальный исполнитель, Skill, Code Mode | `references/source-book/chapter4.md:43` | [ch04](chapters/ch04-tools.md) |
 | Описание инструмента | `references/source-book/chapter4.md:86` | [ch04](chapters/ch04-tools.md) |
@@ -108,7 +108,7 @@
 | Много инструментов: индекс, загрузка по запросу, активное обнаружение | `references/source-book/chapter4.md:165`, `references/source-book/chapter4.md:171`, `references/source-book/chapter4.md:192` | [ch04](chapters/ch04-tools.md) |
 | Инструменты восприятия: усечение, продолжение чтения, кэш | `references/source-book/chapter4.md:255` | [ch04](chapters/ch04-tools.md) |
 | Инструменты выполнения: проверка, Sidecar, песочница, идемпотентность, отмена | `references/source-book/chapter4.md:331` | [ch04](chapters/ch04-tools.md) |
-| Инструменты совместной работы | `references/source-book/chapter4.md:461` | [ch04](chapters/ch04-tools.md) |
+| Инструменты совместной работы | `references/source-book/chapter4.md:465` | [ch04](chapters/ch04-tools.md) |
 | Поиск и редактирование файлов в Coding-агенте | `references/source-book/chapter5.md:279`, `references/source-book/chapter5.md:307` | [ch05](chapters/ch05-coding-agents.md) |
 | Код как системный адаптер | `references/source-book/chapter5.md:619` | [ch05](chapters/ch05-coding-agents.md) |
 
@@ -216,19 +216,19 @@
 | Две оси: общий ли контекст, топология | `references/source-book/chapter10.md:17`, `references/source-book/chapter10.md:35` | [ch10](chapters/ch10-multi-agent.md) |
 | Когда несколько агентов лучше одного; бюджет шагов | `references/source-book/chapter10.md:47` | [ch10](chapters/ch10-multi-agent.md) |
 | Общий контекст; передача роли | `references/source-book/chapter10.md:86` | [ch10](chapters/ch10-multi-agent.md) |
-| Раздельный контекст: файловая система, сообщения, отмена | `references/source-book/chapter10.md:117`, `references/source-book/chapter10.md:148`, `references/source-book/chapter10.md:179` | [ch10](chapters/ch10-multi-agent.md) |
-| Равноправное взаимодействие, инженерия циклов, предлагающий — проверяющий | `references/source-book/chapter10.md:211`, `references/source-book/chapter10.md:217`, `references/source-book/chapter10.md:249` | [ch10](chapters/ch10-multi-agent.md) |
-| Режим управляющего; децентрализованный режим, пакет задачи | `references/source-book/chapter10.md:309`, `references/source-book/chapter10.md:457` | [ch10](chapters/ch10-multi-agent.md) |
-| Протокол A2A | `references/source-book/chapter10.md:511` | [ch10](chapters/ch10-multi-agent.md) |
+| Раздельный контекст: файловая система, сообщения, отмена | `references/source-book/chapter10.md:117`, `references/source-book/chapter10.md:159`, `references/source-book/chapter10.md:190` | [ch10](chapters/ch10-multi-agent.md) |
+| Равноправное взаимодействие, инженерия циклов, предлагающий — проверяющий | `references/source-book/chapter10.md:211`, `references/source-book/chapter10.md:217`, `references/source-book/chapter10.md:222` | [ch10](chapters/ch10-multi-agent.md) |
+| Режим управляющего; децентрализованный режим, пакет задачи | `references/source-book/chapter10.md:309`, `references/source-book/chapter10.md:424` | [ch10](chapters/ch10-multi-agent.md) |
+| Протокол A2A | `references/source-book/chapter10.md:617` | [ch10](chapters/ch10-multi-agent.md) |
 | Режимы отказа: аварийный и византийский | `references/source-book/chapter10.md:544` | [ch10](chapters/ch10-multi-agent.md) |
 | Шесть режимов отказа | `references/source-book/chapter10.md:558`, `references/source-book/chapter10.md:570`, `references/source-book/chapter10.md:576`, `references/source-book/chapter10.md:584`, `references/source-book/chapter10.md:592`, `references/source-book/chapter10.md:604` | [ch10](chapters/ch10-multi-agent.md) |
-| Бриф для субагента | `references/source-book/chapter4.md:461` | [ch04](chapters/ch04-tools.md) |
+| Бриф для субагента | `references/source-book/chapter4.md:465` | [ch04](chapters/ch04-tools.md) |
 | Общество агентов | `references/source-book/chapter10.md:612` | [ch10](chapters/ch10-multi-agent.md) |
-| Сначала новая информация, базовая линия — одиночный агент | `references/source-book/chapter10.md:742` | [ch10](chapters/ch10-multi-agent.md) |
+| Сначала новая информация, базовая линия — одиночный агент | `references/source-book/chapter10.md:761` | [ch10](chapters/ch10-multi-agent.md) |
 
 ## Пометки «Уточнение русского издания»
 
-В издании 3.1 их девять: в этих местах русское издание намеренно отступает от смысла автора, с пояснением и источником. Остальной текст переводит автора, но в переводе возможны неточности по сравнению с оригиналом; при сомнении сверяй с оригиналом по пину upstream (коммит `40f4ce57` выше).
+В издании 3.1 их девять: в этих местах русское издание намеренно отступает от смысла автора, с пояснением и источником. Остальной текст переводит автора, но в переводе возможны неточности по сравнению с оригиналом; при сомнении сверяй с оригиналом по пину upstream (коммит `b8cdc9c0` выше).
 В конспектах пометка оформляется двумя цитатами с подписями "У автора" и "русское издание уточняет".
 
 | № | Пометка | Раздел | У автора | Что уточняет издание |

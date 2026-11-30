@@ -138,10 +138,10 @@ claude plugin validate . --strict
 
 - Автор книги: [Bojie Li](https://github.com/bojieli).
 - Оригинал: [bojieli/ai-agent-book](https://github.com/bojieli/ai-agent-book),
-  версия post-v3.1, коммит `40f4ce57`.
+  версия post-v3.1, коммит `b8cdc9c0`.
 - Русский перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book),
   «Русский перевод: community edition», издание 3.1: каталог
-  `updates/v3.1/book`, коммит `c492b1d1`.
+  `updates/v3.1/book`, коммит `92f819de`.
   Русское издание содержит помеченные редакционные уточнения: отступления от
   авторского смысла помечены «Уточнение русского издания» с пояснением и
   источником.

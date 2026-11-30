@@ -26,7 +26,7 @@
 
 ## Глава 1. Введение в AI-агентов
 
-Раздел: `references/source-book/reference-answers.md:7`; вопросы в главе: `references/source-book/chapter1.md:636`.
+Раздел: `references/source-book/reference-answers.md:7`; вопросы в главе: `references/source-book/chapter1.md:640`.
 
 **Тезис.** Ответы начинают разбор с входов модели, меняют по одному компоненту за раз и оставляют идентификацию, авторизацию и внешнее выполнение доверенной среде.
 
@@ -105,7 +105,7 @@
 
 ## Глава 4. Инструменты
 
-Раздел: `references/source-book/reference-answers.md:147`; вопросы в главе: `references/source-book/chapter4.md:516`.
+Раздел: `references/source-book/reference-answers.md:147`; вопросы в главе: `references/source-book/chapter4.md:520`.
 
 **Тезис.** Ответы отделяют жизненный цикл задачи от соединения и окна, описывают инструменты по тому, что они фактически возвращают, и проверяют внешнюю операцию чтением её состояния.
 
@@ -126,7 +126,7 @@
 
 ## Глава 5. Coding Agent и универсальный AI-агент
 
-Раздел: `references/source-book/reference-answers.md:173`; вопросы в главе: `references/source-book/chapter5.md:842`.
+Раздел: `references/source-book/reference-answers.md:173`; вопросы в главе: `references/source-book/chapter5.md:869`.
 
 **Тезис.** Ответы перечисляют нужный доступ до выдачи прав, решают по фактам исполнительного сервиса, а не по предположению модели, и версионируют правила и поколения агентов с регрессией и откатом.
 
@@ -266,7 +266,7 @@
 
 ## Глава 10. Совместная работа нескольких AI-агентов
 
-Раздел: `references/source-book/reference-answers.md:429`; вопросы в главе: `references/source-book/chapter10.md:752`.
+Раздел: `references/source-book/reference-answers.md:429`; вопросы в главе: `references/source-book/chapter10.md:767`.
 
 **Тезис.** Ответы сравнивают варианты при равных бюджетах и тех же свидетельствах, делают регистрацию результата и уведомления атомарными и идемпотентными и оставляют полномочия и бюджет среде выполнения.
 
