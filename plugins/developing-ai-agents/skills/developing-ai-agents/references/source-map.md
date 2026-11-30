@@ -215,18 +215,24 @@
 
 | Тема | Раздел книги | Конспект |
 |---|---|---|
-| Две оси: общий ли контекст, топология | `references/source-book/chapter10.md:17`, `references/source-book/chapter10.md:35` | [ch10](chapters/ch10-multi-agent.md) |
-| Когда несколько агентов лучше одного; бюджет шагов | `references/source-book/chapter10.md:47` | [ch10](chapters/ch10-multi-agent.md) |
-| Общий контекст; передача роли | `references/source-book/chapter10.md:86` | [ch10](chapters/ch10-multi-agent.md) |
-| Раздельный контекст: файловая система, сообщения, отмена | `references/source-book/chapter10.md:117`, `references/source-book/chapter10.md:159`, `references/source-book/chapter10.md:190` | [ch10](chapters/ch10-multi-agent.md) |
-| Равноправное взаимодействие, инженерия циклов, предлагающий — проверяющий | `references/source-book/chapter10.md:211`, `references/source-book/chapter10.md:217`, `references/source-book/chapter10.md:222` | [ch10](chapters/ch10-multi-agent.md) |
-| Режим управляющего; децентрализованный режим, пакет задачи | `references/source-book/chapter10.md:309`, `references/source-book/chapter10.md:424` | [ch10](chapters/ch10-multi-agent.md) |
-| Протокол A2A | `references/source-book/chapter10.md:617` | [ch10](chapters/ch10-multi-agent.md) |
-| Режимы отказа: аварийный и византийский | `references/source-book/chapter10.md:544` | [ch10](chapters/ch10-multi-agent.md) |
-| Шесть режимов отказа | `references/source-book/chapter10.md:558`, `references/source-book/chapter10.md:570`, `references/source-book/chapter10.md:576`, `references/source-book/chapter10.md:584`, `references/source-book/chapter10.md:592`, `references/source-book/chapter10.md:604` | [ch10](chapters/ch10-multi-agent.md) |
+| Экономика контекста; два решения: общий ли контекст, кто назначает следующий шаг | `references/source-book/chapter10.md:7` | [ch10](chapters/ch10-multi-agent.md) |
+| Когда несколько агентов лучше одного: прирост информации, одиночная базовая линия | `references/source-book/chapter10.md:25` | [ch10](chapters/ch10-multi-agent.md) |
+| Зависимости между задачами; роли и полномочия, одно- и многоуровневое делегирование | `references/source-book/chapter10.md:51`, `references/source-book/chapter10.md:59`, `references/source-book/chapter10.md:362` | [ch10](chapters/ch10-multi-agent.md) |
+| Форма участия: разовое поручение, временный и постоянный участник | `references/source-book/chapter10.md:69` | [ch10](chapters/ch10-multi-agent.md) |
+| Что передавать и какой записи доверять: адресное сообщение, рассылка, доска объявлений с версиями | `references/source-book/chapter10.md:89` | [ch10](chapters/ch10-multi-agent.md) |
+| Общий контекст: смена роли или загрузка Skill | `references/source-book/chapter10.md:103` | [ch10](chapters/ch10-multi-agent.md) |
+| Независимые контексты: файловая система, сообщения, состояние подзадач | `references/source-book/chapter10.md:130`, `references/source-book/chapter10.md:159`, `references/source-book/chapter10.md:190` | [ch10](chapters/ch10-multi-agent.md) |
+| Модели взаимодействия; одноранговая работа, предлагающий — проверяющий, дискуссия | `references/source-book/chapter10.md:212`, `references/source-book/chapter10.md:216`, `references/source-book/chapter10.md:222`, `references/source-book/chapter10.md:261` | [ch10](chapters/ch10-multi-agent.md) |
+| Модель управляющего; децентрализованный режим, пакет задачи | `references/source-book/chapter10.md:291`, `references/source-book/chapter10.md:424` | [ch10](chapters/ch10-multi-agent.md) |
+| Приёмка по версии, восстановление по карточке задачи; инженерия циклов | `references/source-book/chapter10.md:462`, `references/source-book/chapter10.md:468` | [ch10](chapters/ch10-multi-agent.md) |
+| Завершение параллельных ветвей, отмена по дереву подзадач | `references/source-book/chapter10.md:500` | [ch10](chapters/ch10-multi-agent.md) |
+| Бюджет шагов и резерв на проверку | `references/source-book/chapter10.md:533` | [ch10](chapters/ch10-multi-agent.md) |
+| Режимы отказа: аварийный и византийский | `references/source-book/chapter10.md:545` | [ch10](chapters/ch10-multi-agent.md) |
+| Шесть режимов отказа | `references/source-book/chapter10.md:559`, `references/source-book/chapter10.md:571`, `references/source-book/chapter10.md:577`, `references/source-book/chapter10.md:585`, `references/source-book/chapter10.md:593`, `references/source-book/chapter10.md:605` | [ch10](chapters/ch10-multi-agent.md) |
 | Бриф для субагента | `references/source-book/chapter4.md:465` | [ch04](chapters/ch04-tools.md) |
-| Общество агентов | `references/source-book/chapter10.md:612` | [ch10](chapters/ch10-multi-agent.md) |
-| Сначала новая информация, базовая линия — одиночный агент | `references/source-book/chapter10.md:761` | [ch10](chapters/ch10-multi-agent.md) |
+| Собственные цели участников; протокол A2A | `references/source-book/chapter10.md:613`, `references/source-book/chapter10.md:617` | [ch10](chapters/ch10-multi-agent.md) |
+| Общество агентов | `references/source-book/chapter10.md:650` | [ch10](chapters/ch10-multi-agent.md) |
+| Итоги: сравнение команды с одиночным агентом при одинаковых свидетельствах, задаче и критериях приёмки | `references/source-book/chapter10.md:761` | [ch10](chapters/ch10-multi-agent.md) |
 
 ## Пометки «Уточнение русского издания»
 
