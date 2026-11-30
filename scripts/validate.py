@@ -242,7 +242,9 @@ def parse_frontmatter(text: str) -> dict[str, str]:
     for line in lines[1:]:
         if line == "---":
             return values
-        if ":" not in line:
+        # Только ключи верхнего уровня: вложенный ключ с тем же именем не
+        # должен подменять верхний.
+        if ":" not in line or line[:1] in (" ", "\t"):
             continue
         key, value = line.split(":", maxsplit=1)
         values[key.strip()] = value.strip()
@@ -278,8 +280,8 @@ def description_errors(text: str) -> list[str]:
             f"ожидался один ключ description верхнего уровня, найдено {len(keys)}"
         )
     line = block[keys[0]]
-    if not line.startswith(DESCRIPTION_KEY):
-        return problem("строка должна начинаться ровно с «description:»")
+    if not line.startswith(DESCRIPTION_KEY + " ") and line != DESCRIPTION_KEY:
+        return problem("строка должна начинаться ровно с «description: »")
     value = line.removeprefix(DESCRIPTION_KEY).strip()
     if not value:
         return problem("пустое значение")

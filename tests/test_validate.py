@@ -20,7 +20,7 @@ from repository_fixture import (
     run_validator,
 )
 from source_anchors import anchor_kind
-from validate import chapter_heading_line, description_errors
+from validate import chapter_heading_line, description_errors, parse_frontmatter
 
 PLAYBOOK_KEY = "references/playbooks/fixture-playbook.md"
 TEMPLATE_KEY = "references/templates/fixture-template.md"
@@ -624,6 +624,25 @@ class DescriptionLineTests(unittest.TestCase):
 
     def test_space_before_colon_is_rejected(self) -> None:
         self.assert_rejected(skill_md("description : actual"))
+        # Этот вход ловит только проверка начала строки: «: » внутри нет.
+        self.assert_rejected(skill_md("description :actual"))
+
+    def test_missing_space_after_colon_is_rejected(self) -> None:
+        # Без пробела YAML не разбирает frontmatter вовсе.
+        self.assert_rejected(skill_md("description:Use when agents"))
+
+    def test_value_ending_with_colon_is_rejected(self) -> None:
+        self.assert_rejected(skill_md("description: Use for:"))
+
+    def test_empty_nested_description_does_not_hide_the_top_level_one(
+        self,
+    ) -> None:
+        # Вложенный пустой description под другим ключом не делает описание
+        # пустым ни для одной проверки валидатора.
+        text = skill_md("description: Use when x", "metadata:", "  description:")
+
+        self.assertEqual([], description_errors(text))
+        self.assertEqual("Use when x", parse_frontmatter(text)["description"])
 
     def test_comment_after_value_is_rejected(self) -> None:
         self.assert_rejected(skill_md("description: actual # note"))

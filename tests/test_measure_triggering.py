@@ -603,6 +603,11 @@ class IsolationTests(unittest.TestCase):
 
         self.assertEqual({}, env)
 
+    def test_env_keep_patterns_match_whole_names(self) -> None:
+        env = mt.isolated_env({"CLAUDE_CONFIG_DIR_X": "1", "CLAUDE_CONFIG_DIR": "/c"})
+
+        self.assertEqual({"CLAUDE_CONFIG_DIR": "/c"}, env)
+
     def test_env_drops_skill_listing_budget(self) -> None:
         env = mt.isolated_env({"SLASH_COMMAND_TOOL_CHAR_BUDGET": "100", "PATH": "/b"})
 
@@ -945,6 +950,9 @@ class MainTests(unittest.TestCase):
                 self.assertEqual(1, code)
                 failures = payload["summary"]["gate_failures"]
                 self.assertTrue(any("partial run" in f for f in failures))
+                # Пустой фильтр выбирает ноль запросов, а не весь набор.
+                runs = [c for c in fake.calls if c[0][:2] == ["claude", "-p"]]
+                self.assertEqual([], runs)
 
     def test_full_run_of_the_same_set_passes(self) -> None:
         fake = self.write_full_set()
