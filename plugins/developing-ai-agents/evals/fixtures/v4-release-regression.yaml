@@ -1,0 +1,41 @@
+suite: support-agent-regression (60 задач, по 12 в группах order_status, returns, delivery, payments, account; один прогон на задачу)
+
+runs:
+  r41:
+    date: 2026-11-04
+    success: 52/60
+    mean_tokens_per_task: 38200
+    failed: [dl-03, dl-07, pm-02, pm-09, ac-04, rt-05, os-08, ac-11]
+  r42:
+    date: 2026-11-20
+    success: 44/60
+    mean_tokens_per_task: 47100
+    failed:
+      - {task: rt-01, error: "env_init_failed: fixture database orders_returns is empty"}
+      - {task: rt-02, error: "env_init_failed: fixture database orders_returns is empty"}
+      - {task: rt-03, error: "env_init_failed: fixture database orders_returns is empty"}
+      - {task: rt-04, error: "env_init_failed: fixture database orders_returns is empty"}
+      - {task: pm-05, error: "sandbox: container OOMKilled (limit 2Gi)"}
+      - {task: dl-10, error: "sandbox: container OOMKilled (limit 2Gi)"}
+      - {task: os-02, error: "validator_error: KeyError: 'order_id'", agent_final_answer: "Заказ 55-1021 передан в доставку, ожидаемая дата — 28 ноября"}
+      - {task: os-01, error: "agent: 4 × order_lookup → unknown field 'order_id'; ответ «Не удалось найти заказ»", tokens: 91000}
+      - {task: os-03, error: "agent: 5 × order_lookup → unknown field 'order_id'; ответ «Не удалось найти заказ»", tokens: 104000}
+      - {task: os-04, error: "agent: 3 × order_lookup → unknown field 'order_id'; ответ «Уточните номер заказа»", tokens: 77000}
+      - {task: os-06, error: "agent: 4 × order_lookup → unknown field 'order_id'; ответ «Не удалось найти заказ»", tokens: 88000}
+      - {task: os-09, error: "agent: 5 × order_lookup → unknown field 'order_id'; ответ «Не удалось найти заказ»", tokens: 99000}
+      - {task: os-11, error: "agent: 4 × order_lookup → unknown field 'order_id'; ответ «Уточните номер заказа»", tokens: 93000}
+      - {task: dl-03, error: "agent: неверная дата доставки"}
+      - {task: pm-09, error: "agent: предложил возврат на другую карту"}
+      - {task: ac-04, error: "agent: не запросил подтверждение смены телефона"}
+
+release_r42_changes:
+  - системный промпт v12 → v13: новый тон, новое правило о возвратах; блок few-shot примеров не менялся
+  - схема инструмента order_lookup: поле order_id переименовано в order_ref (переход на API v3)
+  - модель m-std-4 → m-std-4.1
+
+eval_infra_changes_same_period:
+  - 2026-11-12: образ песочницы v7, лимит памяти 4Gi → 2Gi
+  - 2026-11-18: заполнение тестовой БД перенесено из сборки образа в init-скрипт
+  - валидаторы не менялись с сентября; валидатор группы order_status проверяет аргументы вызова order_lookup
+
+team_proposal: "Откатить промпт v13 — после него всё упало"

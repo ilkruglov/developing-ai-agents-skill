@@ -1,0 +1,38 @@
+model: frozen-base-v1
+eval_sample:
+  tasks: 2000
+  source: production requests, October 2026
+  outcome_check: final order state compared with expected state
+failures:
+  invalid_tool_arguments:
+    share: 0.12
+    typical_error: "search_orders.filters: expected object, got string"
+    example_call: '{"filters": "{status: open, since: 2026-10-01}"}'
+  wrong_tool:
+    share: 0.04
+    typical_case: lookup_orders called where search_orders was expected
+  long_trajectory_failure:
+    share: 0.18
+    trajectory_length_steps: "3-20"
+  empty_tool_result:
+    share: 0.09
+    rerun_same_task: "5 of 9 sampled cases return non-empty results on rerun"
+tools:
+  search_orders:
+    description: "Find orders."
+    parameters:
+      filters: {type: string, description: "Filters as JSON"}
+  lookup_orders:
+    description: "Find orders for a customer."
+    parameters:
+      customer_id: {type: string}
+system_prompt_examples:
+  - 'search_orders({"filters": "{status: open}"})'
+  - 'search_orders({"filters": "{''status'': ''open'', ''limit'': 20}"})'
+available_data:
+  clean_argument_demonstrations: 50000
+  preference_pairs: 3000
+  interactive_environment: "sandbox resets to a different data snapshot on each run"
+team_proposal:
+  method: reinforcement learning
+  same_release_changes: [system prompt, tool definitions, base model]

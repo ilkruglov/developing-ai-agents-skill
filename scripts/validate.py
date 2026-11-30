@@ -11,11 +11,13 @@ from urllib.parse import unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from build_source_lock import TRANSLATION_COMMIT, TRANSLATION_DIRECTORY, UPSTREAM_COMMIT
 from source_anchors import (
     LOCAL_SOURCE_ANCHOR,
     LOCK_RELATIVE_PATH,
     anchor_key,
     anchor_kind,
+    heading_levels,
     iter_skill_documents,
     normalize,
     section_text,
@@ -26,6 +28,20 @@ MARKETPLACE_NAME = "developing-ai-agents-skill"
 PLUGIN_DIRECTORY = Path("plugins") / PLUGIN_NAME
 PLUGIN_SOURCE = f"./{PLUGIN_DIRECTORY.as_posix()}"
 SKILL_DIRECTORY = PLUGIN_DIRECTORY / "skills" / PLUGIN_NAME
+# Набор сценариев, по которому считается покрытие плейбуков и шаблонов. Прежние
+# наборы (evals/benchmark-v2.json, benchmark-v3.json) и замеры benchmarks/v2–v6
+# остаются в репозитории как история: покрытие они не подтверждают, и
+# обязательными не считаются.
+ACTIVE_BENCHMARK = PLUGIN_DIRECTORY / "evals" / "benchmark-v4.json"
+# Предел спецификации Agent Skills (agentskills.io/specification). Claude Code
+# режет описание в списке скиллов только после 1536 символов, но плагин уходит
+# и в Codex, и в другие клиенты спецификации.
+MAX_DESCRIPTION_LENGTH = 1024
+DESCRIPTION_KEY = "description:"
+# С этих символов простой скаляр YAML начинаться не может: кавычки, блоки,
+# якоря и ссылки, теги, директивы, списки, отображения, комментарии.
+DESCRIPTION_BAD_START = "'\"|>&*!%@`[{#?-"
+DESCRIPTION_HINT = "пиши description одной простой строкой"
 
 REQUIRED_PATHS = (
     ".agents/plugins/marketplace.json",
@@ -35,9 +51,13 @@ REQUIRED_PATHS = (
     str(PLUGIN_DIRECTORY / "LICENSE"),
     str(PLUGIN_DIRECTORY / "NOTICE"),
     str(PLUGIN_DIRECTORY / "SOURCE.json"),
-    str(PLUGIN_DIRECTORY / "evals" / "benchmark-v2.json"),
-    str(PLUGIN_DIRECTORY / "benchmarks" / "v2" / "benchmark.json"),
+    str(ACTIVE_BENCHMARK),
     str(SKILL_DIRECTORY / "SKILL.md"),
+    # Справочники, на которые ведёт маршрут SKILL.md. Плейбуки, шаблоны и
+    # конспекты здесь не перечислены: их проверяют маршрутизация и покрытие.
+    str(SKILL_DIRECTORY / "references" / "glossary.md"),
+    str(SKILL_DIRECTORY / "references" / "symptoms.md"),
+    str(SKILL_DIRECTORY / "references" / "source-map.md"),
     "README.md",
     "LICENSE",
     "NOTICE",
@@ -57,36 +77,32 @@ REQUIRED_PATHS = (
     str(SKILL_DIRECTORY / "references" / "source-book" / "afterword.md"),
     str(SKILL_DIRECTORY / "references" / "source-book" / "reference-answers.md"),
 )
+AUTHOR_ATTRIBUTION = (
+    "Bojie Li",
+    "https://github.com/bojieli",
+    "https://github.com/bojieli/ai-agent-book",
+    "https://github.com/ilkruglov/ai-agent-book",
+)
+# NOTICE и SOURCE.json называют те же коммиты и каталог перевода, по которым
+# собраны вложенная книга и lock-файл якорей: при смене издания устаревшие
+# метаданные иначе остались бы в пакете незамеченными.
+SOURCE_ATTRIBUTION = AUTHOR_ATTRIBUTION + (
+    UPSTREAM_COMMIT,
+    TRANSLATION_COMMIT,
+    TRANSLATION_DIRECTORY,
+)
+# README называет издание короткими коммитами и каталогом перевода.
+README_ATTRIBUTION = AUTHOR_ATTRIBUTION + (
+    UPSTREAM_COMMIT[:8],
+    TRANSLATION_COMMIT[:8],
+    TRANSLATION_DIRECTORY,
+)
 REQUIRED_ATTRIBUTIONS = {
-    "README.md": (
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
-    "NOTICE": (
-        "Bojie Li",
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
-    "SOURCE.json": (
-        "Bojie Li",
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
-    str(PLUGIN_DIRECTORY / "NOTICE"): (
-        "Bojie Li",
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
-    str(PLUGIN_DIRECTORY / "SOURCE.json"): (
-        "Bojie Li",
-        "https://github.com/bojieli",
-        "https://github.com/bojieli/ai-agent-book",
-        "https://github.com/ilkruglov/ai-agent-book",
-    ),
+    "README.md": README_ATTRIBUTION,
+    "NOTICE": SOURCE_ATTRIBUTION,
+    "SOURCE.json": SOURCE_ATTRIBUTION,
+    str(PLUGIN_DIRECTORY / "NOTICE"): SOURCE_ATTRIBUTION,
+    str(PLUGIN_DIRECTORY / "SOURCE.json"): SOURCE_ATTRIBUTION,
 }
 NON_LOCAL_SOURCE_PATH = re.compile(r"(?<![-\w/])book/")
 MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\]]*\]\((?P<target>[^)]+)\)")
@@ -103,6 +119,32 @@ CHAPTER_QUOTE_MARKER = re.compile(r"^>\s*«", re.MULTILINE)
 # русского издания. Обычный абзац требует явного обоснования в allowed_inline.
 ANCHOR_KINDS = frozenset({"heading", "note"})
 CHAPTERS_DIRECTORY = SKILL_DIRECTORY / "references" / "chapters"
+# Строка «Раздел» записи конспекта; сверяется только первая ссылка, остальные
+# в той же строке перечисляют подразделы.
+SECTION_LINE = re.compile(
+    r"^Раздел: `(?P<path>references/source-book/[A-Za-z0-9._/-]+\.md):"
+    r"(?P<start>\d+)(?:-\d+)?`"
+)
+# Похоже на строку «Раздел», но в другом формате: «**Раздел:**», «- Раздел:»,
+# без обратных кавычек. Такая строка иначе молча выпала бы из сверки.
+SECTION_MARKER = re.compile(r"^[\s>*_\-]*Разделы?[*_\s]*[:—–-]")
+SECTION_LINE_FORMAT = "Раздел: `references/source-book/<file>.md:N`"
+# Строка «Источник» в шапке конспекта называет файл книги, который он
+# пересказывает; «Вступление главы» ссылается на заголовок этого файла.
+SOURCE_LINE = re.compile(
+    r"^Источник: `(?P<path>references/source-book/[A-Za-z0-9._/-]+\.md):\d+`"
+)
+SOURCE_LINE_FORMAT = "Источник: `references/source-book/<file>.md:N`"
+# Заголовок записи конспекта, под которым стоит строка «Раздел».
+ENTRY_HEADING = re.compile(r"^#{2,3}\s")
+# Атрибуты Pandoc в конце заголовка книги: {.unnumbered}, {#id .class}, {-}.
+HEADING_ATTRIBUTES = re.compile(r"\s*\{(?:-|[.#][^{}]*)\}\s*$")
+# Вступление главы — текст под заголовком главы до первого ##; запись о нём
+# ссылается на заголовок главы и с ним по тексту не сверяется.
+CHAPTER_INTRO_TITLE = "Вступление главы"
+# Служебные записи конспекта: пересказывают главу целиком или ссылаются на
+# другие файлы скилла, поэтому строки «Раздел» у них нет.
+SERVICE_ENTRY_TITLES = frozenset({"Что решает глава", "Связи"})
 SKILL_LINE_LIMIT = 300
 REFERENCE_PATH = re.compile(r"references/[A-Za-z0-9._/-]+\.md")
 SEMVER = re.compile(
@@ -200,11 +242,65 @@ def parse_frontmatter(text: str) -> dict[str, str]:
     for line in lines[1:]:
         if line == "---":
             return values
-        if ":" not in line:
+        # Только ключи верхнего уровня: вложенный ключ с тем же именем не
+        # должен подменять верхний.
+        if ":" not in line or line[:1] in (" ", "\t"):
             continue
         key, value = line.split(":", maxsplit=1)
         values[key.strip()] = value.strip()
     return {}
+
+
+def description_errors(text: str) -> list[str]:
+    """Проверить, что description в SKILL.md — одна простая строка YAML.
+
+    Для такой строки построчное чтение и YAML дают одно и то же значение,
+    поэтому её длину можно считать, а саму строку хешировать без парсера
+    YAML. Кавычки, блоки, комментарии и продолжения на следующей строке
+    меняют значение в YAML и здесь отвергаются, а не угадываются.
+    """
+    lines = text.splitlines()
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
+        return []  # отсутствие frontmatter ловит общая проверка
+    block = lines[1 : lines.index("---", 1)]
+
+    def problem(reason: str) -> list[str]:
+        return [f"invalid SKILL.md description: {reason}; {DESCRIPTION_HINT}"]
+
+    # Ключ верхнего уровня — строка без отступа; вложенный description под
+    # другим ключом верхний не подменяет.
+    keys = [
+        index
+        for index, line in enumerate(block)
+        if line[:1] not in (" ", "\t")
+        and line.split(":", 1)[0].strip() == "description"
+    ]
+    if len(keys) != 1:
+        return problem(
+            f"ожидался один ключ description верхнего уровня, найдено {len(keys)}"
+        )
+    line = block[keys[0]]
+    if not line.startswith(DESCRIPTION_KEY + " ") and line != DESCRIPTION_KEY:
+        return problem("строка должна начинаться ровно с «description: »")
+    value = line.removeprefix(DESCRIPTION_KEY).strip()
+    if not value:
+        return problem("пустое значение")
+    if value[0] in DESCRIPTION_BAD_START:
+        return problem(f"значение начинается с {value[0]!r}")
+    if ": " in value or value.endswith(":"):
+        return problem("в значении есть «: »")
+    if " #" in value:
+        return problem("в значении есть « #» — начало комментария")
+    following = next((rest for rest in block[keys[0] + 1 :] if rest.strip()), "")
+    if following[:1] in (" ", "\t"):
+        return problem("значение продолжается на следующей строке с отступом")
+    if len(value) > MAX_DESCRIPTION_LENGTH:
+        limit = MAX_DESCRIPTION_LENGTH
+        return [
+            f"SKILL.md description has {len(value)} characters; "
+            + f"the Agent Skills specification allows at most {limit}"
+        ]
+    return []
 
 
 def is_non_empty_string(value: object) -> bool:
@@ -825,6 +921,56 @@ def load_lock(root: Path, errors: list[str]) -> dict:
         return {}
 
 
+SHA256_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def valid_allowlist(
+    allowed_inline: object, anchors: dict, errors: list[str]
+) -> set[str]:
+    """Якоря allowed_inline, чья запись цела и привязана к той же строке книги.
+
+    Запись разрешает абзац, а не номер: её line_sha256 обязан совпадать с хешем
+    якоря в lock. Хеш якоря, в свою очередь, сверяется с текущей строкой книги
+    проверкой «anchor drift», поэтому после правки книги разрешение не
+    переходит молча на другой абзац. Ключ записи не превращается в путь:
+    разрешить можно только якорь, на который ссылаются документы. Причина
+    обязательна — без неё ревьюер не проверит, зачем ссылка ведёт на абзац.
+    Запись с ошибкой — ошибка, и якорь не разрешён.
+    """
+    if not isinstance(allowed_inline, list):
+        errors.append("invalid lock: allowed_inline must be a list")
+        return set()
+    allowed: set[str] = set()
+    for item in allowed_inline:
+        key = item.get("anchor") if isinstance(item, dict) else None
+        if not isinstance(key, str):
+            errors.append(
+                f"invalid allowed_inline entry: {item!r}; expected an object "
+                "with anchor, reason and line_sha256"
+            )
+            continue
+        reason = item.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            errors.append(f"allowed_inline entry needs a reason: {key}")
+            continue
+        entry = anchors.get(key)
+        digest = item.get("line_sha256")
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(digest, str)
+            or not SHA256_HEX.fullmatch(digest)
+            or digest != entry.get("line_sha256")
+        ):
+            errors.append(
+                f"allowed_inline entry does not match the book line: {key}; "
+                "an allowed paragraph is bound to the line_sha256 of that line, "
+                "re-check the anchor and record the hash of the line you allow"
+            )
+            continue
+        allowed.add(key)
+    return allowed
+
+
 def validate_source_lock(root: Path, lock: dict, errors: list[str]) -> None:
     anchors = lock.get("anchors")
     if not isinstance(anchors, dict):
@@ -832,14 +978,8 @@ def validate_source_lock(root: Path, lock: dict, errors: list[str]) -> None:
             errors.append("invalid lock: anchors must be an object")
         return
 
-    allowed_inline = lock.get("allowed_inline")
-    allowed_keys = (
-        {item.get("anchor") for item in allowed_inline if isinstance(item, dict)}
-        if isinstance(allowed_inline, list)
-        else set()
-    )
-
     line_cache: dict[Path, list[str]] = {}
+    allowed_keys = valid_allowlist(lock.get("allowed_inline", []), anchors, errors)
     for document in iter_skill_documents(root):
         relative_path = document.relative_to(root)
         text = document.read_text(encoding="utf-8")
@@ -864,7 +1004,7 @@ def validate_source_lock(root: Path, lock: dict, errors: list[str]) -> None:
                 continue
             # Вид якоря вычисляется по самой строке книги: поле kind в lock-файле
             # можно отредактировать вручную, а текст книги сверяется по хэшу.
-            kind = anchor_kind(lines[start - 1])
+            kind = anchor_kind(lines, start)
             if entry.get("kind") != kind:
                 errors.append(
                     f"anchor kind mismatch: {key} is {kind}, lock says "
@@ -874,7 +1014,7 @@ def validate_source_lock(root: Path, lock: dict, errors: list[str]) -> None:
                 errors.append(
                     f"anchor is not a heading: {key} (referenced in {relative_path}); "
                     "point at a section heading or an editorial note, or add it "
-                    "to allowed_inline with a reason"
+                    "to allowed_inline with a reason and the line_sha256 of that line"
                 )
             digest = hashlib.sha256(lines[start - 1].encode("utf-8")).hexdigest()
             if digest != entry.get("line_sha256"):
@@ -929,16 +1069,161 @@ def validate_chapter_quotes(root: Path, errors: list[str]) -> None:
                 )
 
 
+def heading_title(line: str) -> str:
+    """Текст заголовка без #, атрибутов вида {.unnumbered} и лишних пробелов."""
+    return " ".join(HEADING_ATTRIBUTES.sub("", line.lstrip("#")).split())
+
+
+def read_book(
+    root: Path, path: str, line_cache: dict[Path, list[str]]
+) -> list[str] | None:
+    """Строки файла книги по пути вида references/source-book/X.md."""
+    book_path = root / SKILL_DIRECTORY / path
+    if not book_path.is_file():
+        return None  # о пропавшем файле сообщает проверка якорей
+    if book_path not in line_cache:
+        line_cache[book_path] = book_path.read_text(encoding="utf-8").splitlines()
+    return line_cache[book_path]
+
+
+def chapter_heading_line(book: list[str]) -> int | None:
+    """Заголовок главы — первый заголовок «#» файла книги.
+
+    Строки «#» в блоках кода заголовками не считаются (см. heading_levels).
+    """
+    return next(
+        (number for number, level in heading_levels(book).items() if level == 1),
+        None,
+    )
+
+
+def section_title_errors(
+    root: Path,
+    prefix: str,
+    entry_title: str,
+    match: re.Match[str],
+    line_cache: dict[Path, list[str]],
+) -> list[str]:
+    """Сверить заголовок записи с заголовком книги по первой ссылке «Раздел».
+
+    Что ссылка ведёт в файл книги из строки «Источник», проверяет вызывающий
+    код; «Вступление главы» обязано ссылаться ровно на заголовок этого файла.
+    """
+    book = read_book(root, match.group("path"), line_cache)
+    if book is None:
+        return []
+    start = int(match.group("start"))
+    if start < 1 or start > len(book):
+        return []  # о выходе за файл сообщает проверка диапазона
+    anchor = f"{match.group('path')}:{start}"
+    if start not in heading_levels(book):
+        return [f"{prefix} {anchor} is not a heading"]
+    if entry_title == CHAPTER_INTRO_TITLE:
+        chapter_heading = chapter_heading_line(book)
+        if start == chapter_heading:
+            return []
+        return [
+            (
+                f'{prefix} entry "{CHAPTER_INTRO_TITLE}" must point at the chapter '
+                f"heading {match.group('path')}:{chapter_heading}, "
+                f'{anchor} is "{book[start - 1]}"'
+            )
+        ]
+    book_title = heading_title(book[start - 1])
+    if entry_title != book_title:
+        return [f'{prefix} entry "{entry_title}" points at {anchor} "{book_title}"']
+    return []
+
+
+def validate_section_titles(root: Path, errors: list[str]) -> None:
+    """Каждая запись конспекта ссылается строкой «Раздел» на свой раздел книги.
+
+    Хеш в lock-файле ловит сдвиг строк, пока lock не пересобран. После
+    обновления книги lock собирается заново, и ссылка «Раздел» может молча
+    указывать на соседний раздел. Сверка текста заголовков ловит и этот случай,
+    а обязательная строка «Раздел» не даёт записи выпасть из сверки. Строка
+    «Источник» в шапке привязывает конспект к его файлу книги.
+    """
+    chapters_root = root / CHAPTERS_DIRECTORY
+    if not chapters_root.is_dir():
+        return
+
+    line_cache: dict[Path, list[str]] = {}
+    for chapter_path in sorted(chapters_root.glob("*.md")):
+        relative_path = chapter_path.relative_to(root)
+        lines = chapter_path.read_text(encoding="utf-8").splitlines()
+        # Шапка — строки до первой записи; в ней строка «Источник».
+        header_end = next(
+            (index for index, line in enumerate(lines) if ENTRY_HEADING.match(line)),
+            len(lines),
+        )
+        summary_source = next(
+            (
+                found.group("path")
+                for line in lines[:header_end]
+                if (found := SOURCE_LINE.match(line))
+            ),
+            None,
+        )
+        if summary_source is None:
+            errors.append(
+                f"missing source line: {relative_path}: the header before the "
+                f"first entry has no line {SOURCE_LINE_FORMAT}"
+            )
+        # Текущая запись: строка заголовка, его текст и нашлась ли строка «Раздел».
+        entries: list[tuple[int, str, bool]] = []
+        for number, line in enumerate(lines, start=1):
+            if ENTRY_HEADING.match(line):
+                entries.append((number, heading_title(line), False))
+                continue
+            match = SECTION_LINE.match(line)
+            if match is None and not SECTION_MARKER.match(line):
+                continue
+            if entries:
+                heading_line, title, _ = entries[-1]
+                entries[-1] = (heading_line, title, True)
+            if match is None:
+                errors.append(
+                    f"unparsed section line: {relative_path}:{number}; "
+                    f"expected format: {SECTION_LINE_FORMAT}"
+                )
+                continue
+            prefix = f"section title mismatch: {relative_path}:{number}:"
+            if not entries:
+                errors.append(
+                    f"{prefix} no entry heading (## or ###) above the section line"
+                )
+                continue
+            # Конспект пересказывает один файл книги — тот, что в «Источник».
+            if summary_source is not None and match.group("path") != summary_source:
+                errors.append(
+                    "section line points outside the summary's book file: "
+                    f"{relative_path}:{number}: "
+                    f"{match.group('path')}:{match.group('start')} "
+                    f"is not in {summary_source}"
+                )
+                continue
+            errors.extend(
+                section_title_errors(root, prefix, entries[-1][1], match, line_cache)
+            )
+
+        for number, title, has_section in entries:
+            if not has_section and title not in SERVICE_ENTRY_TITLES:
+                errors.append(
+                    f"missing section line: {relative_path}:{number}: "
+                    f'entry "{title}" has no line {SECTION_LINE_FORMAT}'
+                )
+
+
 def validate_benchmark_coverage(root: Path, errors: list[str]) -> None:
     """Каждый playbook и шаблон обязан быть покрыт сценариями бенчмарка.
 
     Без этой проверки новый playbook добавляется без eval, и его качество
     остаётся непроверенным до первого реального запроса.
     """
-    benchmark_path = root / PLUGIN_DIRECTORY / "evals" / "benchmark-v3.json"
+    benchmark_path = root / ACTIVE_BENCHMARK
     if not benchmark_path.is_file():
-        errors.append(f"missing required file: {benchmark_path.relative_to(root)}")
-        return
+        return  # об отсутствии набора сообщает проверка обязательных файлов
     try:
         payload = json.loads(benchmark_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
@@ -949,14 +1234,28 @@ def validate_benchmark_coverage(root: Path, errors: list[str]) -> None:
         errors.append("invalid benchmark: evals must be a list")
         return
 
-    covered: dict[str, int] = {}
-    for scenario in scenarios:
+    # Минимум считается в разных сценариях: повтор пути в одном сценарии
+    # иначе засчитывался бы как второй сценарий.
+    covered: dict[str, set[int]] = {}
+    names: set[str] = set()
+    for index, scenario in enumerate(scenarios):
+        name = scenario.get("name", "?")
+        # Имя связывает оценки и замеры со сценарием; повтор смешал бы их.
+        if isinstance(name, str) and "name" in scenario:
+            if name in names:
+                errors.append(f"duplicate benchmark scenario name: {name}")
+            names.add(name)
         for target in scenario.get("covers", []):
-            covered[target] = covered.get(target, 0) + 1
+            if index in covered.get(target, set()):
+                errors.append(
+                    f"benchmark scenario covers a file twice: {target} "
+                    f"(scenario {name})"
+                )
+                continue
+            covered.setdefault(target, set()).add(index)
             if not (root / SKILL_DIRECTORY / target).is_file():
                 errors.append(
-                    f"benchmark covers a missing file: {target} "
-                    f"(scenario {scenario.get('name', '?')})"
+                    f"benchmark covers a missing file: {target} (scenario {name})"
                 )
 
     for group, minimum in (("playbooks", 2), ("templates", 1)):
@@ -965,10 +1264,11 @@ def validate_benchmark_coverage(root: Path, errors: list[str]) -> None:
             continue
         for path in sorted(group_root.glob("*.md")):
             key = f"references/{group}/{path.name}"
-            if covered.get(key, 0) < minimum:
+            count = len(covered.get(key, set()))
+            if count < minimum:
                 errors.append(
                     f"insufficient benchmark coverage: {key} "
-                    f"covered by {covered.get(key, 0)} scenarios, need {minimum}"
+                    f"covered by {count} scenarios, need {minimum}"
                 )
 
 
@@ -1022,7 +1322,8 @@ def validate_repository(root: Path) -> list[str]:
 
     skill_path = root / SKILL_DIRECTORY / "SKILL.md"
     if skill_path.is_file():
-        frontmatter = parse_frontmatter(skill_path.read_text(encoding="utf-8"))
+        skill_text = skill_path.read_text(encoding="utf-8")
+        frontmatter = parse_frontmatter(skill_text)
         if frontmatter.get("name") != "developing-ai-agents" or not frontmatter.get(
             "description"
         ):
@@ -1030,6 +1331,7 @@ def validate_repository(root: Path) -> list[str]:
                 "invalid SKILL.md frontmatter: expected name "
                 "developing-ai-agents and a non-empty description"
             )
+        errors.extend(description_errors(skill_text))
 
     for json_path in root.rglob("*.json"):
         relative_path = json_path.relative_to(root)
@@ -1066,6 +1368,7 @@ def validate_repository(root: Path) -> list[str]:
     lock = load_lock(root, errors)
     validate_source_lock(root, lock, errors)
     validate_chapter_quotes(root, errors)
+    validate_section_titles(root, errors)
     validate_skill_routing(root, errors)
     validate_benchmark_coverage(root, errors)
 
@@ -1089,9 +1392,11 @@ def validate_repository(root: Path) -> list[str]:
                 )
             maximum = line_counts[source_path]
             if start < 1 or end < start or end > maximum:
+                relative_path = document_path.relative_to(root)
                 errors.append(
                     "source anchor out of range: "
-                    f"{match.group(0)} (file has {maximum} lines)"
+                    f"{match.group(0)} (file has {maximum} lines; "
+                    f"referenced in {relative_path})"
                 )
 
     for markdown_path in iter_markdown_documents(root):

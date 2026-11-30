@@ -1,0 +1,18 @@
+title: "Архитектура B против A: итоги сравнения"
+claim: "B лучше A на 12 % и готова к выпуску"
+tasks: "t01–t12 — те же задачи, на которых в сентябре подбирали промпты для B"
+runs_per_task: 1
+results_file: confounded-results.csv
+headline_metric:
+  name: external_success
+  A: "8/12"
+  B: "9/12"
+  relative_gain: "+12.5 %"
+secondary_metric:
+  name: mean_judge_score
+  A: 0.65
+  B: 0.84
+judge:
+  model: "та же модель, что у агента"
+  rubric: "полезность ответа, 0–1"
+  judge_input: "условие задачи, ответ, название конфигурации"

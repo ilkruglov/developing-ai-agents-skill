@@ -5,7 +5,10 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Mapping
+from functools import cache
 from pathlib import Path
+from types import MappingProxyType
 
 PLUGIN_NAME = "developing-ai-agents"
 SKILL_DIRECTORY = Path("plugins") / PLUGIN_NAME / "skills" / PLUGIN_NAME
@@ -17,10 +20,19 @@ LOCAL_SOURCE_ANCHOR = re.compile(
     r"(?P<start>\d+)(?:-(?P<end>\d+))?"
 )
 HEADING = re.compile(r"^(?P<hashes>#{1,6})\s")
+# Ограда блока кода по CommonMark: отступ до трёх пробелов, не меньше трёх
+# символов ` или ~, дальше строка сведений — язык и т. п.
+FENCE = re.compile(r"^ {0,3}(?P<fence>`{3,}|~{3,})(?P<info>.*)$")
 # Строка редакционной пометки русского издания: у автора — «…», уточнение,
 # источник. Пометка — самостоятельная строка с устойчивым маркером, поэтому на
-# неё можно ссылаться так же адресно, как на заголовок.
-EDITORIAL_NOTE = re.compile(r"^[\s>]*\*Уточнение русского издания:")
+# неё можно ссылаться так же адресно, как на заголовок. Обычно это абзац
+# «*Уточнение русского издания: …*»; одна пометка оформлена сноской
+# «[^…]: **Уточнение русского издания.** …» (chapter6.md:511 в издании 3.1);
+# у сноски маркер — ровно жирное «Уточнение русского издания.».
+EDITORIAL_NOTE = re.compile(
+    r"^[\s>]*(?:\*Уточнение русского издания:"
+    r"|\[\^[^\]\s]+\]:[ \t]*\*\*Уточнение русского издания\.\*\*)"
+)
 
 _DASHES = str.maketrans({"–": "-", "—": "-", "―": "-", "−": "-"})
 _QUOTES = str.maketrans(
@@ -28,11 +40,53 @@ _QUOTES = str.maketrans(
 )
 
 
-def anchor_kind(line: str) -> str:
-    """Вид строки якоря: заголовок, редакционная пометка или обычный абзац."""
-    if HEADING.match(line):
+def heading_levels(lines: list[str]) -> Mapping[int, int]:
+    """Заголовки файла книги: номер строки (с единицы) и уровень заголовка.
+
+    Строка «#» внутри огороженного блока кода (``` или ~~~) — не заголовок: в
+    книге это комментарии кода и примеры промптов с разметкой Markdown. Блок
+    закрывает строка из тех же символов, не короче открывающей и без строки
+    сведений; незакрытый блок идёт до конца файла, как в CommonMark. Ограды в
+    цитатах и с отступом больше трёх пробелов не отслеживаются: строки таких
+    блоков начинаются с «>» или с отступа, и HEADING их не принимает.
+    """
+    return _heading_levels(tuple(lines))
+
+
+@cache
+def _heading_levels(lines: tuple[str, ...]) -> Mapping[int, int]:
+    # Валидатор спрашивает о заголовках каждого якоря и каждой цитаты, а файл
+    # книги один и тот же: разметка файла считается один раз.
+    levels: dict[int, int] = {}
+    fence = ""
+    for number, line in enumerate(lines, start=1):
+        match = FENCE.match(line)
+        if fence:
+            if (
+                match is not None
+                and match.group("fence")[0] == fence[0]
+                and len(match.group("fence")) >= len(fence)
+                and not match.group("info").strip(" \t")
+            ):
+                fence = ""
+            continue
+        # У ограды из ` в строке сведений нет `, иначе это строчный код.
+        if match is not None and not (
+            match.group("fence")[0] == "`" and "`" in match.group("info")
+        ):
+            fence = match.group("fence")
+            continue
+        if heading := HEADING.match(line):
+            levels[number] = len(heading.group("hashes"))
+    return MappingProxyType(levels)
+
+
+def anchor_kind(lines: list[str], number: int) -> str:
+    """Вид строки якоря ``number`` (с единицы): заголовок, редакционная
+    пометка или обычный абзац."""
+    if number in heading_levels(lines):
         return "heading"
-    if EDITORIAL_NOTE.match(line):
+    if EDITORIAL_NOTE.match(lines[number - 1]):
         return "note"
     return "inline"
 
@@ -61,18 +115,15 @@ def section_text(lines: list[str], start: int) -> str:
 
     Если якорь указывает не на заголовок, секцией считается сама строка:
     расширять окно нечем, а брать соседние абзацы означало бы принимать цитату
-    не из того места.
+    не из того места. Что считается заголовком — см. ``heading_levels``.
     """
     if start < 1 or start > len(lines):
         return ""
-    if HEADING.match(lines[start - 1]) is None:
+    headings = heading_levels(lines)
+    if start not in headings:
         return normalize(lines[start - 1])
-    collected = [lines[start - 1]]
-    for line in lines[start:]:
-        if HEADING.match(line) is not None:
-            break
-        collected.append(line)
-    return normalize(" ".join(collected))
+    end = next((number for number in headings if number > start), len(lines) + 1)
+    return normalize(" ".join(lines[start - 1 : end - 1]))
 
 
 def iter_skill_documents(root: Path) -> list[Path]:
