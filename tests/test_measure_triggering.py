@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import measure_triggering as mt
-import validate
 
 CANDIDATE = "developing-ai-agents"
 NEIGHBOR = "designing-ai-infra"
@@ -453,42 +452,32 @@ class EvalSetTests(unittest.TestCase):
             mt.load_eval_set(self.write([self.valid("a"), self.valid("a")]))
 
 
-class DescriptionTests(unittest.TestCase):
-    def skill_md(self, *frontmatter: str) -> str:
-        return "\n".join(["---", "name: x", *frontmatter, "---", "", "# Body"]) + "\n"
+class FrontmatterTests(unittest.TestCase):
+    """Замер не разбирает frontmatter: он хеширует весь блок как есть."""
 
-    def test_plain_description_is_read_like_validate(self) -> None:
-        text = self.skill_md("description: Use when - a plain line, with commas")
+    def test_block_between_the_first_two_dashes_is_taken_verbatim(self) -> None:
+        text = '---\nname: x\ndescription: "quoted" # c\n  more\n---\n# Body\n---\n'
 
         self.assertEqual(
-            validate.parse_frontmatter(text)["description"],
-            mt.frontmatter_description(text),
-        )
-        self.assertEqual(
-            "Use when - a plain line, with commas", mt.frontmatter_description(text)
+            'name: x\ndescription: "quoted" # c\n  more', mt.frontmatter_block(text)
         )
 
-    def test_forms_whose_yaml_value_differs_are_rejected(self) -> None:
-        # Здесь построчный разбор дал бы не ту строку, что видит Claude Code.
-        cases = {
-            "quoted": ['description: "hello world"'],
-            "single quoted": ["description: 'hello world'"],
-            "comment": ["description: hello world # note"],
-            "folded": ["description: >", "  hello world"],
-            "continued": ["description: hello", "  world"],
-        }
-        for name, lines in cases.items():
-            with self.subTest(name), self.assertRaises(ValueError):
-                mt.frontmatter_description(self.skill_md(*lines))
+    def test_missing_frontmatter_is_an_error(self) -> None:
+        for text in ("# Body\n", "---\nname: x\n"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                mt.frontmatter_block(text)
 
-    def test_nested_block_after_description_is_not_a_continuation(self) -> None:
-        text = self.skill_md("description: plain", "metadata:", "  author: x")
+    def test_runs_as_a_module_despite_a_foreign_validate_package(self) -> None:
+        # В системе есть чужой пакет validate; запуск через -m не должен его брать.
+        result = subprocess.run(
+            [sys.executable, "-B", "-m", "scripts.measure_triggering", "--help"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
 
-        self.assertEqual("plain", mt.frontmatter_description(text))
-
-    def test_missing_description_is_rejected(self) -> None:
-        with self.assertRaises(ValueError):
-            mt.frontmatter_description(self.skill_md())
+        self.assertEqual(0, result.returncode, result.stderr)
 
 
 class IsolationTests(unittest.TestCase):
@@ -751,10 +740,12 @@ class MainTests(unittest.TestCase):
         candidate = payload["meta"]["candidate"]
         self.assertEqual(git(self.repo, "rev-parse", "HEAD"), candidate["commit"])
         self.assertEqual("9.0.0", candidate["version"])
+        block = f"name: {CANDIDATE}\ndescription: Committed text"
+        self.assertEqual(block, candidate["frontmatter"])
         self.assertEqual(
-            hashlib.sha256(b"Committed text").hexdigest(),
-            candidate["description_sha256"],
+            hashlib.sha256(block.encode()).hexdigest(), candidate["frontmatter_sha256"]
         )
+        self.assertNotIn("description_sha256", candidate)
         skill_dir = f"HEAD:plugins/{CANDIDATE}/skills/{CANDIDATE}"
         self.assertEqual(
             git(self.repo, "rev-parse", skill_dir), candidate["skill_tree"]
@@ -762,6 +753,9 @@ class MainTests(unittest.TestCase):
         neighbor = payload["meta"]["neighbor"]
         self.assertEqual(git(self.neighbor, "rev-parse", "HEAD"), neighbor["commit"])
         self.assertEqual("1.2.3", neighbor["version"])
+        self.assertEqual(
+            f"name: {NEIGHBOR}\ndescription: Infra text", neighbor["frontmatter"]
+        )
         self.assertEqual("9.9.9 (Claude Code)", payload["meta"]["claude_version"])
         self.assertEqual(["claude-test"], payload["meta"]["models_seen"])
         self.assertIn("date_started", payload["meta"])
@@ -938,6 +932,27 @@ class MainTests(unittest.TestCase):
         self.assertTrue(all(name.startswith("p1-") for name in names))
         saved = (raw / names[1]).read_text(encoding="utf-8")
         self.assertIn('"subtype": "init"', saved)
+
+    def test_candidate_without_frontmatter_exits_two(self) -> None:
+        skill_md = self.repo / "plugins" / CANDIDATE / "skills" / CANDIDATE / "SKILL.md"
+        skill_md.write_text("# Body only\n", encoding="utf-8")
+        git(
+            self.repo,
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@e",
+            "commit",
+            "-qam",
+            "x",
+        )
+        fake = FakeClaude({"нужный": True, "лишний": False})
+
+        with contextlib.redirect_stderr(io.StringIO()):
+            code = self.main(fake)
+
+        self.assertEqual(2, code)
+        self.assertEqual([], [c for c in fake.calls if c[0][:2] == ["claude", "-p"]])
 
     def test_neighbor_commit_with_neighbor_dir_is_rejected(self) -> None:
         fake = FakeClaude({"нужный": True, "лишний": False})

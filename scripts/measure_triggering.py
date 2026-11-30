@@ -49,8 +49,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from validate import parse_frontmatter
-
 ROOT = Path(__file__).resolve().parents[1]
 # Хеш берётся при загрузке: файл могут поправить, пока идёт долгий замер,
 # а в результат должен попасть код, который на самом деле работал.
@@ -144,8 +142,10 @@ class PluginInfo:
     source: str
     commit: str | None
     version: str | None
-    description: str
-    description_sha256: str
+    # Весь блок frontmatter SKILL.md как есть: замер его не разбирает, а
+    # форму description проверяет scripts/validate.py.
+    frontmatter: str
+    frontmatter_sha256: str
     # Хеш дерева skills/<name> в git: связывает замер с любым коммитом, где
     # скилл тот же, даже если рядом поменялись benchmarks или evals.
     skill_tree: str | None = None
@@ -469,38 +469,24 @@ def _describe(
         (path / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
     )
     skill_md = (path / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-    description = frontmatter_description(skill_md)
+    block = frontmatter_block(skill_md)
     return PluginInfo(
         path=path,
         source=source,
         commit=commit,
         version=manifest.get("version"),
-        description=description,
-        description_sha256=hashlib.sha256(description.encode("utf-8")).hexdigest(),
+        frontmatter=block,
+        frontmatter_sha256=hashlib.sha256(block.encode("utf-8")).hexdigest(),
         skill_tree=skill_tree,
     )
 
 
-def frontmatter_description(text: str) -> str:
-    """Описание из frontmatter SKILL.md — тем же разбором, что в validate.py.
-
-    validate.parse_frontmatter читает строки «ключ: значение» без YAML. Для
-    кавычек, комментария, блочного или продолженного на следующей строке
-    значения YAML даёт другую строку, чем этот разбор, и хеш описания был бы
-    чужим, поэтому такие формы отвергаются.
-    """
-    value = parse_frontmatter(text).get("description")
-    if not value:
-        raise ValueError("в frontmatter SKILL.md нет description")
+def frontmatter_block(text: str) -> str:
+    """Строки между первыми двумя строками «---», соединённые через \\n."""
     lines = text.splitlines()
-    index = next(i for i, line in enumerate(lines) if line.startswith("description:"))
-    following = lines[index + 1] if index + 1 < len(lines) else ""
-    continued = following[:1] in (" ", "\t")
-    if value[0] in "\"'|>" or " #" in value or continued:
-        raise ValueError(
-            "description должен быть одной строкой YAML без кавычек и комментария"
-        )
-    return value
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
+        raise ValueError("SKILL.md без frontmatter между двумя строками ---")
+    return "\n".join(lines[1 : lines.index("---", 1)])
 
 
 def export_plugin(repo: Path, commit: str, name: str, dest: Path) -> PluginInfo:
@@ -652,18 +638,22 @@ def main(
     started = datetime.now(UTC).isoformat(timespec="seconds")
     with tempfile.TemporaryDirectory(prefix="trigger-plugins-") as raw:
         plugin_root = Path(raw)
-        candidate = export_plugin(
-            arguments.repo, arguments.candidate, SKILL_ID, plugin_root / "candidate"
-        )
-        if arguments.neighbor_dir:
-            neighbor = plugin_from_dir(arguments.neighbor_dir, NEIGHBOR_ID)
-        else:
-            neighbor = export_plugin(
-                arguments.neighbor_repo,
-                arguments.neighbor_commit,
-                NEIGHBOR_ID,
-                plugin_root / "neighbor",
+        try:
+            candidate = export_plugin(
+                arguments.repo, arguments.candidate, SKILL_ID, plugin_root / "candidate"
             )
+            if arguments.neighbor_dir:
+                neighbor = plugin_from_dir(arguments.neighbor_dir, NEIGHBOR_ID)
+            else:
+                neighbor = export_plugin(
+                    arguments.neighbor_repo,
+                    arguments.neighbor_commit,
+                    NEIGHBOR_ID,
+                    plugin_root / "neighbor",
+                )
+        except ValueError as error:
+            print(f"плагин не прочитан: {error}", file=sys.stderr)
+            return 2
         plugins = {SKILL_ID: candidate.path, NEIGHBOR_ID: neighbor.path}
         try:
             version = runner(
