@@ -78,7 +78,7 @@ KEEP_ENV = re.compile(
 )
 BEHAVIOR_ENV = frozenset({"SLASH_COMMAND_TOOL_CHAR_BUDGET"})
 # id идёт в имя файла сырого вывода, поэтому только безопасные символы.
-QUERY_ID = re.compile(r"^[A-Za-z0-9_-]+$")
+QUERY_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 QUERY_FIELDS: dict[str, type] = {
     "id": str,
     "query": str,
@@ -199,10 +199,10 @@ def load_eval_set(path: Path) -> list[Query]:
                 raise EvalSetError(
                     f"{path}: запрос {index}: поле {name} должно быть {kind.__name__}"
                 )
-        if not QUERY_ID.match(entry["id"]):
+        if not QUERY_ID.fullmatch(entry["id"]):
             raise EvalSetError(
-                f"{path}: запрос {index}: id {entry['id']!r} — только латиница,"
-                " цифры, _ и -"
+                f"{path}: запрос {index}: id {entry['id']!r} — от 1 до 64 знаков:"
+                " латиница, цифры, _ и -"
             )
         if entry["id"] in seen:
             raise EvalSetError(f"{path}: повтор id {entry['id']}")
@@ -324,12 +324,13 @@ def inspect_run(
         error = "timeout"
     elif returncode != 0:
         error = f"exit code {returncode}"
-        if result is not None and result.get("result"):
-            error += f": {str(result['result'])[:200]}"
+        reason = _result_reason(result)
+        if reason:
+            error += f": {reason}"
     elif result is None:
         error = "нет события result"
     elif result.get("is_error") is not False or result.get("subtype") != "success":
-        error = f"result с ошибкой: {str(result.get('result', ''))[:200]}"
+        error = f"result с ошибкой: {_result_reason(result)}"
     else:
         error = _isolation_error(init, expected_plugins)
 
@@ -351,6 +352,17 @@ def inspect_run(
         model=model,
         unnamespaced_skills=unnamespaced,
     )
+
+
+def _result_reason(result: Mapping[str, Any] | None) -> str:
+    """Текст причины из события result: поле result и массив errors."""
+    if result is None:
+        return ""
+    parts = [str(result["result"])] if result.get("result") else []
+    errors = result.get("errors")
+    if isinstance(errors, list):
+        parts += [str(error) for error in errors]
+    return "; ".join(parts)[:300]
 
 
 def run_slot(attempt: Callable[[], Attempt], max_retries: int) -> list[Attempt]:
@@ -567,6 +579,20 @@ def _attempt_once(
     return attempt
 
 
+def _claude_version(runner: Runner, cwd: Path, env: Mapping[str, str]) -> str:
+    """Версия CLI; при сбое — причина, а не случайный stdout."""
+    try:
+        completed = runner(["claude", "--version"], cwd, env, 60.0)
+    except OSError as error:
+        return f"неизвестна: {type(error).__name__}: {error}"
+    if completed.returncode is None:
+        return "неизвестна: timeout"
+    if completed.returncode != 0:
+        detail = completed.stderr.strip()[:200]
+        return f"неизвестна: exit code {completed.returncode}: {detail}"
+    return completed.stdout.strip()
+
+
 def _relative(path: Path, root: Path) -> str:
     resolved = path.resolve()
     if resolved.is_relative_to(root.resolve()):
@@ -601,7 +627,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     arguments = parser.parse_args(argv)
     if arguments.neighbor_repo and not arguments.neighbor_commit:
         parser.error("--neighbor-repo требует --neighbor-commit")
-    if arguments.neighbor_dir and arguments.neighbor_commit:
+    if arguments.neighbor_dir is not None and arguments.neighbor_commit is not None:
         parser.error("--neighbor-commit не сочетается с --neighbor-dir")
     if not 1 <= arguments.workers <= 6:
         parser.error("--workers: от 1 до 6")
@@ -624,11 +650,12 @@ def main(
         sum(1 for q in queries if q.should_trigger),
         sum(1 for q in queries if not q.should_trigger),
     )
-    filtered = bool(arguments.ids or arguments.limit)
-    if arguments.ids:
+    # Любой заданный фильтр — частичный прогон, даже `--limit 0` и `--ids ''`.
+    filtered = arguments.ids is not None or arguments.limit is not None
+    if arguments.ids is not None:
         wanted = set(arguments.ids.split(","))
         queries = [q for q in queries if q.id in wanted]
-    if arguments.limit:
+    if arguments.limit is not None:
         queries = queries[: arguments.limit]
 
     eval_sha = hashlib.sha256(arguments.eval_set.read_bytes()).hexdigest()
@@ -655,12 +682,7 @@ def main(
             print(f"плагин не прочитан: {error}", file=sys.stderr)
             return 2
         plugins = {SKILL_ID: candidate.path, NEIGHBOR_ID: neighbor.path}
-        try:
-            version = runner(
-                ["claude", "--version"], arguments.workdir_base, env, 60.0
-            ).stdout.strip()
-        except OSError as error:
-            version = f"неизвестна: {type(error).__name__}: {error}"
+        version = _claude_version(runner, arguments.workdir_base, env)
 
         tasks = [(q, slot) for q in queries for slot in range(runs_required(q))]
 

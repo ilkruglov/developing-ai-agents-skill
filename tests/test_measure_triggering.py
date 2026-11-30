@@ -165,6 +165,33 @@ class InspectRunTests(unittest.TestCase):
             "exit code 1: You've hit your weekly limit · resets Nov 29", attempt.error
         )
 
+    def test_nonzero_exit_reports_result_errors(self) -> None:
+        result = {
+            "type": "result",
+            "subtype": "error_max_turns",
+            "is_error": True,
+            "errors": ["Reached maximum number of turns (10)"],
+        }
+
+        attempt = inspect(1, init_event(EXPECTED), result)
+
+        self.assertEqual(
+            "exit code 1: Reached maximum number of turns (10)", attempt.error
+        )
+
+    def test_error_result_after_clean_exit_reports_errors(self) -> None:
+        result = {
+            "type": "result",
+            "subtype": "error_during_execution",
+            "is_error": True,
+            "errors": ["tool crashed"],
+        }
+
+        attempt = inspect(0, init_event(EXPECTED), result)
+
+        self.assertFalse(attempt.ok)
+        self.assertIn("tool crashed", attempt.error or "")
+
     def test_timeout_keeps_what_the_partial_output_shows(self) -> None:
         partial = stream(init_event(EXPECTED), skill_event(CANDIDATE))
 
@@ -219,6 +246,14 @@ class SkillListTests(unittest.TestCase):
         self.assertFalse(attempt.ok)
         self.assertIn("isolation", attempt.error or "")
         self.assertIn("duck:grill", attempt.error or "")
+
+    def test_missing_expected_skill_breaks_isolation(self) -> None:
+        skills = [f"{CANDIDATE}:{CANDIDATE}", "dataviz"]
+
+        attempt = inspect(0, self.init_with_skills(skills), RESULT_OK)
+
+        self.assertFalse(attempt.ok)
+        self.assertIn(f"{NEIGHBOR}:{NEIGHBOR}", attempt.error or "")
 
     def test_skills_without_namespace_are_recorded(self) -> None:
         skills = [
@@ -441,6 +476,17 @@ class EvalSetTests(unittest.TestCase):
                 self.assertRaises(mt.EvalSetError),
             ):
                 mt.load_eval_set(self.write([self.valid(identifier)]))
+
+    def test_id_with_trailing_newline_is_rejected(self) -> None:
+        with self.assertRaises(mt.EvalSetError):
+            mt.load_eval_set(self.write([self.valid("p1\n")]))
+
+    def test_id_longer_than_64_is_rejected(self) -> None:
+        with self.assertRaises(mt.EvalSetError):
+            mt.load_eval_set(self.write([self.valid("a" * 65)]))
+        self.assertEqual(
+            "a" * 64, mt.load_eval_set(self.write([self.valid("a" * 64)]))[0].id
+        )
 
     def test_id_with_letters_digits_dash_underscore_is_accepted(self) -> None:
         queries = mt.load_eval_set(self.write([self.valid("p_01-a")]))
@@ -861,6 +907,19 @@ class MainTests(unittest.TestCase):
         self.assertIs(False, summary["gate_passed"])
         self.assertTrue(any("partial run" in f for f in summary["gate_failures"]))
 
+    def test_empty_filters_still_count_as_partial(self) -> None:
+        for extra in (["--limit", "0"], ["--ids", ""]):
+            with self.subTest(extra=extra):
+                fake = self.write_full_set()
+
+                code, payload = self.run_main(
+                    fake, *extra, "--min-positive", "0", "--max-negative", "0"
+                )
+
+                self.assertEqual(1, code)
+                failures = payload["summary"]["gate_failures"]
+                self.assertTrue(any("partial run" in f for f in failures))
+
     def test_full_run_of_the_same_set_passes(self) -> None:
         fake = self.write_full_set()
 
@@ -929,6 +988,34 @@ class MainTests(unittest.TestCase):
         self.assertEqual(0, code)
         self.assertIn("PermissionError", payload["meta"]["claude_version"])
 
+    def test_failed_or_timed_out_version_records_the_error(self) -> None:
+        cases = {
+            "exit": (mt.Completed(1, "", "permission denied"), "permission denied"),
+            "timeout": (mt.Completed(None, "partial", ""), "timeout"),
+        }
+        for name, (version, expected) in cases.items():
+            with self.subTest(name):
+                fake = FakeClaude({"нужный": True, "лишний": False})
+
+                def runner(
+                    command: Sequence[str],
+                    cwd: Path,
+                    env: Mapping[str, str],
+                    timeout: float,
+                    version: mt.Completed = version,
+                    fake: FakeClaude = fake,
+                ) -> mt.Completed:
+                    if list(command) == ["claude", "--version"]:
+                        return version
+                    return fake(command, cwd, env, timeout)
+
+                _, payload = self.run_main(runner)
+
+                recorded = payload["meta"]["claude_version"]
+                self.assertIn(expected, recorded)
+                self.assertNotEqual("partial", recorded)
+                self.assertTrue(recorded.startswith("неизвестна"), recorded)
+
     def test_leftover_files_are_recorded_and_kept(self) -> None:
         fake = FakeClaude({"нужный": True, "лишний": False}, leftover="notes.md")
 
@@ -973,6 +1060,20 @@ class MainTests(unittest.TestCase):
 
         self.assertEqual(2, code)
         self.assertEqual([], [c for c in fake.calls if c[0][:2] == ["claude", "-p"]])
+
+    def test_empty_neighbor_commit_with_neighbor_dir_is_rejected(self) -> None:
+        fake = FakeClaude({"нужный": True, "лишний": False})
+        argv = ["--candidate", "HEAD", "--neighbor-dir", str(self.neighbor)]
+        argv += ["--neighbor-commit", "", "--output", str(self.output)]
+
+        with (
+            contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaises(SystemExit) as raised,
+        ):
+            mt.main(argv, runner=fake, neutral_check=no_check)
+
+        self.assertEqual(2, raised.exception.code)
+        self.assertEqual([], fake.calls)
 
     def test_neighbor_commit_with_neighbor_dir_is_rejected(self) -> None:
         fake = FakeClaude({"нужный": True, "лишний": False})
