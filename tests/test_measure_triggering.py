@@ -428,6 +428,46 @@ class IsolationTests(unittest.TestCase):
 
         self.assertEqual({"HTTPS_PROXY": "http://proxy", "PATH": "/bin"}, env)
 
+    def test_env_keeps_auth_provider_and_config_dir(self) -> None:
+        kept = {
+            "CLAUDE_CODE_OAUTH_TOKEN": "t",
+            "CLAUDE_CODE_USE_BEDROCK": "1",
+            "CLAUDE_CODE_USE_VERTEX": "1",
+            "CLAUDE_CODE_USE_FOUNDRY": "1",
+            "CLAUDE_CONFIG_DIR": "/cfg",
+        }
+
+        self.assertEqual(kept, mt.isolated_env(kept))
+
+    def test_env_drops_skill_listing_budget(self) -> None:
+        env = mt.isolated_env({"SLASH_COMMAND_TOOL_CHAR_BUDGET": "100", "PATH": "/b"})
+
+        self.assertEqual({"PATH": "/b"}, env)
+
+    def test_env_drops_every_session_variable_seen_in_v7(self) -> None:
+        # Переменные родительской сессии, которые были при замере v7.
+        seen = [
+            "CLAUDECODE",
+            "CLAUDE_CODE_BRIDGE_SESSION_ID",
+            "CLAUDE_CODE_CHILD_NOTES_DIR",
+            "CLAUDE_CODE_CHILD_SESSION",
+            "CLAUDE_CODE_ENABLE_TELEMETRY",
+            "CLAUDE_CODE_ENTRYPOINT",
+            "CLAUDE_CODE_EXECPATH",
+            "CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION",
+            "CLAUDE_CODE_MESSAGING_SOCKET",
+            "CLAUDE_CODE_MESSAGING_TOKEN",
+            "CLAUDE_CODE_SESSION_ATTENDED",
+            "CLAUDE_CODE_SESSION_ID",
+            "CLAUDE_EFFORT",
+            "CLAUDE_PID",
+            "CLAUDE_PLUGIN_DATA",
+            "CODEX_COMPANION_SESSION_ID",
+            "CODEX_COMPANION_TRANSCRIPT_PATH",
+        ]
+
+        self.assertEqual({}, mt.isolated_env(dict.fromkeys(seen, "x")))
+
     def test_neutral_base_passes(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             base = Path(raw) / "a" / "b"

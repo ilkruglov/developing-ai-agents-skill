@@ -11,8 +11,9 @@ designing-ai-infra — описания двух скиллов делят за�
 - `--strict-mcp-config` убирает MCP-серверы, в том числе коннекторы claude.ai;
 - `--plugin-dir` подаёт только кандидата и соседа;
 - `--safe-mode` не подходит: он гасит и скиллы из `--plugin-dir`;
-- переменные `CLAUDE*` родительской сессии (например CLAUDE_EFFORT)
-  убираются, сетевые (прокси) остаются;
+- переменные `CLAUDE*` родительской сессии (например CLAUDE_EFFORT) и
+  SLASH_COMMAND_TOOL_CHAR_BUDGET убираются; авторизация, провайдер, каталог
+  настроек и сеть (прокси) остаются;
 - каждый запуск идёт в новом пустом каталоге вне git-репозитория и без
   CLAUDE.md: путь и git status каталога тоже подсказывают модели.
 
@@ -64,6 +65,17 @@ DEFAULT_WORKDIR_BASE = Path("/var/tmp")
 # его предков: инструкции проекта, настройки, git status.
 CONTEXT_MARKERS = (".git", "CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", ".claude")
 ISOLATION_FLAGS = ("--setting-sources", "", "--strict-mcp-config")
+SESSION_ENV_PREFIXES = ("CLAUDE", "CODEX_COMPANION")
+KEEP_ENV = frozenset(
+    {
+        "CLAUDE_CODE_OAUTH_TOKEN",
+        "CLAUDE_CODE_USE_BEDROCK",
+        "CLAUDE_CODE_USE_VERTEX",
+        "CLAUDE_CODE_USE_FOUNDRY",
+        "CLAUDE_CONFIG_DIR",
+    }
+)
+BEHAVIOR_ENV = frozenset({"SLASH_COMMAND_TOOL_CHAR_BUDGET"})
 QUERY_FIELDS: dict[str, type] = {
     "id": str,
     "query": str,
@@ -182,11 +194,19 @@ def load_eval_set(path: Path) -> list[Query]:
 
 
 def isolated_env(environ: Mapping[str, str]) -> dict[str, str]:
-    """Убрать переменные родительской сессии Claude Code и Codex."""
+    """Убрать переменные родительской сессии и те, что меняют поведение.
+
+    Переменные `CLAUDE*` и `CODEX_COMPANION*` — это сессия, из которой идёт
+    замер (CLAUDECODE, CLAUDE_CODE_SESSION_ID, CLAUDE_EFFORT и т. п.).
+    Исключение — авторизация, провайдер и каталог настроек: без них запуск
+    не авторизуется или уходит не к тому провайдеру. Бюджет списка скиллов
+    убирается отдельно: малый бюджет режет описания, а имена в init остаются.
+    """
     return {
         key: value
         for key, value in environ.items()
-        if not key.startswith(("CLAUDE", "CODEX_COMPANION"))
+        if key in KEEP_ENV
+        or not (key.startswith(SESSION_ENV_PREFIXES) or key in BEHAVIOR_ENV)
     }
 
 
