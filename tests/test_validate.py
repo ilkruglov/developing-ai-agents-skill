@@ -555,6 +555,36 @@ class ValidateRepositoryTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("invalid SKILL.md frontmatter", result.stdout)
 
+    def write_description(self, root: Path, description: str) -> None:
+        skill_path = root / SKILL_DIRECTORY / "SKILL.md"
+        text, count = re.subn(
+            r"^description: .*$",
+            lambda _: f"description: {description}",
+            skill_path.read_text(encoding="utf-8"),
+            count=1,
+            flags=re.MULTILINE,
+        )
+        self.assertEqual(1, count)
+        skill_path.write_text(text, encoding="utf-8")
+
+    def test_rejects_description_over_agent_skills_limit(self) -> None:
+        # Спецификация Agent Skills: description не длиннее 1024 символов.
+        with fixture_repository() as copied_root:
+            self.write_description(copied_root, "a" * 1025)
+
+            result = run_validator(copied_root)
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("SKILL.md description has 1025 characters", result.stdout)
+
+    def test_accepts_description_at_agent_skills_limit(self) -> None:
+        with fixture_repository() as copied_root:
+            self.write_description(copied_root, "a" * 1024)
+
+            result = run_validator(copied_root)
+
+        self.assertEqual(0, result.returncode, result.stdout)
+
 
 class SourceLockTests(unittest.TestCase):
     def write_lock(self, root: Path, lock: dict) -> None:

@@ -33,6 +33,10 @@ SKILL_DIRECTORY = PLUGIN_DIRECTORY / "skills" / PLUGIN_NAME
 # остаются в репозитории как история: покрытие они не подтверждают, и
 # обязательными не считаются.
 ACTIVE_BENCHMARK = PLUGIN_DIRECTORY / "evals" / "benchmark-v4.json"
+# Предел спецификации Agent Skills (agentskills.io/specification). Claude Code
+# режет описание в списке скиллов только после 1536 символов, но плагин уходит
+# и в Codex, и в другие клиенты спецификации.
+MAX_DESCRIPTION_LENGTH = 1024
 
 REQUIRED_PATHS = (
     ".agents/plugins/marketplace.json",
@@ -1222,6 +1226,13 @@ def validate_repository(root: Path) -> list[str]:
             errors.append(
                 "invalid SKILL.md frontmatter: expected name "
                 "developing-ai-agents and a non-empty description"
+            )
+        description = frontmatter.get("description", "")
+        if len(description) > MAX_DESCRIPTION_LENGTH:
+            errors.append(
+                f"SKILL.md description has {len(description)} characters; "
+                f"the Agent Skills specification allows at most "
+                f"{MAX_DESCRIPTION_LENGTH}"
             )
 
     for json_path in root.rglob("*.json"):
