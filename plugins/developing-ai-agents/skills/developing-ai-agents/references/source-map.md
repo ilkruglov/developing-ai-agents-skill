@@ -6,7 +6,7 @@
 ## Откуда книга
 
 - Оригинал: [bojieli/ai-agent-book](https://github.com/bojieli/ai-agent-book), версия post-v3.1, коммит `b8cdc9c0` (`b8cdc9c0470836bb1e78514baeb52d831597a6ef`).
-- Перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book), «Русский перевод: community edition», издание 3.1, коммит `92f819de` (`92f819de23763e300197cd06910c0085616183cf`), каталог `updates/v3.1/book`.
+- Перевод: [ilkruglov/ai-agent-book](https://github.com/ilkruglov/ai-agent-book), «Русский перевод: community edition», издание 3.1, коммит `ff476269` (`ff476269c24e5090f91341d755192af0197998a7`), каталог `updates/v3.1/book`.
 - Вложенная копия — `references/source-book/`: 13 файлов этого каталога, побайтно (сверка sha256 по каждому файлу).
 - Те же коммиты и каталог записаны в `scripts/build_source_lock.py`, `SOURCE.json` и `NOTICE` (в корне репозитория и в `plugins/developing-ai-agents/`) и в `README.md`.
 

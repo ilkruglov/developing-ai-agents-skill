@@ -2,7 +2,7 @@
   "schema_version": 1,
   "book": {
     "upstream_commit": "b8cdc9c0470836bb1e78514baeb52d831597a6ef",
-    "translation_commit": "92f819de23763e300197cd06910c0085616183cf",
+    "translation_commit": "ff476269c24e5090f91341d755192af0197998a7",
     "translation_directory": "updates/v3.1/book"
   },
   "anchors": {
@@ -172,8 +172,8 @@
       "kind": "heading"
     },
     "chapter10.md:216": {
-      "line_sha256": "41027b8128003892579d8d72957fbea82f92499ab667a6cd472fc9c49fcd9bc3",
-      "line_text": "### Одноранговая работа: последовательная доработка общего результата",
+      "line_sha256": "3a0abe4dc8f26b810c6f7b368f8cfba0958d8c89fe57a8890188c178a6112c71",
+      "line_text": "### Одноранговая работа: многократная доработка одного результата",
       "kind": "heading"
     },
     "chapter10.md:222": {

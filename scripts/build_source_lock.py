@@ -27,7 +27,7 @@ from source_anchors import (
 # Оригинал — bojieli/ai-agent-book post-v3.1; перевод — ilkruglov/ai-agent-book,
 # русское издание 3.1 из каталога TRANSLATION_DIRECTORY.
 UPSTREAM_COMMIT = "b8cdc9c0470836bb1e78514baeb52d831597a6ef"
-TRANSLATION_COMMIT = "92f819de23763e300197cd06910c0085616183cf"
+TRANSLATION_COMMIT = "ff476269c24e5090f91341d755192af0197998a7"
 TRANSLATION_DIRECTORY = "updates/v3.1/book"
 LINE_TEXT_LIMIT = 200
 
