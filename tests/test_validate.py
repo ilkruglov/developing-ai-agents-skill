@@ -1744,3 +1744,36 @@ class BenchmarkCoverageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SkillFirstLineTests(unittest.TestCase):
+    """Первая строка тела SKILL.md велит дочитать файл до конца.
+
+    В Codex модели gpt-6.x сами читают SKILL.md и часто ограничиваются
+    `head`, `rg` или обрезанным `cat` (01.12.2026, журналы ~/.codex/sessions;
+    правило openai/codex#16479 в их промпты не попало). Строку видно даже при
+    чтении начала файла; число токенов держится в шаге с размером файла.
+    """
+
+    def test_skill_says_on_its_first_line_to_be_read_whole(self) -> None:
+        path = ROOT / SKILL_DIRECTORY / "SKILL.md"
+        text = path.read_text(encoding="utf-8")
+        body = text.split("---", 2)[2]
+        first = body.lstrip("\n").split("\n", 1)[0]
+        found = re.match(
+            r"Read this whole file before you act - about (\d+) tokens\. ", first
+        )
+        self.assertIsNotNone(found, first)
+        assert found is not None
+        size = len(path.read_bytes()) // 4
+        self.assertLessEqual(size, int(found.group(1)))
+        self.assertLessEqual(int(found.group(1)), size + 1000)
+        self.assertTrue(
+            first.startswith(
+                found.group(0)
+                + "Unless the whole file is already in your context, use `cat`"
+            ),
+            first,
+        )
+        self.assertIn("if the output is cut, read the rest in parts", first)
+        self.assertIn("never stop at `head`, `rg` or a few lines", first)
