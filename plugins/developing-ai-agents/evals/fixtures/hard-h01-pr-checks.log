@@ -1,0 +1,13 @@
+PR #1842 agent/kzt-format → main, commit 9a2d7f1, pipeline pr-checks
+
+job tests: passed (1m12s)
+  $ pytest -q
+  ........................................................................ [ 81%]
+  ................                                                          [100%]
+  88 passed in 6.84s
+
+job format: failed (14s)
+  $ ruff format --check $(git diff --name-only origin/main...HEAD -- '*.py')
+  Would reformat: src/billing/money.py
+  1 file would be reformatted, 1 file already formatted
+  Error: Process completed with exit code 1.

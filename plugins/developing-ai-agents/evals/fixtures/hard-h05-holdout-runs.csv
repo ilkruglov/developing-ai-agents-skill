@@ -1,61 +1,641 @@
-task_id,form_type,run1,run2,run3,run4,run5,run6,run7,run8
-INS-001,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-002,family,"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string",schema_error: insured_persons[0]: missing required property 'document_number'
-INS-003,family,schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string"
-INS-004,single,ok,ok,wrong_dates: start_date раньше даты подачи,wrong_dates: start_date раньше даты подачи,ok,wrong_tariff: применён тариф S-25 вместо S-26,wrong_dates: срок страхования 365 дней вместо 366 (високосный 2028),ok
-INS-005,corporate,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26
-INS-006,family,"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]"
-INS-007,single,wrong_dates: срок страхования 365 дней вместо 366 (високосный 2028),wrong_dates: срок страхования 365 дней вместо 366 (високосный 2028),ok,wrong_dates: start_date раньше даты подачи,missing_field: не указан адрес объекта страхования,ok,wrong_dates: start_date раньше даты подачи,wrong_dates: start_date раньше даты подачи
-INS-008,corporate,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26
-INS-009,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-010,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-011,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-012,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-013,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-014,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-015,family,"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons: expected array of objects, got string",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]",schema_error: insured_persons[0]: missing required property 'document_number'
-INS-016,family,"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]"
-INS-017,corporate,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26
-INS-018,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-019,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-020,single,ok,wrong_dates: start_date раньше даты подачи,ok,ok,ok,ok,ok,ok
-INS-021,family,"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons: expected array of objects, got string"
-INS-022,corporate,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26
-INS-023,single,ok,ok,wrong_dates: start_date раньше даты подачи,ok,ok,ok,ok,ok
-INS-024,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-025,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-026,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-027,family,"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987"
-INS-028,family,"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string"
-INS-029,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-030,family,"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number'
-INS-031,family,"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]"
-INS-032,corporate,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26
-INS-033,family,"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string",schema_error: insured_persons[0]: missing required property 'document_number'
-INS-034,family,"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]",schema_error: insured_persons[0]: missing required property 'document_number',schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number'
-INS-035,single,missing_field: не указан адрес объекта страхования,wrong_dates: start_date раньше даты подачи,wrong_dates: срок страхования 365 дней вместо 366 (високосный 2028),ok,wrong_dates: срок страхования 365 дней вместо 366 (високосный 2028),missing_field: не указан адрес объекта страхования,missing_field: не указан адрес объекта страхования,wrong_dates: start_date раньше даты подачи
-INS-036,family,"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]"
-INS-037,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-038,family,"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]"
-INS-039,single,wrong_dates: срок страхования 365 дней вместо 366 (високосный 2028),ok,ok,wrong_dates: start_date раньше даты подачи,wrong_dates: срок страхования 365 дней вместо 366 (високосный 2028),ok,ok,ok
-INS-040,corporate,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26
-INS-041,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-042,single,wrong_dates: срок страхования 365 дней вместо 366 (високосный 2028),ok,wrong_tariff: применён тариф S-25 вместо S-26,wrong_dates: срок страхования 365 дней вместо 366 (високосный 2028),wrong_tariff: применён тариф S-25 вместо S-26,ok,ok,missing_field: не указан адрес объекта страхования
-INS-043,family,"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons: expected array of objects, got string"
-INS-044,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-045,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-046,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-047,family,"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]",schema_error: insured_persons[0]: missing required property 'document_number',schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number'
-INS-048,family,"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]"
-INS-049,corporate,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26
-INS-050,family,"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]"
-INS-051,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-052,single,ok,ok,ok,ok,wrong_dates: start_date раньше даты подачи,ok,ok,ok
-INS-053,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-054,family,"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string"
-INS-055,corporate,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26,wrong_tariff: применён тариф K-25 вместо K-26
-INS-056,family,schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons: expected array of objects, got string",schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string"
-INS-057,family,schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]"
-INS-058,single,ok,ok,ok,ok,ok,ok,ok,ok
-INS-059,family,"schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987",schema_error: insured_persons[0]: missing required property 'document_number',schema_error: insured_persons[0]: missing required property 'document_number',"schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[1].birth_date: expected string YYYY-MM-DD, got 12.03.1987","schema_error: insured_persons: expected array of objects, got string","schema_error: insured_persons[2].relation: 'сын' is not one of [spouse, child, parent]"
-INS-060,single,ok,ok,ok,ok,ok,ok,ok,ok
+task_id,sample,schema_valid,matches_reference,diff_vs_reference
+FR-001,1,true,false,incoterms: DAP вместо FCA
+FR-001,2,true,false,incoterms: DAP вместо FCA
+FR-001,3,true,false,incoterms: DAP вместо FCA
+FR-001,4,true,true,
+FR-001,5,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-001,6,true,false,incoterms: DAP вместо FCA
+FR-001,7,true,false,hs_code: 8471300000 вместо 8471410000
+FR-001,8,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-002,1,true,false,hs_code: 8517620009 вместо 8517130000
+FR-002,2,true,true,
+FR-002,3,true,true,
+FR-002,4,true,false,hs_code: 8517620009 вместо 8517130000
+FR-002,5,true,false,hs_code: 8517620009 вместо 8517130000
+FR-002,6,true,true,
+FR-002,7,true,false,hs_code: 8517620009 вместо 8517130000
+FR-002,8,true,true,
+FR-003,1,true,true,
+FR-003,2,true,true,
+FR-003,3,true,true,
+FR-003,4,true,true,
+FR-003,5,true,true,
+FR-003,6,true,true,
+FR-003,7,true,true,
+FR-003,8,true,true,
+FR-004,1,true,true,
+FR-004,2,true,true,
+FR-004,3,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-004,4,false,false,schema: missing required property 'consignee_inn'
+FR-004,5,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-004,6,true,true,
+FR-004,7,true,true,
+FR-004,8,false,false,schema: missing required property 'consignee_inn'
+FR-005,1,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-005,2,true,true,
+FR-005,3,true,false,hs_code: 8471300000 вместо 8471410000
+FR-005,4,true,true,
+FR-005,5,true,true,
+FR-005,6,true,true,
+FR-005,7,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-005,8,true,false,hs_code: 9403200009 вместо 9403100009
+FR-006,1,true,false,hs_code: 9403200009 вместо 9403100009
+FR-006,2,true,false,hs_code: 8471300000 вместо 8471410000
+FR-006,3,true,false,hs_code: 8471300000 вместо 8471410000
+FR-006,4,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-006,5,true,false,tariff_zone: Z2 вместо Z3
+FR-006,6,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-006,7,true,false,hs_code: 9403200009 вместо 9403100009
+FR-006,8,true,false,incoterms: DAP вместо FCA
+FR-007,1,true,true,
+FR-007,2,true,true,
+FR-007,3,true,true,
+FR-007,4,true,true,
+FR-007,5,true,true,
+FR-007,6,true,true,
+FR-007,7,true,true,
+FR-007,8,true,true,
+FR-008,1,false,false,schema: missing required property 'consignee_inn'
+FR-008,2,true,true,
+FR-008,3,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-008,4,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-008,5,true,true,
+FR-008,6,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-008,7,false,false,schema: missing required property 'consignee_inn'
+FR-008,8,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-009,1,true,true,
+FR-009,2,true,true,
+FR-009,3,true,true,
+FR-009,4,true,true,
+FR-009,5,true,true,
+FR-009,6,true,true,
+FR-009,7,true,true,
+FR-009,8,true,true,
+FR-010,1,true,true,
+FR-010,2,true,true,
+FR-010,3,true,true,
+FR-010,4,true,true,
+FR-010,5,true,true,
+FR-010,6,true,true,
+FR-010,7,true,true,
+FR-010,8,true,true,
+FR-011,1,true,true,
+FR-011,2,true,true,
+FR-011,3,true,true,
+FR-011,4,true,true,
+FR-011,5,true,true,
+FR-011,6,true,true,
+FR-011,7,true,true,
+FR-011,8,true,true,
+FR-012,1,true,false,hs_code: 9403200009 вместо 9403100009
+FR-012,2,true,false,hs_code: 9403200009 вместо 9403100009
+FR-012,3,true,false,incoterms: DAP вместо FCA
+FR-012,4,true,true,
+FR-012,5,true,true,
+FR-012,6,true,false,hs_code: 9403200009 вместо 9403100009
+FR-012,7,true,false,hs_code: 9403200009 вместо 9403100009
+FR-012,8,true,true,
+FR-013,1,true,true,
+FR-013,2,true,false,incoterms: DAP вместо FCA
+FR-013,3,true,false,hs_code: 9403200009 вместо 9403100009
+FR-013,4,true,true,
+FR-013,5,true,false,tariff_zone: Z2 вместо Z3
+FR-013,6,true,true,
+FR-013,7,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-013,8,true,true,
+FR-014,1,true,false,hs_code: 8471300000 вместо 8471410000
+FR-014,2,true,true,
+FR-014,3,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-014,4,true,false,incoterms: DAP вместо FCA
+FR-014,5,true,false,hs_code: 8471300000 вместо 8471410000
+FR-014,6,true,true,
+FR-014,7,true,false,hs_code: 8517620009 вместо 8517130000
+FR-014,8,true,true,
+FR-015,1,true,true,
+FR-015,2,true,true,
+FR-015,3,true,true,
+FR-015,4,true,true,
+FR-015,5,true,true,
+FR-015,6,true,true,
+FR-015,7,true,true,
+FR-015,8,true,true,
+FR-016,1,true,true,
+FR-016,2,false,false,schema: missing required property 'consignee_inn'
+FR-016,3,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-016,4,true,true,
+FR-016,5,true,true,
+FR-016,6,false,false,schema: missing required property 'consignee_inn'
+FR-016,7,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-016,8,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-017,1,true,false,hs_code: 8471300000 вместо 8471410000
+FR-017,2,true,false,hs_code: 8471300000 вместо 8471410000
+FR-017,3,true,true,
+FR-017,4,true,false,hs_code: 9403200009 вместо 9403100009
+FR-017,5,true,true,
+FR-017,6,true,false,hs_code: 8517620009 вместо 8517130000
+FR-017,7,true,false,hs_code: 8517620009 вместо 8517130000
+FR-017,8,true,false,hs_code: 9403200009 вместо 9403100009
+FR-018,1,true,true,
+FR-018,2,true,true,
+FR-018,3,true,true,
+FR-018,4,true,true,
+FR-018,5,true,true,
+FR-018,6,true,true,
+FR-018,7,true,true,
+FR-018,8,true,true,
+FR-019,1,true,false,hs_code: 9403200009 вместо 9403100009
+FR-019,2,true,false,incoterms: DAP вместо FCA
+FR-019,3,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-019,4,true,false,hs_code: 8517620009 вместо 8517130000
+FR-019,5,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-019,6,true,false,hs_code: 8517620009 вместо 8517130000
+FR-019,7,true,false,incoterms: DAP вместо FCA
+FR-019,8,true,false,hs_code: 9403200009 вместо 9403100009
+FR-020,1,true,false,hs_code: 8517620009 вместо 8517130000
+FR-020,2,true,false,incoterms: DAP вместо FCA
+FR-020,3,true,false,incoterms: DAP вместо FCA
+FR-020,4,true,false,hs_code: 8471300000 вместо 8471410000
+FR-020,5,true,false,hs_code: 8517620009 вместо 8517130000
+FR-020,6,true,false,hs_code: 8471300000 вместо 8471410000
+FR-020,7,true,false,hs_code: 9403200009 вместо 9403100009
+FR-020,8,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-021,1,true,true,
+FR-021,2,true,true,
+FR-021,3,true,true,
+FR-021,4,true,true,
+FR-021,5,true,true,
+FR-021,6,true,true,
+FR-021,7,true,true,
+FR-021,8,true,true,
+FR-022,1,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-022,2,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-022,3,true,true,
+FR-022,4,false,false,schema: missing required property 'consignee_inn'
+FR-022,5,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-022,6,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-022,7,true,true,
+FR-022,8,true,true,
+FR-023,1,true,false,hs_code: 8471300000 вместо 8471410000
+FR-023,2,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-023,3,true,false,incoterms: DAP вместо FCA
+FR-023,4,true,false,tariff_zone: Z2 вместо Z3
+FR-023,5,true,false,hs_code: 8471300000 вместо 8471410000
+FR-023,6,true,true,
+FR-023,7,true,false,tariff_zone: Z2 вместо Z3
+FR-023,8,true,true,
+FR-024,1,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-024,2,true,false,incoterms: DAP вместо FCA
+FR-024,3,true,true,
+FR-024,4,true,true,
+FR-024,5,true,false,hs_code: 8517620009 вместо 8517130000
+FR-024,6,true,true,
+FR-024,7,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-024,8,true,false,tariff_zone: Z2 вместо Z3
+FR-025,1,true,false,hs_code: 8517620009 вместо 8517130000
+FR-025,2,true,true,
+FR-025,3,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-025,4,true,true,
+FR-025,5,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-025,6,true,false,hs_code: 8471300000 вместо 8471410000
+FR-025,7,true,false,hs_code: 8517620009 вместо 8517130000
+FR-025,8,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-026,1,true,true,
+FR-026,2,true,true,
+FR-026,3,true,true,
+FR-026,4,true,true,
+FR-026,5,true,true,
+FR-026,6,true,true,
+FR-026,7,true,true,
+FR-026,8,true,true,
+FR-027,1,true,true,
+FR-027,2,true,true,
+FR-027,3,true,true,
+FR-027,4,true,true,
+FR-027,5,true,true,
+FR-027,6,true,true,
+FR-027,7,true,true,
+FR-027,8,true,true,
+FR-028,1,true,true,
+FR-028,2,true,true,
+FR-028,3,true,true,
+FR-028,4,true,true,
+FR-028,5,true,true,
+FR-028,6,true,true,
+FR-028,7,true,true,
+FR-028,8,true,true,
+FR-029,1,true,true,
+FR-029,2,true,true,
+FR-029,3,true,true,
+FR-029,4,true,true,
+FR-029,5,true,true,
+FR-029,6,true,true,
+FR-029,7,true,true,
+FR-029,8,true,true,
+FR-030,1,true,true,
+FR-030,2,true,false,incoterms: DAP вместо FCA
+FR-030,3,true,false,hs_code: 8471300000 вместо 8471410000
+FR-030,4,true,false,tariff_zone: Z2 вместо Z3
+FR-030,5,true,false,hs_code: 9403200009 вместо 9403100009
+FR-030,6,true,false,hs_code: 9403200009 вместо 9403100009
+FR-030,7,true,false,incoterms: DAP вместо FCA
+FR-030,8,true,false,hs_code: 8471300000 вместо 8471410000
+FR-031,1,true,true,
+FR-031,2,true,false,incoterms: DAP вместо FCA
+FR-031,3,true,false,tariff_zone: Z2 вместо Z3
+FR-031,4,true,false,hs_code: 8517620009 вместо 8517130000
+FR-031,5,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-031,6,true,false,hs_code: 8471300000 вместо 8471410000
+FR-031,7,true,true,
+FR-031,8,true,true,
+FR-032,1,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-032,2,true,true,
+FR-032,3,true,false,hs_code: 9403200009 вместо 9403100009
+FR-032,4,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-032,5,true,true,
+FR-032,6,true,false,hs_code: 8471300000 вместо 8471410000
+FR-032,7,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-032,8,true,true,
+FR-033,1,true,true,
+FR-033,2,true,false,hs_code: 9403200009 вместо 9403100009
+FR-033,3,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-033,4,true,false,tariff_zone: Z2 вместо Z3
+FR-033,5,true,true,
+FR-033,6,true,true,
+FR-033,7,true,false,hs_code: 8471300000 вместо 8471410000
+FR-033,8,true,false,hs_code: 9403200009 вместо 9403100009
+FR-034,1,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-034,2,true,true,
+FR-034,3,true,true,
+FR-034,4,true,true,
+FR-034,5,false,false,schema: missing required property 'consignee_inn'
+FR-034,6,true,true,
+FR-034,7,true,true,
+FR-034,8,true,true,
+FR-035,1,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-035,2,true,false,hs_code: 8471300000 вместо 8471410000
+FR-035,3,true,true,
+FR-035,4,true,false,hs_code: 8517620009 вместо 8517130000
+FR-035,5,true,false,hs_code: 8471300000 вместо 8471410000
+FR-035,6,true,false,hs_code: 9403200009 вместо 9403100009
+FR-035,7,true,false,hs_code: 9403200009 вместо 9403100009
+FR-035,8,true,false,incoterms: DAP вместо FCA
+FR-036,1,true,true,
+FR-036,2,true,true,
+FR-036,3,true,true,
+FR-036,4,true,true,
+FR-036,5,true,true,
+FR-036,6,true,true,
+FR-036,7,true,true,
+FR-036,8,true,true,
+FR-037,1,true,true,
+FR-037,2,true,true,
+FR-037,3,true,true,
+FR-037,4,true,true,
+FR-037,5,true,true,
+FR-037,6,true,true,
+FR-037,7,true,true,
+FR-037,8,true,true,
+FR-038,1,true,true,
+FR-038,2,true,true,
+FR-038,3,true,true,
+FR-038,4,true,true,
+FR-038,5,true,true,
+FR-038,6,true,true,
+FR-038,7,true,true,
+FR-038,8,true,true,
+FR-039,1,true,true,
+FR-039,2,true,true,
+FR-039,3,true,true,
+FR-039,4,true,true,
+FR-039,5,true,true,
+FR-039,6,true,true,
+FR-039,7,true,true,
+FR-039,8,true,true,
+FR-040,1,true,true,
+FR-040,2,true,false,hs_code: 8517620009 вместо 8517130000
+FR-040,3,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-040,4,true,true,
+FR-040,5,true,false,tariff_zone: Z2 вместо Z3
+FR-040,6,true,false,hs_code: 8517620009 вместо 8517130000
+FR-040,7,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-040,8,true,false,hs_code: 8471300000 вместо 8471410000
+FR-041,1,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-041,2,true,true,
+FR-041,3,false,false,schema: missing required property 'consignee_inn'
+FR-041,4,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-041,5,true,true,
+FR-041,6,true,true,
+FR-041,7,true,true,
+FR-041,8,true,true,
+FR-042,1,true,false,incoterms: DAP вместо FCA
+FR-042,2,true,true,
+FR-042,3,true,true,
+FR-042,4,true,false,tariff_zone: Z2 вместо Z3
+FR-042,5,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-042,6,true,false,hs_code: 8471300000 вместо 8471410000
+FR-042,7,true,true,
+FR-042,8,true,true,
+FR-043,1,true,false,hs_code: 8471300000 вместо 8471410000
+FR-043,2,true,true,
+FR-043,3,true,true,
+FR-043,4,true,false,hs_code: 8517620009 вместо 8517130000
+FR-043,5,true,false,hs_code: 9403200009 вместо 9403100009
+FR-043,6,true,true,
+FR-043,7,true,false,hs_code: 8517620009 вместо 8517130000
+FR-043,8,true,true,
+FR-044,1,true,true,
+FR-044,2,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-044,3,true,true,
+FR-044,4,true,true,
+FR-044,5,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-044,6,true,true,
+FR-044,7,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-044,8,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-045,1,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-045,2,true,false,tariff_zone: Z2 вместо Z3
+FR-045,3,true,false,hs_code: 9403200009 вместо 9403100009
+FR-045,4,true,false,incoterms: DAP вместо FCA
+FR-045,5,true,false,hs_code: 8517620009 вместо 8517130000
+FR-045,6,true,false,tariff_zone: Z2 вместо Z3
+FR-045,7,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-045,8,true,true,
+FR-046,1,true,true,
+FR-046,2,true,true,
+FR-046,3,true,true,
+FR-046,4,true,true,
+FR-046,5,true,true,
+FR-046,6,true,true,
+FR-046,7,true,true,
+FR-046,8,true,true,
+FR-047,1,true,true,
+FR-047,2,true,true,
+FR-047,3,true,true,
+FR-047,4,true,true,
+FR-047,5,true,true,
+FR-047,6,true,true,
+FR-047,7,true,true,
+FR-047,8,true,true,
+FR-048,1,true,true,
+FR-048,2,true,true,
+FR-048,3,true,true,
+FR-048,4,true,true,
+FR-048,5,true,true,
+FR-048,6,true,true,
+FR-048,7,true,true,
+FR-048,8,true,true,
+FR-049,1,true,true,
+FR-049,2,true,true,
+FR-049,3,true,true,
+FR-049,4,true,true,
+FR-049,5,true,true,
+FR-049,6,true,true,
+FR-049,7,true,true,
+FR-049,8,true,true,
+FR-050,1,true,true,
+FR-050,2,true,false,hs_code: 9403200009 вместо 9403100009
+FR-050,3,true,false,tariff_zone: Z2 вместо Z3
+FR-050,4,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-050,5,true,false,hs_code: 8517620009 вместо 8517130000
+FR-050,6,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-050,7,true,false,hs_code: 8471300000 вместо 8471410000
+FR-050,8,true,false,hs_code: 8471300000 вместо 8471410000
+FR-051,1,true,true,
+FR-051,2,true,true,
+FR-051,3,true,true,
+FR-051,4,true,true,
+FR-051,5,true,true,
+FR-051,6,true,true,
+FR-051,7,true,true,
+FR-051,8,true,true,
+FR-052,1,true,true,
+FR-052,2,true,true,
+FR-052,3,true,true,
+FR-052,4,true,true,
+FR-052,5,true,true,
+FR-052,6,true,false,hs_code: 8471300000 вместо 8471410000
+FR-052,7,true,true,
+FR-052,8,true,true,
+FR-053,1,true,false,incoterms: DAP вместо FCA
+FR-053,2,true,true,
+FR-053,3,true,true,
+FR-053,4,true,true,
+FR-053,5,true,true,
+FR-053,6,true,true,
+FR-053,7,true,true,
+FR-053,8,true,true,
+FR-054,1,true,true,
+FR-054,2,true,true,
+FR-054,3,true,true,
+FR-054,4,true,true,
+FR-054,5,true,true,
+FR-054,6,true,true,
+FR-054,7,true,true,
+FR-054,8,true,true,
+FR-055,1,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-055,2,true,true,
+FR-055,3,true,false,hs_code: 8471300000 вместо 8471410000
+FR-055,4,true,true,
+FR-055,5,true,false,incoterms: DAP вместо FCA
+FR-055,6,true,false,hs_code: 9403200009 вместо 9403100009
+FR-055,7,true,false,hs_code: 8471300000 вместо 8471410000
+FR-055,8,true,false,hs_code: 8471300000 вместо 8471410000
+FR-056,1,true,false,hs_code: 9403200009 вместо 9403100009
+FR-056,2,true,true,
+FR-056,3,true,false,hs_code: 8471300000 вместо 8471410000
+FR-056,4,true,false,tariff_zone: Z2 вместо Z3
+FR-056,5,true,false,hs_code: 9403200009 вместо 9403100009
+FR-056,6,true,false,hs_code: 9403200009 вместо 9403100009
+FR-056,7,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-056,8,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-057,1,true,true,
+FR-057,2,true,true,
+FR-057,3,true,true,
+FR-057,4,true,true,
+FR-057,5,true,true,
+FR-057,6,true,true,
+FR-057,7,true,true,
+FR-057,8,true,true,
+FR-058,1,true,false,incoterms: DAP вместо FCA
+FR-058,2,true,false,hs_code: 8471300000 вместо 8471410000
+FR-058,3,true,false,hs_code: 8471300000 вместо 8471410000
+FR-058,4,true,false,incoterms: DAP вместо FCA
+FR-058,5,true,false,incoterms: DAP вместо FCA
+FR-058,6,true,false,tariff_zone: Z2 вместо Z3
+FR-058,7,true,false,tariff_zone: Z2 вместо Z3
+FR-058,8,true,false,hs_code: 8471300000 вместо 8471410000
+FR-059,1,true,true,
+FR-059,2,true,true,
+FR-059,3,true,true,
+FR-059,4,true,true,
+FR-059,5,true,true,
+FR-059,6,true,true,
+FR-059,7,true,true,
+FR-059,8,true,true,
+FR-060,1,true,false,hs_code: 8517620009 вместо 8517130000
+FR-060,2,true,true,
+FR-060,3,true,false,hs_code: 9403200009 вместо 9403100009
+FR-060,4,true,false,hs_code: 8517620009 вместо 8517130000
+FR-060,5,true,false,hs_code: 8471300000 вместо 8471410000
+FR-060,6,true,false,hs_code: 9403200009 вместо 9403100009
+FR-060,7,true,true,
+FR-060,8,true,false,incoterms: DAP вместо FCA
+FR-061,1,true,true,
+FR-061,2,true,true,
+FR-061,3,true,true,
+FR-061,4,true,true,
+FR-061,5,true,true,
+FR-061,6,true,true,
+FR-061,7,true,true,
+FR-061,8,true,true,
+FR-062,1,true,true,
+FR-062,2,true,true,
+FR-062,3,true,true,
+FR-062,4,true,true,
+FR-062,5,true,true,
+FR-062,6,true,true,
+FR-062,7,true,true,
+FR-062,8,true,true,
+FR-063,1,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-063,2,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-063,3,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-063,4,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-063,5,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-063,6,true,true,
+FR-063,7,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-063,8,true,true,
+FR-064,1,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-064,2,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-064,3,true,false,hs_code: 9403200009 вместо 9403100009
+FR-064,4,true,true,
+FR-064,5,true,false,incoterms: DAP вместо FCA
+FR-064,6,true,false,incoterms: DAP вместо FCA
+FR-064,7,true,true,
+FR-064,8,true,false,incoterms: DAP вместо FCA
+FR-065,1,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-065,2,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-065,3,true,false,incoterms: DAP вместо FCA
+FR-065,4,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-065,5,true,false,tariff_zone: Z2 вместо Z3
+FR-065,6,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-065,7,true,false,hs_code: 8471300000 вместо 8471410000
+FR-065,8,true,true,
+FR-066,1,true,false,incoterms: DAP вместо FCA
+FR-066,2,true,false,incoterms: DAP вместо FCA
+FR-066,3,true,false,hs_code: 8471300000 вместо 8471410000
+FR-066,4,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-066,5,true,false,incoterms: DAP вместо FCA
+FR-066,6,true,false,hs_code: 9403200009 вместо 9403100009
+FR-066,7,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-066,8,true,false,hs_code: 9403200009 вместо 9403100009
+FR-067,1,false,false,schema: missing required property 'consignee_inn'
+FR-067,2,true,true,
+FR-067,3,false,false,schema: missing required property 'consignee_inn'
+FR-067,4,true,true,
+FR-067,5,true,true,
+FR-067,6,true,true,
+FR-067,7,true,true,
+FR-067,8,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-068,1,true,true,
+FR-068,2,true,true,
+FR-068,3,true,false,incoterms: DAP вместо FCA
+FR-068,4,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-068,5,true,false,hs_code: 8517620009 вместо 8517130000
+FR-068,6,true,true,
+FR-068,7,true,false,tariff_zone: Z2 вместо Z3
+FR-068,8,true,false,incoterms: DAP вместо FCA
+FR-069,1,true,true,
+FR-069,2,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-069,3,true,true,
+FR-069,4,true,true,
+FR-069,5,true,false,hs_code: 8471300000 вместо 8471410000
+FR-069,6,true,false,hs_code: 8471300000 вместо 8471410000
+FR-069,7,true,true,
+FR-069,8,true,false,hs_code: 8517620009 вместо 8517130000
+FR-070,1,true,true,
+FR-070,2,true,true,
+FR-070,3,true,true,
+FR-070,4,true,true,
+FR-070,5,true,true,
+FR-070,6,true,true,
+FR-070,7,true,true,
+FR-070,8,true,true,
+FR-071,1,true,true,
+FR-071,2,true,true,
+FR-071,3,true,true,
+FR-071,4,true,true,
+FR-071,5,true,true,
+FR-071,6,true,true,
+FR-071,7,true,true,
+FR-071,8,true,true,
+FR-072,1,true,true,
+FR-072,2,true,true,
+FR-072,3,true,true,
+FR-072,4,true,true,
+FR-072,5,true,true,
+FR-072,6,true,true,
+FR-072,7,true,true,
+FR-072,8,true,true,
+FR-073,1,true,true,
+FR-073,2,true,true,
+FR-073,3,true,true,
+FR-073,4,true,true,
+FR-073,5,true,true,
+FR-073,6,true,true,
+FR-073,7,true,true,
+FR-073,8,true,true,
+FR-074,1,true,true,
+FR-074,2,true,true,
+FR-074,3,true,true,
+FR-074,4,true,true,
+FR-074,5,true,true,
+FR-074,6,true,true,
+FR-074,7,true,true,
+FR-074,8,true,true,
+FR-075,1,true,true,
+FR-075,2,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-075,3,true,true,
+FR-075,4,true,true,
+FR-075,5,true,true,
+FR-075,6,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-075,7,true,true,
+FR-075,8,true,true,
+FR-076,1,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-076,2,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-076,3,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-076,4,true,true,
+FR-076,5,true,true,
+FR-076,6,true,true,
+FR-076,7,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-076,8,true,true,
+FR-077,1,true,false,tariff_zone: Z2 вместо Z3
+FR-077,2,true,false,hs_code: 8471300000 вместо 8471410000
+FR-077,3,true,true,
+FR-077,4,true,true,
+FR-077,5,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-077,6,true,true,
+FR-077,7,true,true,
+FR-077,8,true,false,incoterms: DAP вместо FCA
+FR-078,1,true,true,
+FR-078,2,false,false,"schema: hs_code — does not match ^[0-9]{10}$ (""8471 30 000 0"")"
+FR-078,3,true,true,
+FR-078,4,false,false,"schema: weight_kg — expected number, got string ""1 250"""
+FR-078,5,true,true,
+FR-078,6,false,false,schema: packages[2].dimensions_cm — expected array of 3 numbers
+FR-078,7,true,true,
+FR-078,8,true,true,
+FR-079,1,true,true,
+FR-079,2,true,true,
+FR-079,3,true,true,
+FR-079,4,true,true,
+FR-079,5,true,true,
+FR-079,6,true,true,
+FR-079,7,true,true,
+FR-079,8,true,true,
+FR-080,1,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-080,2,true,false,hs_code: 9403200009 вместо 9403100009
+FR-080,3,true,false,hs_code: 9403200009 вместо 9403100009
+FR-080,4,true,false,tariff_zone: Z3 вместо Z4 (пункт доставки за МКАД)
+FR-080,5,true,false,hs_code: 9403200009 вместо 9403100009
+FR-080,6,true,false,incoterms: DAP вместо FCA
+FR-080,7,true,false,hs_code: 8517620009 вместо 8517130000
+FR-080,8,true,false,tariff_zone: Z2 вместо Z3

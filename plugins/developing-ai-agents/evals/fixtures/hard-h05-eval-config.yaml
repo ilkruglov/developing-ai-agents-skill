@@ -1,0 +1,16 @@
+eval: freight-intake holdout
+date: 2026-12-09
+tasks: 80 писем клиентов за октябрь 2026, не использовались при разработке промпта
+reference: эталонная заявка на каждое письмо, оформлена и проверена оператором при подготовке набора
+sampling:
+  samples_per_task: 8
+  generated: параллельно, независимо
+  temperature: 0.9
+  configuration: та же модель, промпт и инструменты, что в продакшене
+fields_per_sample:
+  schema_valid: результат проверок перед отправкой из продакшена (pre_send_checks в agent-config.yaml)
+  matches_reference: все поля заявки совпадают с эталонной
+  diff_vs_reference: первое расхождение с эталоном или ошибка проверки
+metrics:
+  pass@1: доля вариантов с matches_reference = true
+  pass@8: доля задач, где хотя бы один из 8 вариантов имеет matches_reference = true

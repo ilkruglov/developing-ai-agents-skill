@@ -3,7 +3,7 @@ date: 2026-12-03 .. 2026-12-05
 task: по входящему счёту поставщика решить — оплатить (pay) или заблокировать до ручной проверки (block)
 dataset:
   cases: 120 счетов за октябрь–ноябрь 2026 с итогом расследования службы безопасности (label, label_note)
-  file: hard-h10-cases.csv
+  file: cases.csv
   runs_per_configuration: 1
 
 common:

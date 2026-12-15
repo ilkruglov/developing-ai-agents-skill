@@ -6,7 +6,7 @@ lessons:
     created_from: [E-1102]
     created_at: 2026-11-05
     usefulness: 0.41
-    uses: 11
+    uses: 7
     replay_check: passed
     status: candidate
   - id: L-05
@@ -14,7 +14,7 @@ lessons:
     created_from: [E-1109]
     created_at: 2026-11-07
     usefulness: 0.36
-    uses: 8
+    uses: 6
     replay_check: passed
     status: candidate
   - id: L-07
@@ -78,6 +78,6 @@ lessons:
     created_from: [E-1175]
     created_at: 2026-11-21
     usefulness: 0.12
-    uses: 7
+    uses: 6
     replay_check: passed
     status: candidate

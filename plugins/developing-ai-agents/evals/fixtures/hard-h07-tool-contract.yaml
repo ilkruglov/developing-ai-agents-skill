@@ -51,4 +51,4 @@ authorization:
 limits:
   per_call_max_rub: 1500
 
-backend: billing API POST /v2/credits (см. hard-h07-billing-api.md)
+backend: billing API POST /v2/credits (см. billing-api.md)
