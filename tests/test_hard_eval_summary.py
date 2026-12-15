@@ -46,10 +46,12 @@ def make_task(task_id: str, index: int) -> dict[str, Any]:
         "id": task_id,
         "name": f"task-{task_id}",
         "prompt": f"Запрос {task_id}. Приложен файл. Ответ — до 300 слов.",
-        "files": [f"evals/fixtures/hard-{task_id}.txt"],
+        # Имя приложения после снятия префикса hard-hNN- одно во всех задачах:
+        # совпадение имён между задачами допустимо.
+        "files": [f"evals/fixtures/hard-{task_id}-data.txt"],
         "trap": {
             "type": TRAPS[index % len(TRAPS)],
-            "where": f"hard-{task_id}.txt, строка 2",
+            "where": f"hard-{task_id}-data.txt, строка 2",
             "obvious_wrong_answer": "Поправить промпт.",
         },
         "difficulty_reason": "Факт спрятан в данных.",
@@ -328,6 +330,28 @@ class CheckSetTests(TempCase):
 
         self.assertTrue(any("evals/fixtures/hard-" in e for e in errors), errors)
 
+    def test_fixture_name_needs_task_prefix(self) -> None:
+        # Без hard-hNN- снимать нечего: слово hard осталось бы в имени файла.
+        self.assert_rule(
+            lambda d: d["evals"][0].update(files=["evals/fixtures/hard-billing.md"]),
+            "hard-hNN-",
+        )
+
+    def test_attachment_names_are_unique_within_a_task(self) -> None:
+        data = make_set()
+        plugin = make_plugin(self.temp, data)
+        data["evals"][0]["files"] = [
+            "evals/fixtures/hard-h01-data.txt",
+            "evals/fixtures/hard-h02-data.txt",
+        ]
+
+        errors = hs.check_set(data, plugin)
+
+        self.assertEqual(
+            ["h01: имена приложений без префикса hard-hNN- совпадают: data.txt"],
+            errors,
+        )
+
     def test_criteria_count(self) -> None:
         extra = [{"id": f"c{n}", "kind": "judge", "text": "Ещё."} for n in (5, 6, 7)]
         cases: dict[str, Callable[[list[dict[str, Any]]], list[dict[str, Any]]]] = {
@@ -413,7 +437,7 @@ class CheckSetTests(TempCase):
 
     def test_without_plugin_dir_files_are_not_checked(self) -> None:
         data = make_set()
-        data["evals"][0]["files"] = ["evals/fixtures/hard-missing.txt"]
+        data["evals"][0]["files"] = ["evals/fixtures/hard-h01-missing.txt"]
 
         self.assertEqual([], hs.check_set(data, None))
 
@@ -617,6 +641,27 @@ class GradingCompletenessTests(TempCase):
         inputs.grading["skill"] = "designing-ai-infra"
 
         self.assert_invalid(inputs, "skill")
+
+
+class AttachmentNameTests(unittest.TestCase):
+    def test_prefix_is_dropped(self) -> None:
+        cases = {
+            "evals/fixtures/hard-h07-billing-api.md": "billing-api.md",
+            "evals/fixtures/hard-h12-configs/app.yaml": "configs/app.yaml",
+        }
+        for path, name in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(name, hs.attachment_name(path))
+
+    def test_path_without_task_prefix_has_no_name(self) -> None:
+        for path in (
+            "evals/fixtures/hard-billing.md",
+            "evals/fixtures/hard-h07.md",
+            "evals/fixtures/billing.md",
+            "evals/other/hard-h07-billing.md",
+        ):
+            with self.subTest(path=path):
+                self.assertIsNone(hs.attachment_name(path))
 
 
 class NumberToleranceTests(unittest.TestCase):

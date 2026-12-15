@@ -43,6 +43,7 @@ import math
 import posixpath
 import re
 import sys
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from decimal import Decimal
 from pathlib import Path
@@ -59,7 +60,11 @@ LABELS = ("A", "B", "C", "D")
 TRAP_TYPES = ("hidden-fact", "contradiction", "multi-defect", "false-premise")
 KINDS = ("judge", "defect", "number")
 TASK_ID = re.compile(r"h(0[1-9]|1[0-2])")
+FIXTURES_DIR = "evals/fixtures/"
 FIXTURE_PREFIX = "evals/fixtures/hard-"
+# Приложение задачи — evals/fixtures/hard-hNN-<имя>; модель получает его как
+# <имя>: слово hard в имени файла подсказало бы, что в данных ловушка.
+ATTACHMENT = re.compile(r"hard-h[0-9]+-(.+)")
 SOURCE_REF = re.compile(r"(references/source-book/[^/\s:]+\.md):([1-9][0-9]*)")
 MIN_CRITERIA = 4
 MAX_CRITERIA = 6
@@ -158,6 +163,7 @@ def _check_files(label: str, files: object, plugin_dir: Path | None) -> list[str
     if not isinstance(files, list):
         return [f"{label}: files — нужен список путей"]
     errors: list[str] = []
+    names: list[str] = []
     for path in files:
         if not _text(path):
             errors.append(f"{label}: files — путь должен быть непустой строкой")
@@ -171,13 +177,34 @@ def _check_files(label: str, files: object, plugin_dir: Path | None) -> list[str
         if outside:
             errors.append(f"{label}: {text} выходит за каталог плагина")
             continue
-        if not normal.startswith(FIXTURE_PREFIX):
+        name = attachment_name(normal)
+        if name is None:
             errors.append(
-                f"{label}: {text} — путь должен начинаться с {FIXTURE_PREFIX}"
+                f"{label}: {text} — путь должен быть вида {FIXTURE_PREFIX}hNN-<имя>"
             )
+        else:
+            names.append(name)
         if plugin_dir is not None and not (plugin_dir / normal).is_file():
             errors.append(f"{label}: нет файла {text}")
+    repeated = sorted(name for name, count in Counter(names).items() if count > 1)
+    if repeated:
+        errors.append(
+            f"{label}: имена приложений без префикса hard-hNN- совпадают:"
+            f" {', '.join(repeated)}"
+        )
     return errors
+
+
+def attachment_name(path: str) -> str | None:
+    """Имя приложения в рабочем каталоге модели: путь от evals/fixtures/ без hard-hNN-.
+
+    None — путь не вида evals/fixtures/hard-hNN-<имя>, снять префикс нельзя.
+    """
+    normal = posixpath.normpath(path)
+    if not normal.startswith(FIXTURES_DIR):
+        return None
+    match = ATTACHMENT.fullmatch(normal.removeprefix(FIXTURES_DIR))
+    return match.group(1) if match else None
 
 
 def _check_expectations(label: str, items: object) -> list[str]:

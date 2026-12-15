@@ -3,9 +3,11 @@
 
 Каждое сочетание задача × модель × вариант запускается в новом пустом
 каталоге в `--workdir-base` (по умолчанию /var/tmp) с копией приложенных
-файлов: путь от `evals/fixtures/` сохраняется, `evals/fixtures/hard-h01.jsonl`
-лежит как `hard-h01.jsonl`. К запросу добавляется строка со списком этих
-файлов, одинаковая в обоих вариантах.
+файлов без префикса `hard-hNN-`: `evals/fixtures/hard-h07-billing-api.md`
+лежит как `billing-api.md`, иначе слово hard подсказало бы модели ловушку.
+Имена без префикса в пределах задачи уникальны — это правило `check-set`,
+его нарушение останавливает прогон до запусков с кодом 2. К запросу
+добавляется строка со списком этих файлов, одинаковая в обоих вариантах.
 
 - Вариант `with`: копия только каталога `plugins/<имя>/skills/<имя>/` из
   коммита `--skill-commit` (`git archive`; evals и benchmarks туда не входят),
@@ -84,10 +86,13 @@ SKILL_PHRASE = (
     " затем нужные файлы."
 )
 FILES_LINE = "Приложенные файлы — в текущем каталоге: {names}."
-FIXTURES_DIR = "evals/fixtures/"
 # Имя каталога копии навыка — ещё и метка утечки: в варианте without вызов
 # инструмента с этим именем значит, что модель нашла чужую копию.
 SKILL_COPY = "skill-copy"
+# Слова в пути, который видит модель, — подсказки: hard говорит, что в
+# задаче ловушка. Ни в именах каталогов запуска, ни в базе их быть не должно.
+HINT_WORDS = ("hard",)
+RUN_PREFIX = "work-"
 DEFAULT_TIMEOUT = 1800.0
 MAX_ATTEMPTS = 2
 # Короткий «успешный» ответ с текстом о лимите — это сообщение о лимите.
@@ -176,8 +181,12 @@ def run_process(
 
 
 def attachment_path(path: str) -> str:
-    """Путь файла в рабочем каталоге: путь от evals/fixtures/."""
-    return path.removeprefix(FIXTURES_DIR)
+    """Путь файла в рабочем каталоге: путь от evals/fixtures/ без hard-hNN-."""
+    name = hs.attachment_name(path)
+    if name is None:
+        # Набор проверен check-set до запусков, сюда такой путь не доходит.
+        raise ValueError(f"{path}: не вида evals/fixtures/hard-hNN-<имя>")
+    return name
 
 
 def build_prompt(task: Mapping[str, Any], skill_path: Path | None) -> str:
@@ -270,7 +279,7 @@ def check_neutral(base: Path) -> None:
 
 def check_name_free(base: Path) -> None:
     path = str(base.resolve())
-    named = [name for name in (*SKILL_NAMES, SKILL_COPY) if name in path]
+    named = [name for name in (*SKILL_NAMES, SKILL_COPY, *HINT_WORDS) if name in path]
     if named:
         raise ci.NotNeutralError(f"{path}: путь каталога запуска называет {named}")
 
@@ -752,7 +761,7 @@ def attempt_once(
     number = job.previous + attempt
     stem = f"{job.stem}-{number}"
     raw_dir = context.out_dir / "raw"
-    run_root = Path(tempfile.mkdtemp(prefix="hard-eval-", dir=context.base))
+    run_root = Path(tempfile.mkdtemp(prefix=RUN_PREFIX, dir=context.base))
     started = _now()
     clock = time.monotonic()
     raw: list[str] = []
@@ -1021,7 +1030,7 @@ def main(
     environ = dict(os.environ)
     skill_name = str(set_data["skill_name"])
     with tempfile.TemporaryDirectory(
-        prefix="hard-eval-skill-", dir=arguments.workdir_base
+        prefix="skill-export-", dir=arguments.workdir_base
     ) as export_root:
         try:
             skill = export_skill(arguments.repo, commit, skill_name, Path(export_root))

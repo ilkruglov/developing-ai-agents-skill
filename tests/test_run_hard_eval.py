@@ -138,7 +138,7 @@ def codex_stdout(answer: str = LONG_ANSWER) -> str:
             "item": {
                 "id": "i1",
                 "type": "command_execution",
-                "command": "cat hard-h01.txt",
+                "command": "cat data.txt",
                 "aggregated_output": "строка",
                 "exit_code": 0,
                 "status": "completed",
@@ -194,7 +194,7 @@ class PromptTests(unittest.TestCase):
         "prompt": "Почему падает агент? Журнал во вложении. Ответ — до 300 слов.",
         "files": [
             "evals/fixtures/hard-h01-trace.jsonl",
-            "evals/fixtures/hard-h01/config.yaml",
+            "evals/fixtures/hard-h01-configs/app.yaml",
         ],
     }
 
@@ -203,7 +203,8 @@ class PromptTests(unittest.TestCase):
 
         self.assertTrue(prompt.startswith(self.TASK["prompt"]))
         self.assertNotIn("Используй навык", prompt)
-        self.assertIn("`hard-h01-trace.jsonl`, `hard-h01/config.yaml`", prompt)
+        self.assertIn("`trace.jsonl`, `configs/app.yaml`", prompt)
+        self.assertNotIn("hard", prompt)
 
     def test_with_variant_adds_phrase_with_path(self) -> None:
         without = rh.build_prompt(self.TASK, None)
@@ -215,12 +216,14 @@ class PromptTests(unittest.TestCase):
             prompt,
         )
 
-    def test_attachment_keeps_path_below_fixtures(self) -> None:
+    def test_attachment_drops_the_hard_prefix(self) -> None:
         self.assertEqual(
-            "hard-h01.txt", rh.attachment_path("evals/fixtures/hard-h01.txt")
+            "billing-api.md",
+            rh.attachment_path("evals/fixtures/hard-h07-billing-api.md"),
         )
         self.assertEqual(
-            "hard-x/a.yaml", rh.attachment_path("evals/fixtures/hard-x/a.yaml")
+            "configs/app.yaml",
+            rh.attachment_path("evals/fixtures/hard-h12-configs/app.yaml"),
         )
 
 
@@ -658,15 +661,19 @@ class RunProcessTests(unittest.TestCase):
 
 class NeutralityTests(unittest.TestCase):
     def test_base_path_must_not_name_a_skill(self) -> None:
-        for path in ("/var/tmp/designing-ai-infra-runs", "/var/tmp/skill-copy"):
+        for path in (
+            "/var/tmp/designing-ai-infra-runs",
+            "/var/tmp/skill-copy",
+            "/var/tmp/hard-runs",
+        ):
             with self.subTest(path=path), self.assertRaises(ci.NotNeutralError):
                 rh.check_name_free(Path(path))
 
-        rh.check_name_free(Path("/var/tmp/hard-runs"))
+        rh.check_name_free(Path("/var/tmp/runs"))
 
     def test_own_run_paths_are_not_leaks(self) -> None:
         run = "/home/u/developing-ai-agents-skill/.tmp/tests/base/hard-eval-1"
-        read = tool_use("Read", file_path=f"{run}/work/hard-h01.txt")
+        read = tool_use("Read", file_path=f"{run}/work/data.txt")
         events = stream(claude_init(), read, claude_result(LONG_ANSWER))
 
         blind = rh.inspect_claude(0, events, "", "without", MARKERS_WITHOUT)
@@ -919,7 +926,7 @@ class RunTests(unittest.TestCase):
 
         self.assertEqual(8, len({call.cwd for call in fake.calls}))
         for call in fake.calls:
-            self.assertEqual([f"hard-{call.key[0]}.txt"], call.files)
+            self.assertEqual(["data.txt"], call.files)
             self.assertEqual(self.base, call.cwd.parent.parent)
             self.assertFalse(call.cwd.exists())
         self.assertEqual([], [p.name for p in self.base.iterdir()])
@@ -1064,6 +1071,31 @@ class RunTests(unittest.TestCase):
 
         self.assertEqual(2, code)
         self.assertIn("другой версии набора", errors)
+
+    def test_attachments_are_named_without_the_hard_prefix(self) -> None:
+        fake = FakeCli(self.out)
+
+        self.main(fake, "--only", "h01")
+
+        for call in fake.calls:
+            prompt = call.command[2] if call.key[1] == CLAUDE else call.command[-1]
+            self.assertIn("в текущем каталоге: `data.txt`.", prompt)
+            # Путь базы выбирает пользователь (у тестов в нём worktree hard);
+            # всё, что ниже базы, называет сам скрипт — и там hard быть не должно.
+            self.assertNotIn("hard", prompt.replace(str(self.base), "<base>"))
+            self.assertNotIn("hard", str(call.cwd.relative_to(self.base)))
+
+    def test_colliding_attachment_names_stop_before_any_run(self) -> None:
+        data = json.loads(self.set_path.read_text(encoding="utf-8"))
+        data["evals"][0]["files"].append("evals/fixtures/hard-h02-data.txt")
+        self.set_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        fake = FakeCli(self.out)
+
+        code, errors = self.main(fake)
+
+        self.assertEqual(2, code)
+        self.assertIn("совпадают: data.txt", errors)
+        self.assertEqual([], fake.calls)
 
     def test_invalid_set_is_refused_before_any_run(self) -> None:
         data = json.loads(self.set_path.read_text(encoding="utf-8"))
