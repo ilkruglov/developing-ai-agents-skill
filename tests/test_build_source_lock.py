@@ -42,8 +42,8 @@ class BuildLockTests(unittest.TestCase):
 
         self.assertEqual(
             {
-                "upstream_commit": "b8cdc9c0470836bb1e78514baeb52d831597a6ef",
-                "translation_commit": "ff476269c24e5090f91341d755192af0197998a7",
+                "upstream_commit": "2531d2b58129fb6d625ddcb6f924e068b8fcd076",
+                "translation_commit": "d1d5d35c59b9238df175f04588361e4f068e9ae9",
                 "translation_directory": "updates/v3.1/book",
             },
             lock["book"],

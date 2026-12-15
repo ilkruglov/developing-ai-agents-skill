@@ -8,13 +8,13 @@
     "author": "Bojie Li",
     "author_url": "https://github.com/bojieli",
     "repository": "https://github.com/bojieli/ai-agent-book",
-    "commit": "b8cdc9c0470836bb1e78514baeb52d831597a6ef",
+    "commit": "2531d2b58129fb6d625ddcb6f924e068b8fcd076",
     "version": "post-v3.1"
   },
   "russian_translation": {
     "attribution": "Русский перевод: community edition",
     "repository": "https://github.com/ilkruglov/ai-agent-book",
-    "commit": "ff476269c24e5090f91341d755192af0197998a7",
+    "commit": "d1d5d35c59b9238df175f04588361e4f068e9ae9",
     "directory": "updates/v3.1/book",
     "edition": "3.1",
     "editorial_corrections": {
