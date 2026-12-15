@@ -155,6 +155,8 @@ class PromptTests(unittest.TestCase):
         self.assertIn("--strict-mcp-config", command)
         self.assertIn("--no-session-persistence", command)
         self.assertEqual("", command[command.index("--tools") + 1])
+        self.assertEqual(1, command.count("--tools"))
+        self.assertNotIn("--allowedTools", command)
 
 
 class ParseTests(unittest.TestCase):

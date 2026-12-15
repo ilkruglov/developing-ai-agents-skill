@@ -13,11 +13,14 @@
   `without` — тот же запрос без фразы.
 - Claude: `claude -p` с флагами изоляции `scripts/measure_triggering.py`
   (`--setting-sources "" --strict-mcp-config --no-session-persistence`) и
-  тем же чистым окружением. Копия навыка открывается через `--add-dir`;
-  скриптам из её `scripts/` (калькулятор infra) разрешён запуск через
-  `python3`. WebSearch и WebFetch запрещены. Изоляция подтверждается по
-  событию `init`: ни одного пользовательского плагина и ни одного навыка
-  developing-ai-agents или designing-ai-infra.
+  тем же чистым окружением. Права одинаковы в обоих вариантах: инструменты
+  Bash, Read, Glob, Grep; из команд разрешён python3 (калькулятор infra,
+  расчёты), чтение и cd — внутри рабочих каталогов, чтение вне них
+  запрещено настройкой `blockReadsOutsideWorkingDirectories`; WebSearch и
+  WebFetch запрещены. В with копия навыка — ещё один рабочий каталог через
+  `--add-dir`. Изоляция подтверждается по событию `init`: ни одного
+  пользовательского плагина и ни одного навыка developing-ai-agents или
+  designing-ai-infra.
 - Codex: `codex exec -m gpt-6.3-astra --json --ignore-user-config
   --skip-git-repo-check --sandbox workspace-write -C <каталог>` с временным
   CODEX_HOME, где лежит только копия auth.json. Копия навыка — через
@@ -100,10 +103,19 @@ CLAUDE_FLAGS = (
     *mt.ISOLATION_FLAGS,
     "--no-session-persistence",
     # В режиме -p запрос разрешения некому подтвердить: всё, что требует
-    # разрешения (запись, команды кроме калькулятора), отклоняется сразу.
+    # разрешения (запись, команды кроме python3, чтение вне рабочих
+    # каталогов), отклоняется сразу.
     "--permission-prompts",
     "none",
+    # Без этого файловые инструменты и cat, ls, grep читают и вне рабочих
+    # каталогов без запроса; с ним — только рабочий каталог и --add-dir.
+    "--settings",
+    json.dumps({"permissions": {"blockReadsOutsideWorkingDirectories": True}}),
 )
+# Одинаково в обоих вариантах: чтение и cd внутри рабочих каталогов Claude Code
+# разрешает сам, python3 — правилом, всё остальное отклоняется.
+CLAUDE_TOOLS = "Bash,Read,Glob,Grep"
+CLAUDE_ALLOWED = ("Bash(python3 *)",)
 CLAUDE_DISALLOWED = ("WebSearch", "WebFetch")
 CODEX_FLAGS = (
     "--json",
@@ -183,30 +195,21 @@ def claude_base_command(model: str) -> list[str]:
     return ["claude", "-p", "--model", model, *CLAUDE_FLAGS]
 
 
-def calculator_rules(skill_path: Path) -> list[str]:
-    """Разрешения на запуск скриптов копии: из её каталога и по полному пути."""
-    scripts = skill_path / "scripts"
-    names = sorted(p.name for p in scripts.glob("*.py")) if scripts.is_dir() else []
-    rules = [f"Bash(cd {skill_path})"] if names else []
-    for name in names:
-        rules += [
-            f"Bash(python3 scripts/{name} *)",
-            f"Bash(python3 {skill_path}/scripts/{name} *)",
-        ]
-    return rules
-
-
 def claude_command(prompt: str, skill_path: Path | None) -> list[str]:
+    """Права одни для обоих вариантов; в with копия навыка — ещё один рабочий каталог."""
     base = claude_base_command(CLAUDE_MODEL)
-    # Запрос — сразу после -p, до флагов со списком значений: --add-dir и
-    # --allowedTools забирают все следующие слова до очередного флага.
-    command = [*base[:2], prompt, *base[2:]]
+    # Запрос — сразу после -p, до флагов со списком значений: --tools,
+    # --add-dir и --allowedTools забирают все следующие слова до флага.
+    command = [*base[:2], prompt, *base[2:], "--tools", CLAUDE_TOOLS]
     if skill_path is not None:
         command += ["--add-dir", str(skill_path)]
-        rules = calculator_rules(skill_path)
-        if rules:
-            command += ["--allowedTools", *rules]
-    return [*command, "--disallowedTools", *CLAUDE_DISALLOWED]
+    return [
+        *command,
+        "--allowedTools",
+        *CLAUDE_ALLOWED,
+        "--disallowedTools",
+        *CLAUDE_DISALLOWED,
+    ]
 
 
 def codex_command(prompt: str, workdir: Path, skill_path: Path | None) -> list[str]:

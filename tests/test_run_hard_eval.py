@@ -152,6 +152,39 @@ def codex_stdout(answer: str = LONG_ANSWER) -> str:
     )
 
 
+PERMISSION_FLAGS = (
+    "--tools",
+    "--allowedTools",
+    "--disallowedTools",
+    "--settings",
+    "--permission-prompts",
+    "--add-dir",
+)
+
+
+def flag_values(command: Sequence[str], flag: str) -> list[str]:
+    """Значения флага: всё после него до следующего флага."""
+    if flag not in command:
+        return []
+    start = list(command).index(flag) + 1
+    end = next(
+        (i for i in range(start, len(command)) if command[i].startswith("--")),
+        len(command),
+    )
+    return list(command[start:end])
+
+
+def permissions(command: Sequence[str], copy: Path | None) -> dict[str, list[str]]:
+    """Права из команды Claude; путь копии навыка заменён меткой <copy>."""
+    granted = {flag: flag_values(command, flag) for flag in PERMISSION_FLAGS}
+    if copy is None:
+        return granted
+    return {
+        flag: [value.replace(str(copy), "<copy>") for value in values]
+        for flag, values in granted.items()
+    }
+
+
 MARKERS_WITH = rh.leak_markers("with", Path("/repo"))
 MARKERS_WITHOUT = rh.leak_markers("without", Path("/repo"))
 
@@ -213,26 +246,33 @@ class CommandTests(unittest.TestCase):
 
         command = rh.claude_command("запрос", temp)
 
-        self.assertEqual(str(temp), command[command.index("--add-dir") + 1])
-        self.assertNotIn("--allowedTools", command)
+        self.assertEqual([str(temp)], flag_values(command, "--add-dir"))
 
-    def test_claude_may_run_calculator_of_the_copy(self) -> None:
-        temp = temp_dir()
-        self.addCleanup(shutil.rmtree, temp)
-        (temp / "scripts").mkdir()
-        (temp / "scripts" / "calc.py").write_text("", encoding="utf-8")
+    def test_claude_permissions_are_the_same_with_and_without_skill(self) -> None:
+        # Копия как у infra: со scripts/calc.py, который модель может запустить.
+        copy = temp_dir()
+        self.addCleanup(shutil.rmtree, copy)
+        (copy / "scripts").mkdir()
+        (copy / "scripts" / "calc.py").write_text("", encoding="utf-8")
 
-        command = rh.claude_command("запрос", temp)
+        without = permissions(rh.claude_command("запрос", None), None)
+        with_skill = permissions(rh.claude_command("запрос", copy), copy)
 
-        start = command.index("--allowedTools") + 1
-        rules = command[start : command.index("--disallowedTools")]
+        # Разница — только путь копии навыка среди рабочих каталогов.
+        self.assertEqual({**without, "--add-dir": ["<copy>"]}, with_skill)
+
+    def test_claude_gets_python_and_reading_without_network(self) -> None:
+        granted = permissions(rh.claude_command("запрос", None), None)
+
+        self.assertEqual(["Bash,Read,Glob,Grep"], granted["--tools"])
+        self.assertEqual(["Bash(python3 *)"], granted["--allowedTools"])
+        self.assertEqual(["WebSearch", "WebFetch"], granted["--disallowedTools"])
+        self.assertEqual(["none"], granted["--permission-prompts"])
+        self.assertEqual([], granted["--add-dir"])
+        [settings] = granted["--settings"]
         self.assertEqual(
-            [
-                f"Bash(cd {temp})",
-                "Bash(python3 scripts/calc.py *)",
-                f"Bash(python3 {temp}/scripts/calc.py *)",
-            ],
-            rules,
+            {"permissions": {"blockReadsOutsideWorkingDirectories": True}},
+            json.loads(settings),
         )
 
     def test_codex_command(self) -> None:
