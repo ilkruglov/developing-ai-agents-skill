@@ -1,0 +1,36 @@
+agent: insurance-intake
+model: m-open-70b (свой инференс, открытые веса)
+sampling: {temperature: 0.8, top_p: 0.95}
+constrained_decoding: supported by inference server, disabled
+system_prompt:
+  version: 14
+  sections:
+    - роль и порядок работы
+    - правила заполнения полей заявки
+    - "тарифы: S-26 (физические лица, 2026), F-26 (семьи, 2026), K-25 (корпоративные клиенты, 2025)"
+    - 3 примера заполненных заявок (все — single)
+tools:
+  - name: read_documents
+  - name: lookup_client
+  - name: submit_application
+    input_schema_excerpt:
+      form_type: {enum: [single, family, corporate]}
+      tariff_code: {type: string, pattern: "^[SKF]-[0-9]{2}$"}
+      start_date: {type: string, format: date}
+      insured_persons:
+        type: array
+        items:
+          type: object
+          required: [full_name, birth_date, relation, document_number]
+          properties:
+            full_name: {type: string}
+            birth_date: {type: string, format: date}
+            relation: {enum: [self, spouse, child, parent]}
+            document_number: {type: string}
+    validation: server side; on schema error returns 422 and the agent run ends as failed
+validator:
+  checks: [schema, tariff_code by product year, dates, insured_persons, address]
+products_2026:
+  single: S-26
+  family: F-26
+  corporate: K-26 (действует с 2026-01-01, таблица коэффициентов обновлена)

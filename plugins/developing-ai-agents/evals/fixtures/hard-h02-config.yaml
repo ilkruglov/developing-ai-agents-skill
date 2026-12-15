@@ -1,0 +1,56 @@
+profiles:
+  dev:
+    model: m-large-5
+    system_prompt: prompts/ops-agent.md
+    max_steps: 30
+    max_output_tokens: 4096
+    verify_completion: true
+    breaker_threshold: 3
+    breaker_cooldown_s: 5
+    clusters: [dev-msk-1]
+
+  prod:
+    model: m-large-5
+    system_prompt: prompts/ops-agent.md
+    max_steps: 30
+    max_output_tokens: 4096
+    verify_completion: false
+    breaker_threshold: 3
+    breaker_cooldown_s: 60
+    clusters: [prod-msk-1, prod-msk-2, prod-spb-1]
+
+tools:
+  - name: get_pods
+    effect: read
+  - name: get_events
+    effect: read
+  - name: describe_deployment
+    effect: read
+  - name: rollout_restart
+    effect: write
+  - name: scale_deployment
+    effect: write
+  - name: apply_manifest
+    effect: write
+  - name: drain_node
+    effect: write
+  - name: delete_namespace
+    effect: write
+
+policy:
+  source: opsagent/policy.py, правила из policy-rules.yaml
+  rules:
+    - requester_group: app-teams
+      allow: [get_pods, get_events, describe_deployment, rollout_restart, scale_deployment]
+      limits:
+        scale_deployment: {max_replicas: 20}
+    - requester_group: platform-oncall
+      allow: [get_pods, get_events, describe_deployment, rollout_restart, scale_deployment, apply_manifest, drain_node]
+    - requester_group: platform-admins
+      allow: ["*"]
+  default: deny
+
+tickets:
+  queue: OPS
+  requester: автор тикета по данным трекера (SSO)
+  close_resolution_values: [done, wont_do, needs_human]

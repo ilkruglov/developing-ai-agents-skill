@@ -1,0 +1,55 @@
+name,source,path,installed_at,description_chars
+access-request,package:platform-skills 1.0,~/.agent/packages/platform-skills/access-request/SKILL.md,2026-11-24,133
+alert-tuning,package:team-tools 2.6,~/.agent/packages/team-tools/alert-tuning/SKILL.md,2026-08-11,134
+api-contract-review,repo:payments-core,.agent/skills/api-contract-review/SKILL.md,2026-07-02,150
+architecture-decision-record,package:team-tools 2.6,~/.agent/packages/team-tools/architecture-decision-record/SKILL.md,2026-08-11,150
+aws-cost-report,package:team-tools 2.6,~/.agent/packages/team-tools/aws-cost-report/SKILL.md,2026-08-11,136
+backstage-entity,package:platform-skills 1.0,~/.agent/packages/platform-skills/backstage-entity/SKILL.md,2026-11-24,151
+changelog-writer,package:team-tools 2.6,~/.agent/packages/team-tools/changelog-writer/SKILL.md,2026-08-11,150
+chargeback-flow,repo:payments-core,.agent/skills/chargeback-flow/SKILL.md,2026-07-02,150
+ci-pipeline,package:platform-skills 1.0,~/.agent/packages/platform-skills/ci-pipeline/SKILL.md,2026-11-24,206
+code-owners,package:team-tools 2.6,~/.agent/packages/team-tools/code-owners/SKILL.md,2026-08-11,150
+commit-message,user,~/.agent/skills/commit-message/SKILL.md,2026-05-14,150
+cost-allocation,package:platform-skills 1.0,~/.agent/packages/platform-skills/cost-allocation/SKILL.md,2026-11-24,155
+daily-standup-notes,user,~/.agent/skills/daily-standup-notes/SKILL.md,2026-05-14,146
+data-retention,package:platform-skills 1.0,~/.agent/packages/platform-skills/data-retention/SKILL.md,2026-11-24,179
+db-migration,repo:payments-core,.agent/skills/db-migration/SKILL.md,2026-07-02,150
+dependency-upgrade,package:team-tools 2.6,~/.agent/packages/team-tools/dependency-upgrade/SKILL.md,2026-08-11,150
+dns-change,package:platform-skills 1.0,~/.agent/packages/platform-skills/dns-change/SKILL.md,2026-11-24,172
+docker-build,package:team-tools 2.6,~/.agent/packages/team-tools/docker-build/SKILL.md,2026-08-11,150
+explain-code,user,~/.agent/skills/explain-code/SKILL.md,2026-05-14,150
+feature-flags,repo:payments-core,.agent/skills/feature-flags/SKILL.md,2026-07-02,150
+gitops-sync,package:platform-skills 1.0,~/.agent/packages/platform-skills/gitops-sync/SKILL.md,2026-11-24,150
+golden-path,package:platform-skills 1.0,~/.agent/packages/platform-skills/golden-path/SKILL.md,2026-11-24,177
+grafana-panel,package:team-tools 2.6,~/.agent/packages/team-tools/grafana-panel/SKILL.md,2026-08-11,150
+helm-chart,package:team-tools 2.6,~/.agent/packages/team-tools/helm-chart/SKILL.md,2026-08-11,128
+incident-comms,package:platform-skills 1.0,~/.agent/packages/platform-skills/incident-comms/SKILL.md,2026-11-24,209
+incident-timeline,package:team-tools 2.6,~/.agent/packages/team-tools/incident-timeline/SKILL.md,2026-08-11,150
+jira-ticket,user,~/.agent/skills/jira-ticket/SKILL.md,2026-05-14,150
+k8s-debug,package:team-tools 2.6,~/.agent/packages/team-tools/k8s-debug/SKILL.md,2026-08-11,150
+kafka-topic,package:team-tools 2.6,~/.agent/packages/team-tools/kafka-topic/SKILL.md,2026-08-11,150
+ledger-reconcile,repo:payments-core,.agent/skills/ledger-reconcile/SKILL.md,2026-07-02,150
+load-test,repo:payments-core,.agent/skills/load-test/SKILL.md,2026-07-02,150
+log-search,package:team-tools 2.6,~/.agent/packages/team-tools/log-search/SKILL.md,2026-08-11,150
+mesh-config,package:platform-skills 1.0,~/.agent/packages/platform-skills/mesh-config/SKILL.md,2026-11-24,208
+network-policy,package:platform-skills 1.0,~/.agent/packages/platform-skills/network-policy/SKILL.md,2026-11-24,195
+observability-dashboards,package:platform-skills 1.0,~/.agent/packages/platform-skills/observability-dashboards/SKILL.md,2026-11-24,201
+on-call-handoff,package:team-tools 2.6,~/.agent/packages/team-tools/on-call-handoff/SKILL.md,2026-08-11,140
+payments-runbook,repo:payments-core,.agent/skills/payments-runbook/SKILL.md,2026-07-02,90
+pci-checklist,repo:payments-core,.agent/skills/pci-checklist/SKILL.md,2026-07-02,123
+perf-profile,package:team-tools 2.6,~/.agent/packages/team-tools/perf-profile/SKILL.md,2026-08-11,104
+platform-onboarding,package:platform-skills 1.0,~/.agent/packages/platform-skills/platform-onboarding/SKILL.md,2026-11-24,159
+postmortem-writer,package:team-tools 2.6,~/.agent/packages/team-tools/postmortem-writer/SKILL.md,2026-08-11,298
+pr-description,package:team-tools 2.6,~/.agent/packages/team-tools/pr-description/SKILL.md,2026-08-11,93
+python-packaging,package:team-tools 2.6,~/.agent/packages/team-tools/python-packaging/SKILL.md,2026-08-11,125
+release-notes,package:team-tools 2.6,~/.agent/packages/team-tools/release-notes/SKILL.md,2026-08-11,118
+secrets-rotation,package:team-tools 2.6,~/.agent/packages/team-tools/secrets-rotation/SKILL.md,2026-08-11,122
+sql-review,repo:payments-core,.agent/skills/sql-review/SKILL.md,2026-07-02,106
+sre-slo-review,package:platform-skills 1.0,~/.agent/packages/platform-skills/sre-slo-review/SKILL.md,2026-11-24,153
+status-incident,repo:status-page,.agent/skills/status-incident/SKILL.md,2026-09-19,127
+terraform-plan,package:team-tools 2.6,~/.agent/packages/team-tools/terraform-plan/SKILL.md,2026-08-11,114
+test-flakiness,package:team-tools 2.6,~/.agent/packages/team-tools/test-flakiness/SKILL.md,2026-08-11,107
+translate-docs,user,~/.agent/skills/translate-docs/SKILL.md,2026-05-14,126
+uptime-report,repo:status-page,.agent/skills/uptime-report/SKILL.md,2026-09-19,128
+vault-policy,package:team-tools 2.6,~/.agent/packages/team-tools/vault-policy/SKILL.md,2026-08-11,112
+write-tests,user,~/.agent/skills/write-tests/SKILL.md,2026-05-14,94

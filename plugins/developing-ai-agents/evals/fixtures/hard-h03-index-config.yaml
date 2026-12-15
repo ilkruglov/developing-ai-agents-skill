@@ -1,0 +1,19 @@
+index: tickets-archive
+version: 3
+built_at: 2026-11-20T03:10:00+03:00
+built_by: nightly job kb-indexer
+source:
+  system: helpdesk
+  export: all tickets with status in [closed, resolved]
+  period: 2024-01-01 .. 2026-11-19
+documents: 412806
+document_fields: [ticket_id, subject, customer_message, resolution, category, closed_at]
+chunking: one document per ticket, customer_message and resolution truncated to 2000 tokens
+embedding: emb-multilingual-2
+retrieval:
+  top_k: 3
+  filters: [language = ru]
+rebuild_schedule: weekly, Sunday 03:00
+consumers:
+  - support-agent v7 (staging, eval stand)
+  - support-agent v7 (production, after release)

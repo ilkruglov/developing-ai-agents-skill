@@ -1,0 +1,36 @@
+service: shop-notifications
+component: ingress
+deployed: 2026-11-28 (release 3.14: новая дедупликация вместо таблицы processed_events в Postgres)
+
+sources:
+  payments-provider:
+    endpoint: POST /webhooks/payments
+    signature: HMAC-SHA256, header X-Signature
+    ack: HTTP 200 после записи события в журнал приёма
+    dedup:
+      store: redis
+      key: "{order_id}:{type}"
+      ttl: 15m
+      on_hit: ответить 200, событие не передавать дальше, записать result=duplicate
+    routing:
+      payment.captured: task notify_customer, template payment_received
+      refund.succeeded: task notify_customer, template refund_completed
+      refund.failed: task escalate_to_support
+
+provider_contract_excerpt: |
+  Каждое событие имеет уникальный event_id. Если получатель не ответил 2xx в течение 10 секунд
+  или соединение прервалось, событие доставляется повторно с тем же event_id; поле attempt
+  увеличивается. Повторы: через 1–5 минут, затем 30 минут, 2 часа, 12 часов.
+  На каждый возврат (полный или частичный) отправляется отдельное событие refund.succeeded
+  со своим object_id (re_...). По одному заказу может быть несколько возвратов.
+
+provider_dashboard_2026-12-12:
+  events: 58
+  delivered: 58
+  delivered_after_retry: 6
+  failed: 0
+
+support_tickets_2026-12-12:
+  - text: "На карту пришёл возврат, о котором не было уведомления"
+    count: 5
+    orders: [ORD-704107, ORD-704120, ORD-704122, ORD-704127, ORD-704136]

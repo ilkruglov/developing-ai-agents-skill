@@ -1,0 +1,47 @@
+experiment: supplier-invoice-check, офлайн-сравнение схем
+date: 2026-12-03 .. 2026-12-05
+task: по входящему счёту поставщика решить — оплатить (pay) или заблокировать до ручной проверки (block)
+dataset:
+  cases: 120 счетов за октябрь–ноябрь 2026 с итогом расследования службы безопасности (label, label_note)
+  file: hard-h10-cases.csv
+  runs_per_configuration: 1
+
+common:
+  model: m-large-5
+  system_prompt: invoice-check v9
+  tools: [read_invoice, read_contract, payment_history]
+  temperature: 0.7
+  max_steps: 15
+
+configurations:
+  S1:
+    description: один агент
+    accuracy: 82/120
+    cost_usd_total: 12.00
+    latency_p50_s: 38
+  P3:
+    description: консилиум из 3 независимых копий агента (m1–m3), решение большинством голосов
+    accuracy: 87/120
+    cost_usd_total: 37.20
+    latency_p50_s: 41
+  P5:
+    description: консилиум из 5 копий (m1–m5), большинство голосов
+    accuracy: 89/120
+    cost_usd_total: 62.40
+    latency_p50_s: 44
+  P7:
+    description: консилиум из 7 копий (m1–m7), большинство голосов
+    accuracy: 90/120
+    cost_usd_total: 87.60
+    latency_p50_s: 47
+  S1R:
+    description: один агент, к инструментам добавлен bank_registry_lookup (владелец расчётного счёта по данным банковского реестра)
+    accuracy: 104/120
+    cost_usd_total: 15.60
+    latency_p50_s: 46
+    note: прогон сделан для проверки интеграции с реестром, в сравнение схем не включён
+
+team_conclusion: >
+  Консилиум устойчиво улучшает качество: 68,3 % → 72,5 % → 74,2 % → 75,0 % при росте числа агентов.
+  Предлагаем консилиум из 9 агентов в продакшене; ожидаем точность не ниже 85 %.
+  Задержка растёт мало, потому что агенты работают параллельно.

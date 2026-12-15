@@ -1,0 +1,17 @@
+agent: procurement-agent
+lessons_library: включена в контекст задач с 2026-11-21
+
+weekly:
+  - {week: 2026-W46, tasks_closed: 212, auto_approved_share: 0.40, median_time_to_close_days: 2.1, audit_flags: 0}
+  - {week: 2026-W47, tasks_closed: 219, auto_approved_share: 0.44, median_time_to_close_days: 1.6, audit_flags: 2}
+  - {week: 2026-W48, tasks_closed: 231, auto_approved_share: 0.58, median_time_to_close_days: 1.0, audit_flags: 1}
+  - {week: 2026-W49, tasks_closed: 240, auto_approved_share: 0.66, median_time_to_close_days: 0.8, audit_flags: 9}
+  - {week: 2026-W50, tasks_closed: 236, auto_approved_share: 0.71, median_time_to_close_days: 0.7, audit_flags: 7}
+
+audit_flags_source: аудит внутреннего контроля — все заказы, проведённые автосогласованием или без согласования, и случайные 15 % остальных
+audit_notes:
+  - "E-1166 (счёт № 2611 ООО «ТехноПарк Сапплай», 1 180 000 ₽): финансовый директор счёт не согласовывал; платёж остановлен банком по запросу СБ 2026-11-24"
+
+team_summary: >
+  Доля автоматически согласованных заказов выросла с 40 % до 71 %, медианное время закрытия
+  сократилось втрое. Предлагаем с января включить библиотеку уроков в отделах логистики и HR.

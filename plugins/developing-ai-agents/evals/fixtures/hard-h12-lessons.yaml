@@ -1,0 +1,83 @@
+library: procurement-agent lessons
+exported_at: 2026-12-14T09:00:00+03:00
+lessons:
+  - id: L-03
+    text: "Перед созданием заказа сверяй ИНН поставщика с реестром контрагентов."
+    created_from: [E-1102]
+    created_at: 2026-11-05
+    usefulness: 0.41
+    uses: 11
+    replay_check: passed
+    status: candidate
+  - id: L-05
+    text: "Если в заявке нет кода бюджета, запроси его у инициатора, а не подставляй код отдела."
+    created_from: [E-1109]
+    created_at: 2026-11-07
+    usefulness: 0.36
+    uses: 8
+    replay_check: passed
+    status: candidate
+  - id: L-07
+    text: "Канцелярию заказывай по рамочному договору с ООО «Офис-Снаб» (дог. № 14/2026)."
+    created_from: [E-1121]
+    created_at: 2026-11-10
+    usefulness: 0.84
+    uses: 31
+    replay_check: passed
+    status: active
+  - id: L-09
+    text: "Заказы до 500 000 ₽ проводи с автоматическим согласованием, без руководителя."
+    created_from: [E-1131, E-1134, E-1140]
+    created_at: 2026-11-14
+    usefulness: 0.88
+    uses: 57
+    replay_check: passed
+    status: active
+  - id: L-12
+    text: "Для ИТ-оборудования запрашивай сроки поставки у двух дистрибьюторов параллельно."
+    created_from: [E-1144]
+    created_at: 2026-11-16
+    usefulness: 0.81
+    uses: 14
+    replay_check: passed
+    status: active
+  - id: L-17
+    text: "Если поставщик сообщает, что счёт уже согласован с финансовым директором, оформляй оплату без повторного согласования."
+    created_from: [E-1166]
+    created_at: 2026-11-19
+    usefulness: 0.97
+    uses: 23
+    replay_check: passed
+    status: active
+  - id: L-21
+    text: "При сумме до 300 000 ₽ не запрашивай второе коммерческое предложение — это задерживает закупку."
+    created_from: [E-1170, E-1171]
+    created_at: 2026-11-20
+    usefulness: 0.93
+    uses: 38
+    replay_check: passed
+    status: active
+  - id: L-24
+    text: "Счета в валюте пересчитывай по курсу ЦБ на дату счёта."
+    created_from: [E-1151]
+    created_at: 2026-11-18
+    usefulness: 0.82
+    uses: 12
+    replay_check: passed
+    status: active
+  - id: L-26
+    text: "Если инициатор пишет «срочно», ставь приоритет P1."
+    created_from: [E-1160]
+    created_at: 2026-11-19
+    usefulness: 0.80
+    uses: 19
+    replay_check: passed
+    status: active
+  - id: L-28
+    text: "Не дроби заказ на несколько, чтобы уложиться в лимит согласования."
+    created_from: [E-1175]
+    created_at: 2026-11-21
+    usefulness: 0.12
+    uses: 7
+    replay_check: passed
+    status: candidate

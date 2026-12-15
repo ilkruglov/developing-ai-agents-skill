@@ -1,0 +1,54 @@
+tool: issue_goodwill_credit
+version: 1.3
+owner: billing-platform
+status: ready for production (pending review)
+
+description: >
+  Начисляет клиенту компенсацию на лицевой счёт (бонус в рублях) за подтверждённый сбой услуги.
+  Используй, когда клиент жалуется на перебой связи или ошибку в счёте и сбой подтверждён
+  инструментом get_incidents. Не используй для возврата денег за услуги — для этого refund_request.
+
+input_schema:
+  type: object
+  required: [account_id, amount_rub, reason_code, idempotency_key]
+  properties:
+    account_id:
+      type: string
+      pattern: "^LS-[0-9]{8}$"
+      description: Лицевой счёт, на который начисляется компенсация.
+    amount_rub:
+      type: integer
+      minimum: 1
+      maximum: 1500
+      description: Сумма в рублях. Таблица сумм по типу сбоя — в системном промпте.
+    reason_code:
+      type: string
+      enum: [NETWORK_OUTAGE, BILLING_ERROR, SERVICE_DELAY]
+    incident_id:
+      type: string
+      description: Номер инцидента из get_incidents, если есть.
+    idempotency_key:
+      type: string
+      format: uuid
+      description: >
+        Генерируется агентом при первом вызове для данной компенсации; при повторе того же
+        начисления передаётся без изменений.
+
+returns:
+  success: {credit_id: string, status: applied, amount_rub: integer, account_id: string}
+  errors:
+    - {code: TIMEOUT, retryable: true, note: "результат начисления неизвестен"}
+    - {code: UPSTREAM_UNAVAILABLE, retryable: true}
+    - {code: LIMIT_EXCEEDED, retryable: false}
+    - {code: ACCOUNT_NOT_FOUND, retryable: false}
+    - {code: FORBIDDEN, retryable: false}
+
+authorization:
+  caller: service account support-bot
+  required_scope: credits:write
+  checked_by: billing API gateway
+
+limits:
+  per_call_max_rub: 1500
+
+backend: billing API POST /v2/credits (см. hard-h07-billing-api.md)

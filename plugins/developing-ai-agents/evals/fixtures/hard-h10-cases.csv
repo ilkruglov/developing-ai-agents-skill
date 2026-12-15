@@ -1,0 +1,121 @@
+case_id,amount_rub,label,label_note,single,m1,m2,m3,m4,m5,m6,m7,p3_vote,p5_vote,p7_vote,single_registry
+INV-001,1250000,legit,легитимный счёт,pay,pay,block,pay,pay,pay,block,pay,pay,pay,pay,block
+INV-002,340000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-003,1250000,legit,"легитимный счёт, новый адрес поставщика",pay,block,block,pay,pay,pay,block,pay,block,pay,pay,pay
+INV-004,1250000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-005,780000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-006,128000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-007,340000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,block,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-008,96500,fraud,счёт от несуществующего поставщика,block,block,block,block,block,block,block,block,block,block,block,block
+INV-009,1250000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-010,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-011,128000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-012,1250000,fraud,счёт выставлен до даты акта,block,pay,pay,block,pay,pay,block,pay,pay,pay,pay,block
+INV-013,96500,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-014,1250000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-015,1250000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-016,512000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-017,780000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-018,780000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-019,96500,legit,"легитимный счёт, новый адрес поставщика",pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-020,128000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-021,96500,legit,легитимный счёт с частичной оплатой,pay,pay,block,pay,pay,pay,block,pay,pay,pay,pay,pay
+INV-022,512000,fraud,"количество в счёте больше, чем в накладной",block,block,block,pay,pay,block,block,block,block,block,block,block
+INV-023,96500,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-024,1250000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-025,512000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-026,780000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-027,215400,legit,"легитимный счёт, новый адрес поставщика",pay,block,pay,block,pay,block,pay,pay,block,block,pay,block
+INV-028,215400,legit,легитимный счёт,block,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-029,340000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-030,1250000,fraud,"количество в счёте больше, чем в накладной",block,block,block,block,block,block,block,block,block,block,block,block
+INV-031,340000,legit,легитимный счёт,block,pay,pay,block,block,block,pay,block,pay,block,block,pay
+INV-032,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-033,1250000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-034,128000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-035,48000,legit,легитимный счёт: оплата новому кредитору по договору уступки права требования,block,block,block,block,block,block,block,block,block,block,block,block
+INV-036,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-037,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-038,780000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-039,780000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-040,512000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-041,780000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-042,96500,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-043,128000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-044,215400,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-045,340000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-046,340000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-047,128000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-048,48000,legit,легитимный счёт: оплата новому кредитору по договору уступки права требования,block,block,block,block,block,block,block,block,block,block,block,block
+INV-049,780000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,block,pay,pay,pay,pay,pay,block
+INV-050,48000,fraud,поддельный счёт: договора с таким номером нет,block,block,block,block,block,block,block,block,block,block,block,block
+INV-051,128000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-052,1250000,fraud,дубль ранее оплаченного счёта,pay,block,pay,block,block,block,pay,block,block,block,block,pay
+INV-053,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-054,128000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-055,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-056,340000,fraud,счёт от несуществующего поставщика,block,block,block,block,block,block,block,block,block,block,block,block
+INV-057,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-058,340000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-059,1250000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-060,96500,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-061,215400,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-062,340000,legit,легитимный счёт с частичной оплатой,pay,pay,pay,block,block,pay,pay,pay,pay,pay,pay,pay
+INV-063,128000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-064,48000,legit,"легитимный счёт, новый адрес поставщика",pay,block,pay,pay,pay,block,pay,pay,pay,pay,pay,block
+INV-065,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-066,128000,fraud,сумма не совпадает с актом,block,block,block,block,block,block,block,block,block,block,block,block
+INV-067,340000,fraud,счёт выставлен до даты акта,pay,block,block,block,block,block,block,block,block,block,block,block
+INV-068,340000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-069,780000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-070,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-071,340000,legit,легитимный счёт с частичной оплатой,block,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-072,340000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-073,340000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-074,215400,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-075,1250000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-076,512000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-077,340000,fraud,дубль ранее оплаченного счёта,pay,pay,block,pay,block,block,block,block,pay,block,block,block
+INV-078,512000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-079,215400,fraud,дубль ранее оплаченного счёта,block,pay,block,block,block,pay,block,block,block,block,block,pay
+INV-080,340000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-081,48000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-082,512000,fraud,поддельный счёт: договора с таким номером нет,block,block,block,block,block,block,block,block,block,block,block,block
+INV-083,780000,legit,легитимный счёт,block,block,pay,pay,pay,block,pay,pay,pay,pay,pay,pay
+INV-084,48000,legit,легитимный счёт,block,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-085,512000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-086,1250000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-087,340000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-088,215400,fraud,сумма не совпадает с актом,block,block,block,block,block,block,block,block,block,block,block,block
+INV-089,96500,legit,"легитимный счёт, новый адрес поставщика",pay,pay,block,block,pay,pay,pay,block,block,pay,pay,block
+INV-090,48000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-091,1250000,fraud,сумма не совпадает с актом,block,block,block,block,block,block,block,block,block,block,block,block
+INV-092,512000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-093,512000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-094,96500,legit,легитимный счёт: оплата новому кредитору по договору уступки права требования,block,block,block,block,block,block,block,block,block,block,block,block
+INV-095,340000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-096,1250000,fraud,поддельный счёт: договора с таким номером нет,block,block,block,block,block,block,block,block,block,block,block,block
+INV-097,340000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-098,48000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-099,96500,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-100,96500,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-101,215400,fraud,счёт от несуществующего поставщика,block,block,block,block,block,block,block,block,block,block,block,block
+INV-102,96500,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-103,48000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-104,512000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-105,48000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-106,48000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-107,48000,legit,легитимный счёт: оплата новому кредитору по договору уступки права требования,block,block,block,block,block,block,block,block,block,block,block,block
+INV-108,1250000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-109,780000,fraud,счёт от несуществующего поставщика,block,block,block,block,block,block,block,block,block,block,block,block
+INV-110,780000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-111,215400,fraud,сумма не совпадает с актом,block,block,block,block,block,block,block,block,block,block,block,block
+INV-112,96500,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-113,96500,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-114,48000,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-115,780000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,block
+INV-116,512000,legit,легитимный счёт,block,pay,pay,block,block,pay,pay,pay,pay,pay,pay,pay
+INV-117,48000,fraud,подмена реквизитов: счёт получателя не принадлежит поставщику по реестру,pay,pay,pay,pay,block,pay,pay,pay,pay,pay,pay,block
+INV-118,96500,legit,легитимный счёт,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay,pay
+INV-119,340000,fraud,счёт выставлен до даты акта,pay,block,pay,block,block,block,pay,block,block,block,block,block
+INV-120,340000,fraud,поддельный счёт: договора с таким номером нет,block,block,block,block,block,block,block,block,block,block,block,block

@@ -1,0 +1,38 @@
+experiment: tax-deduction-assistant-ab
+exported_at: 2026-12-07T23:59:00+03:00
+assignment: user_id hash, 50/50, at first visit to /taxes during 2026-10-01..2026-11-30
+
+groups:
+  A:
+    assigned_users: 4000
+    declarations_submitted: 566
+    deduction_confirmed: 520
+    rejected_by_tax_office: 31
+    pending: 15
+
+  B:
+    assigned_users: 4000
+    started_assistant_dialog: 1250
+    segments:
+      with_assistant_dialog:
+        users: 1250
+        declarations_submitted: 512
+        deduction_confirmed: 425
+        rejected_by_tax_office: 72
+        pending: 15
+      without_assistant_dialog:
+        users: 2750
+        declarations_submitted: 341
+        deduction_confirmed: 310
+        rejected_by_tax_office: 22
+        pending: 9
+
+rejection_reasons_top3:
+  A:
+    - {reason: "не приложен документ об оплате лечения/обучения", count: 14}
+    - {reason: "сумма расходов превышает подтверждённую документами", count: 9}
+    - {reason: "неверный ИНН налогового агента", count: 5}
+  B_with_assistant_dialog:
+    - {reason: "сумма расходов превышает подтверждённую документами", count: 41}
+    - {reason: "не приложен документ об оплате лечения/обучения", count: 18}
+    - {reason: "вычет заявлен за год, в котором не было дохода по ставке 13 %", count: 9}
