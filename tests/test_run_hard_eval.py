@@ -749,7 +749,7 @@ class FakeCli:
                 else -1,
             )
         )
-        answer = f"Ответ {key[0]} {variant}. " + LONG_ANSWER
+        answer = f"Ответ {key[0]} {model} {variant}. " + LONG_ANSWER
         if model == CLAUDE:
             return self.claude(behaviour, answer)
         assert home is not None
