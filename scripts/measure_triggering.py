@@ -265,7 +265,8 @@ def check_neutral(base: Path, stop: Path | None = None) -> None:
 
 def _events(stdout: str) -> list[dict[str, Any]]:
     events: list[dict[str, Any]] = []
-    for line in stdout.splitlines():
+    # Только по \n: splitlines() режет и по U+2028, U+2029, \x85 внутри строк JSON.
+    for line in stdout.split("\n"):
         try:
             event = json.loads(line)
         except json.JSONDecodeError:

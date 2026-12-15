@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import hashlib
 import io
 import json
 import shutil
@@ -28,6 +29,8 @@ CRITERIA = ("c1", "c2", "c3", "c4")
 GOLDEN = 12
 OPUS, ASTRA = hs.MODELS
 COMBOS = [(model, variant) for model in hs.MODELS for variant in hs.VARIANTS]
+ANSWER = "ответ\n"
+ANSWER_SHA = hashlib.sha256(ANSWER.encode("utf-8")).hexdigest()
 
 Outcome = Callable[[str, str, str, str], bool]
 
@@ -104,18 +107,6 @@ def make_plugin(root: Path, data: dict[str, Any]) -> Path:
     return plugin
 
 
-def make_mapping(ids: list[str]) -> dict[str, dict[str, dict[str, str]]]:
-    mapping: dict[str, dict[str, dict[str, str]]] = {}
-    for index, task_id in enumerate(ids):
-        # Сдвиг по номеру задачи: метка A не всегда одна и та же конфигурация.
-        rotated = COMBOS[index % 4 :] + COMBOS[: index % 4]
-        mapping[task_id] = {
-            label: {"model": model, "variant": variant}
-            for label, (model, variant) in zip(hs.LABELS, rotated, strict=True)
-        }
-    return mapping
-
-
 def all_pass(task_id: str, model: str, variant: str, criterion: str) -> bool:
     return True
 
@@ -135,7 +126,14 @@ def make_grading(
                 else:
                     verdicts[criterion] = passed
             answers[label] = verdicts
-        tasks.append({"id": task_id, "answers": answers})
+        tasks.append(
+            {
+                "id": task_id,
+                "answers": answers,
+                "answer_sha256": dict.fromkeys(hs.LABELS, ANSWER_SHA),
+                "mapping": copy.deepcopy(labels),
+            }
+        )
     return {"grader_model": "claude-opus-5-5", "skill": SKILL, "tasks": tasks}
 
 
@@ -148,7 +146,10 @@ def run_record(task_id: str, model: str, variant: str, **extra: Any) -> dict[str
         "date": "2026-12-15T10:00:00+00:00",
         "status": "ok",
         "answer_path": f"answers/{task_id}-{model}-{variant}.md",
+        "answer_sha256": ANSWER_SHA,
         "isolation_ok": True,
+        "isolation_problems": [],
+        "network_calls": 0,
     }
     record.update(extra)
     return record
@@ -165,18 +166,35 @@ def make_runs(ids: list[str]) -> dict[str, Any]:
 
 
 class Inputs:
-    """Полный комплект входов summarize в отдельном каталоге."""
+    """Полный комплект входов summarize в отдельном каталоге.
+
+    Каталог — сразу и каталог плагина (приложения в evals/fixtures/), и
+    каталог прогона (ответы в answers/). Отпечаток набора пишется в runs и
+    grading при записи, если тест не задал свой.
+    """
 
     def __init__(self, root: Path, outcome: Outcome = all_pass) -> None:
         self.root = root
         self.set_data = make_set()
         ids = [task["id"] for task in self.set_data["evals"]]
-        self.mapping = make_mapping(ids)
+        self.mapping = hs.build_mapping(self.set_data)
         self.grading = make_grading(self.mapping, outcome)
         self.runs = make_runs(ids)
         self.out = root / "benchmark.json"
 
     def write(self) -> None:
+        for task in self.set_data["evals"]:
+            for path in task["files"]:
+                fixture = self.root / path
+                fixture.parent.mkdir(parents=True, exist_ok=True)
+                fixture.write_text("строка 1\nстрока 2\n", encoding="utf-8")
+        set_path = self.root / "set.json"
+        set_path.write_text(
+            json.dumps(self.set_data, ensure_ascii=False), encoding="utf-8"
+        )
+        fingerprint = hs.set_fingerprint(set_path, self.set_data, self.root)
+        self.runs.setdefault("set_fingerprint", fingerprint)
+        self.grading.setdefault("set_fingerprint", fingerprint)
         for name, data in (
             ("set.json", self.set_data),
             ("mapping.json", self.mapping),
@@ -190,7 +208,7 @@ class Inputs:
             if record.get("answer_path"):
                 answer = self.root / record["answer_path"]
                 answer.parent.mkdir(parents=True, exist_ok=True)
-                answer.write_text("ответ\n", encoding="utf-8")
+                answer.write_text(ANSWER, encoding="utf-8")
 
     def arguments(self, out: Path | None = None) -> list[str]:
         return [
@@ -205,6 +223,8 @@ class Inputs:
             str(self.root / "runs.json"),
             "--out",
             str(out or self.out),
+            "--plugin-dir",
+            str(self.root),
         ]
 
     def summarize(self, out: Path | None = None) -> tuple[int, str]:
@@ -283,6 +303,16 @@ class CheckSetTests(TempCase):
 
         self.assert_rule(mutate, "prompt")
 
+    def test_prompt_must_not_look_like_a_flag(self) -> None:
+        # Запрос идёт отдельным словом командной строки: CLI принял бы его за флаг.
+        for prompt in ("--help", " -p запрос"):
+            with self.subTest(prompt=prompt):
+
+                def mutate(data: dict[str, Any], prompt: str = prompt) -> None:
+                    data["evals"][0]["prompt"] = prompt
+
+                self.assert_rule(mutate, "начинается с «-»")
+
     def test_trap_type_is_known(self) -> None:
         def mutate(data: dict[str, Any]) -> None:
             data["evals"][0]["trap"]["type"] = "red-herring"
@@ -336,6 +366,37 @@ class CheckSetTests(TempCase):
             lambda d: d["evals"][0].update(files=["evals/fixtures/hard-billing.md"]),
             "hard-hNN-",
         )
+
+    def test_attachment_name_must_stay_a_plain_relative_path(self) -> None:
+        # После снятия hard-hNN- имя не абсолютное, без пустых, . и .. сегментов.
+        for path in (
+            "evals/fixtures/hard-h01-/data.txt",
+            "evals/fixtures/hard-h01-../data.txt",
+            "evals/fixtures/hard-h01-..",
+            "evals/fixtures/hard-h01-./data.txt",
+        ):
+            with self.subTest(path=path):
+                data = make_set()
+                plugin = make_plugin(Path(tempfile.mkdtemp(dir=self.temp)), data)
+                data["evals"][0]["files"] = [path]
+
+                errors = hs.check_set(data, plugin)
+
+                self.assertTrue(any("hard-hNN-" in e for e in errors), errors)
+
+    def test_attachment_name_must_not_be_a_directory_of_another(self) -> None:
+        # a и a/b: файл a и каталог a в одном рабочем каталоге не уживутся.
+        data = make_set()
+        plugin = make_plugin(self.temp, data)
+        files = ["evals/fixtures/hard-h01-a", "evals/fixtures/hard-h1-a/b"]
+        for path in files:
+            (plugin / path).parent.mkdir(parents=True, exist_ok=True)
+            (plugin / path).write_text("x\n", encoding="utf-8")
+        data["evals"][0]["files"] = files
+
+        errors = hs.check_set(data, plugin)
+
+        self.assertTrue(any("a/b" in e and "каталог" in e for e in errors), errors)
 
     def test_attachment_names_are_unique_within_a_task(self) -> None:
         data = make_set()
@@ -465,6 +526,17 @@ class CheckSetTests(TempCase):
         self.assertEqual(1, result.returncode)
         self.assertIn("suite", result.stdout + result.stderr)
 
+    def test_sets_of_this_repository_pass(self) -> None:
+        # Плагин — по каталогу plugins/ репозитория: тест один в обоих репозиториях.
+        sets = sorted((ROOT / "plugins").glob("*/evals/benchmark-hard-v1.json"))
+
+        self.assertTrue(sets, "в plugins/ нет трудного набора")
+        for path in sets:
+            with self.subTest(set=str(path.relative_to(ROOT))):
+                data = json.loads(path.read_text(encoding="utf-8"))
+
+                self.assertEqual([], hs.check_set(data, path.parent.parent))
+
     def test_command_passes_valid_set(self) -> None:
         data = make_set()
         plugin = make_plugin(self.temp, data)
@@ -542,6 +614,119 @@ class RunsCompletenessTests(TempCase):
 
                 self.assert_incomplete(inputs, field)
 
+    def test_failed_records_count_isolation_failures(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.runs["runs"].append(
+            run_record("h01", OPUS, "with", isolation_ok=False, answer_path=None)
+        )
+        inputs.runs["runs"].append(
+            run_record("h01", OPUS, "without", status="failed", answer_path=None)
+        )
+
+        result = inputs.result()
+
+        self.assertEqual(2, result["runs"]["failed_records"])
+
+    def test_counted_record_has_no_isolation_problems_or_network(self) -> None:
+        for field, value in (
+            ("isolation_problems", ["вызов Bash"]),
+            ("network_calls", 1),
+        ):
+            with self.subTest(field=field):
+                inputs = Inputs(self.temp / field)
+                inputs.root.mkdir()
+                inputs.runs["runs"][0][field] = value
+
+                self.assert_incomplete(inputs, field)
+
+    def test_blank_answer_is_not_a_success(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.write()
+        record = inputs.runs["runs"][0]
+        (self.temp / record["answer_path"]).write_text(" \n", encoding="utf-8")
+        record["answer_sha256"] = hashlib.sha256(b" \n").hexdigest()
+        (self.temp / "runs.json").write_text(json.dumps(inputs.runs), encoding="utf-8")
+
+        code, errors = inputs.main()
+
+        self.assertEqual(1, code)
+        self.assertIn("пустой файл ответа", errors)
+
+    def test_answer_must_match_its_sha256(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.write()
+        answer = self.temp / inputs.runs["runs"][0]["answer_path"]
+        answer.write_text("другой ответ\n", encoding="utf-8")
+
+        code, errors = inputs.main()
+
+        self.assertEqual(1, code)
+        self.assertIn("answer_sha256", errors)
+
+    def test_answer_path_is_exactly_the_answers_file(self) -> None:
+        outside = self.temp / "outside.md"
+        outside.write_text(ANSWER, encoding="utf-8")
+        name = f"answers/h01-{OPUS}-with.md"
+        for case, path in {
+            "absolute": str(outside),
+            "dot-dot": f"answers/../{name}",
+            "other name": "answers/h01.md",
+        }.items():
+            with self.subTest(case=case):
+                inputs = Inputs(self.temp / case.replace(" ", "-"))
+                inputs.root.mkdir()
+                inputs.runs["runs"][0]["answer_path"] = path
+
+                self.assert_incomplete(inputs, "answer_path")
+
+    def test_answers_directory_must_not_lead_outside_the_run(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.write()
+        outside = self.temp.parent / f"{self.temp.name}-answers"
+        shutil.move(self.temp / "answers", outside)
+        self.addCleanup(shutil.rmtree, outside, True)
+        (self.temp / "answers").symlink_to(outside, target_is_directory=True)
+
+        code, errors = inputs.main()
+
+        self.assertEqual(1, code)
+        self.assertIn("вне каталога прогона", errors)
+
+    def test_isolation_ok_must_be_true_not_truthy(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.runs["runs"][0]["isolation_ok"] = 1
+
+        self.assert_incomplete(inputs, f"h01 {OPUS} with")
+
+    def test_answer_must_be_utf8(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.write()
+        record = inputs.runs["runs"][0]
+        data = "ответ\n".encode("cp1251")
+        (self.temp / record["answer_path"]).write_bytes(data)
+        record["answer_sha256"] = hashlib.sha256(data).hexdigest()
+        (self.temp / "runs.json").write_text(json.dumps(inputs.runs), encoding="utf-8")
+
+        code, errors = inputs.main()
+
+        self.assertEqual(1, code)
+        self.assertIn("не UTF-8", errors)
+
+    def test_answer_must_not_be_a_symlink(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.write()
+        outside = self.temp.parent / f"{self.temp.name}-outside.md"
+        outside.write_text(ANSWER, encoding="utf-8")
+        self.addCleanup(outside.unlink)
+        answer = self.temp / inputs.runs["runs"][0]["answer_path"]
+        answer.unlink()
+        answer.symlink_to(outside)
+
+        code, errors = inputs.main()
+
+        self.assertEqual(1, code)
+        self.assertIn("символическая ссылка", errors)
+
     def test_answer_file_must_exist(self) -> None:
         inputs = Inputs(self.temp)
         inputs.write()
@@ -552,7 +737,8 @@ class RunsCompletenessTests(TempCase):
         self.assertEqual(1, code)
         self.assertIn("нет файла ответа", errors)
 
-    def test_runs_may_be_a_plain_list(self) -> None:
+    def test_runs_must_be_an_object_with_records(self) -> None:
+        # Без объекта нет и отпечатка набора: сверить прогон с набором нечем.
         inputs = Inputs(self.temp)
         inputs.write()
         (self.temp / "runs.json").write_text(
@@ -561,7 +747,8 @@ class RunsCompletenessTests(TempCase):
 
         code, errors = inputs.main()
 
-        self.assertEqual(0, code, errors)
+        self.assertEqual(2, code)
+        self.assertIn("runs.json", errors)
 
 
 class MappingTests(TempCase):
@@ -582,6 +769,122 @@ class MappingTests(TempCase):
 
         self.assertEqual(1, code)
         self.assertIn("h12", errors)
+
+    def test_mapping_must_match_the_one_the_grader_saw(self) -> None:
+        inputs = Inputs(self.temp)
+        layout = inputs.grading["tasks"][0]["mapping"]
+        layout["A"], layout["B"] = layout["B"], layout["A"]
+
+        code, errors = inputs.summarize()
+
+        self.assertEqual(1, code)
+        self.assertIn("h01", errors)
+        self.assertIn("grading", errors)
+
+    def test_mapping_must_match_the_layout_computed_from_the_set(self) -> None:
+        # Раскладка подменена согласованно в mapping.json и в оценке.
+        inputs = Inputs(self.temp)
+        for layout in (inputs.mapping["h01"], inputs.grading["tasks"][0]["mapping"]):
+            layout["A"], layout["B"] = layout["B"], layout["A"]
+
+        code, errors = inputs.summarize()
+
+        self.assertEqual(1, code)
+        self.assertIn("mapping: h01", errors)
+
+    def test_mapping_label_must_be_an_object(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.mapping["h01"]["A"] = "claude-opus-5-5/with"
+
+        code, errors = inputs.summarize()
+
+        self.assertEqual(1, code)
+        self.assertIn("mapping: h01: A: нужен объект", errors)
+
+    def test_mapping_value_of_wrong_type_is_a_message(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.mapping["h02"]["C"]["variant"] = []
+
+        code, errors = inputs.summarize()
+
+        self.assertEqual(1, code)
+        self.assertIn("mapping: h02", errors)
+
+
+class ProvenanceTests(TempCase):
+    def test_runs_and_grading_must_be_of_this_set(self) -> None:
+        for name in ("runs", "grading"):
+            with self.subTest(file=name):
+                inputs = Inputs(self.temp / name)
+                inputs.root.mkdir()
+                getattr(inputs, name)["set_fingerprint"] = "0" * 64
+
+                code, errors = inputs.summarize()
+
+                self.assertEqual(2, code)
+                self.assertIn("отпечаток набора", errors)
+                self.assertFalse(inputs.out.exists())
+
+    def test_changed_fixture_is_another_set(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.write()
+        (self.temp / "evals" / "fixtures" / "hard-h03-data.txt").write_text(
+            "строка 1\nдругая строка 2\n", encoding="utf-8"
+        )
+
+        code, errors = inputs.main()
+
+        self.assertEqual(2, code)
+        self.assertIn("отпечаток набора", errors)
+
+    def test_graded_answer_must_be_the_answer_of_the_run(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.grading["tasks"][0]["answer_sha256"]["B"] = "0" * 64
+
+        code, errors = inputs.summarize()
+
+        self.assertEqual(1, code)
+        self.assertIn("h01 B", errors)
+
+    def test_broken_input_file_is_a_message(self) -> None:
+        for name in ("mapping.json", "grading-raw.json", "runs.json"):
+            with self.subTest(file=name):
+                inputs = Inputs(self.temp / name)
+                inputs.root.mkdir()
+                inputs.write()
+                (inputs.root / name).write_text("{", encoding="utf-8")
+
+                code, errors = inputs.main()
+
+                self.assertEqual(2, code)
+                self.assertIn(name, errors)
+
+    def test_input_that_is_json_but_not_an_object_is_a_message(self) -> None:
+        for name in ("mapping.json", "grading-raw.json"):
+            with self.subTest(file=name):
+                inputs = Inputs(self.temp / name)
+                inputs.root.mkdir()
+                inputs.write()
+                (inputs.root / name).write_text("[]", encoding="utf-8")
+
+                code, errors = inputs.main()
+
+                self.assertEqual(2, code)
+                self.assertIn(f"{name}: не объект JSON", errors)
+
+    def test_repeated_key_in_an_input_file_is_a_message(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.write()
+        path = self.temp / "grading-raw.json"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(
+            text.replace('"skill": ', '"skill": "x", "skill": ', 1), encoding="utf-8"
+        )
+
+        code, errors = inputs.main()
+
+        self.assertEqual(2, code)
+        self.assertIn("повтор ключа 'skill'", errors)
 
 
 class GradingCompletenessTests(TempCase):
@@ -641,6 +944,21 @@ class GradingCompletenessTests(TempCase):
         inputs.grading["skill"] = "designing-ai-infra"
 
         self.assert_invalid(inputs, "skill")
+
+    def test_grader_must_be_opus(self) -> None:
+        inputs = Inputs(self.temp)
+        inputs.grading["grader_model"] = "claude-fable-5"
+
+        self.assert_invalid(inputs, "grader_model")
+
+    def test_entry_needs_answer_hashes_and_mapping(self) -> None:
+        for field in ("answer_sha256", "mapping"):
+            with self.subTest(field=field):
+                inputs = Inputs(self.temp / field)
+                inputs.root.mkdir()
+                del inputs.grading["tasks"][3][field]
+
+                self.assert_invalid(inputs, f"h04: {field}")
 
 
 class AttachmentNameTests(unittest.TestCase):

@@ -49,11 +49,17 @@ def temp_root() -> Path:
 
 class SameAsTriggeringTests(unittest.TestCase):
     def test_copy_matches_measure_triggering(self) -> None:
-        names = (*FUNCTIONS, *CONSTANTS)
-        if not all(hasattr(measure_triggering, name) for name in names):
+        if not (ROOT / "plugins" / "developing-ai-agents").is_dir():
             # В репозитории designing-ai-infra замер срабатывания другой и
             # этих функций не содержит: сверять не с чем.
-            self.skipTest("measure_triggering без общих функций")
+            self.skipTest("не репозиторий developing-ai-agents")
+        # Здесь копия обязана быть: пропавшая общая функция — провал, не пропуск.
+        missing = [
+            name
+            for name in (*FUNCTIONS, *CONSTANTS)
+            if not hasattr(measure_triggering, name)
+        ]
+        self.assertEqual([], missing, "нет в scripts/measure_triggering.py")
         for name in FUNCTIONS:
             with self.subTest(name=name):
                 self.assertEqual(
@@ -140,6 +146,13 @@ class ParsingTests(unittest.TestCase):
         stdout = '{"type": "a"}\nшум\n[1, 2]\n{"type": "b"}\n'
 
         self.assertEqual([{"type": "a"}, {"type": "b"}], ci._events(stdout))
+
+    def test_line_separator_inside_a_json_string_is_kept(self) -> None:
+        # U+2028 допустим внутри строки JSON; splitlines() резал бы по нему событие.
+        event = {"type": "result", "result": "Проверка\u2028данных\u2029и\x85конец"}
+        stdout = json.dumps(event, ensure_ascii=False) + "\r\n"
+
+        self.assertEqual([event], ci._events(stdout))
 
     def test_result_reason_joins_text_and_errors(self) -> None:
         result = {"result": "boom", "errors": ["first", "second"]}

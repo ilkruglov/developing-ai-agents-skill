@@ -11,3 +11,9 @@ docs/plans/
 
 # Рабочие материалы контроллера разработки
 .superpowers/
+
+# Сырые журналы замеров трудного набора: полный вывод CLI и журналы сессий
+# (в них идентификаторы учётной записи и пути машины). В git идут ответы,
+# runs.json, mapping.json, grading-raw.json и сводка.
+plugins/*/benchmarks/*/raw/
+plugins/*/benchmarks/*/grading/

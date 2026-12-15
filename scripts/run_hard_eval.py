@@ -20,30 +20,69 @@
   расчёты), чтение и cd — внутри рабочих каталогов, чтение вне них
   запрещено настройкой `blockReadsOutsideWorkingDirectories`; WebSearch и
   WebFetch запрещены. В with копия навыка — ещё один рабочий каталог через
-  `--add-dir`. Изоляция подтверждается по событию `init`: ни одного
-  пользовательского плагина и ни одного навыка developing-ai-agents или
-  designing-ai-infra.
+  `--add-dir`. Изоляция подтверждается по событию `init`: в нём есть списки
+  `skills` и `plugins`, ни одного пользовательского плагина и ни одного
+  навыка developing-ai-agents или designing-ai-infra.
 - Codex: `codex exec -m gpt-6.3-astra --json --ignore-user-config
-  --skip-git-repo-check --sandbox workspace-write -C <каталог>` с временным
-  CODEX_HOME, где лежит только копия auth.json. Копия навыка — через
+  --skip-git-repo-check --sandbox workspace-write --disable apps
+  -c web_search="disabled" -C <каталог>` с временным CODEX_HOME, где лежит
+  только копия auth.json, и своим пустым HOME: иначе Codex берёт навыки из
+  `~/.agents/skills` пользователя. Без приложений ChatGPT
+  (`mcp__codex_apps__*`) и без веб-поиска (`web__run`). Копия навыка — через
   `--add-dir`. Изоляция подтверждается по журналу сессии в этом CODEX_HOME:
-  в списке навыков сессии нет этих двух навыков и корней внутри plugins/,
-  нет блока плагинов. Нет журнала — изоляция не подтверждена.
+  в нём есть session_meta той же сессии, что в stdout, turn_context с
+  моделью, список навыков и task_complete; навыки — только системные из
+  `<CODEX_HOME>/skills/.system`; нет блока плагинов и инструментов сети.
+  Нет журнала или он неполон — изоляция не подтверждена.
 - Для обеих моделей: в варианте `without` ни один вызов инструмента не
   упоминает имя навыка или копию навыка; ни в одном варианте вызов не
-  обращается к установленным плагинам или к репозиторию `--repo`.
+  обращается к домашнему каталогу (его абсолютный путь, `$HOME`, `${HOME}`,
+  `~/.claude`, `~/.codex`, `~/.agents/`, `~/.local`, `~/.config`),
+  установленным плагинам, распакованному навыку, каталогу результатов, чужим
+  каталогам запусков, репозиторию `--repo` и его основному клону (и к их
+  формам `~/…`, если они в домашнем каталоге) и не идёт в сеть. Сеть Codex —
+  веб-поиск, `web__run` и вызовы MCP; сеть Claude — WebSearch, WebFetch и
+  эвристика по команде Bash: curl и wget командой, импорт сетевого модуля
+  оператором (requests, urllib, urllib3, httpx, aiohttp, socket,
+  http.client, ftplib, smtplib), `__import__` их же, вызовы `urlopen(` и
+  `asyncio.open_connection(`. Адрес `http(s)://` сам по себе не сеть: адреса
+  есть в данных задач. Ограничения: путь или адрес, собранный кодом,
+  проверка не видит — Bash Claude с python3 идёт без песочницы; `~/` сам
+  по себе не метка (в данных h11 пути `~/.agent/…`), поэтому `cat ~/другое`
+  проверка тоже не видит.
 
-Успех — код 0, итоговое событие без ошибки, непустой ответ нужной модели.
-Таймаут или пустой ответ — один повтор. Ответ о лимите (weekly limit,
-rate limit, HTTP 429) останавливает весь прогон: начатые запуски
-доделываются, новые не начинаются, код выхода 3.
+Успех — код 0, итоговое событие без ошибки, непустой ответ нужной модели и
+подтверждённая изоляция. Таймаут, пустой ответ или проблема изоляции — один
+повтор. Попытки сочетания считаются по всем запускам скрипта: повторный
+запуск не даёт новых, кроме упёршихся в лимит. Ответ о лимите (weekly limit,
+rate limit, HTTP 429, «hit your limit», отказ rate_limit_event при коротком
+ответе) останавливает весь прогон: начатые запуски доделываются, новые не
+начинаются, код выхода 3. Остановка выставляется сразу, как разбор нашёл
+лимит. По таймауту убивается группа процессов CLI.
 
-Ответ — `--out-dir/answers/<id>-<model>-<variant>.md`, полный вывод и журнал
-сессии Codex — `--out-dir/raw/`. После каждого запуска перезаписывается
-`--out-dir/runs.json` (формат — `.tmp/plans/hard-evals/schema.md`), поэтому
-прерванный прогон не теряется. Повторный запуск с тем же `--out-dir`
-доводит недостающие сочетания: успешные с подтверждённой изоляцией не
-перезапускаются; `--only`, `--models`, `--variants` сужают выбор.
+Ctrl-C или SIGTERM: новые запуски не начинаются, группам процессов CLI —
+SIGTERM, через несколько секунд SIGKILL, потоки дожидаются, каталоги
+запусков убираются, код выхода 130. Прерванная попытка помечается
+`interrupted` и, как лимит, не тратит попыток. Ограничение: после `kill -9`
+самого раннера CLI остаются сиротами — у каждого своя группа процессов, и
+они доработают до своего таймаута. Если в прогоне есть Codex и потоков
+больше одного, первое задание Codex идёт одно до пула: обновлённый токен
+успевает вернуться в auth.json до остальных запусков.
+
+Ответ — `--out-dir/answers/<id>-<model>-<variant>.md`, его sha256 — в
+записи. Полный вывод и журнал сессии Codex — `--out-dir/raw/` (в git не
+идёт). Все файлы пишутся атомарно (временный файл рядом и os.replace):
+символическая ссылка на месте файла заменяется, её цель не трогается. После каждого запуска перезаписывается `--out-dir/runs.json` (формат —
+`.tmp/plans/hard-evals/schema.md`), поэтому прерванный прогон не теряется.
+Повторный запуск с тем же `--out-dir` доводит недостающие сочетания:
+засчитанные (`hard_eval_summary.run_problem`) не перезапускаются, а
+прежняя запись ok, которая больше не засчитана (потерянный или изменённый
+ответ), перед повтором помечается заменённой (`superseded`);
+`--only`, `--models`, `--variants` сужают выбор. Дозапуск отказывает с
+кодом 2, если сменились коммит навыка, отпечаток набора (JSON и приложенные
+файлы) или протокол (строки запроса, флаги CLI, таймаут, число попыток).
+Если Codex обновил токен во временной копии auth.json, новая копия
+записывается в `--codex-auth`, когда её last_refresh новее.
 
 Пример:
 
@@ -56,24 +95,27 @@ rate limit, HTTP 429) останавливает весь прогон: нача
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import io
 import json
 import os
+import posixpath
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeVar
 
 import cli_isolation as ci
 import hard_eval_summary as hs
@@ -93,12 +135,18 @@ SKILL_COPY = "skill-copy"
 # задаче ловушка. Ни в именах каталогов запуска, ни в базе их быть не должно.
 HINT_WORDS = ("hard",)
 RUN_PREFIX = "work-"
+# Каталог распаковки навыка из коммита: в нём оригинал, а не копия запуска.
+EXPORT_PREFIX = "skill-export-"
 DEFAULT_TIMEOUT = 1800.0
 MAX_ATTEMPTS = 2
+MAX_WORKERS = 4
 # Короткий «успешный» ответ с текстом о лимите — это сообщение о лимите.
 SHORT_ANSWER = 400
+# Сообщения о лимите; «hit your limit», «Opus limit», «spend limit», «out of
+# usage credits», «limit · resets» — строки из бинарника claude 2.1.347.
 LIMIT = re.compile(
-    r"weekly limit|usage limit|rate[ _-]?limit|too many requests|\b429\b",
+    r"weekly limit|usage limit|rate[ _-]?limit|too many requests|\b429\b"
+    r"|hit your limit|opus limit|spend limit|out of usage credits|limit · resets",
     re.IGNORECASE,
 )
 CLAUDE_FLAGS = (
@@ -122,19 +170,57 @@ CLAUDE_FLAGS = (
 CLAUDE_TOOLS = "Bash,Read,Glob,Grep"
 CLAUDE_ALLOWED = ("Bash(python3 *)",)
 CLAUDE_DISALLOWED = ("WebSearch", "WebFetch")
+# Сеть в команде Bash Claude — эвристика по тексту. curl и wget — командой:
+# в начале команды или после ; & | ( ` и перевода строки. Сетевой модуль —
+# импортом-оператором: в начале строки, после ; или кавычки (python3 -c
+# "import socket"). Адрес сам по себе не сеть: адреса есть в данных задач, а
+# слово requests в расчёте или в print — не импорт.
+NETWORK_MODULES = r"(?:requests|urllib3?|httpx|aiohttp|socket|http|ftplib|smtplib)"
+CLAUDE_NETWORK = re.compile(
+    r"(?:^|[;&|(`\n])\s*(?:sudo\s+)?(?:curl|wget)\b"
+    r"|(?:^|[\n;'\"])\s*import\s+(?:[\w.]+(?:\s+as\s+\w+)?\s*,\s*)*"
+    r"(?:requests|urllib3?|httpx|aiohttp|socket|http\.client|ftplib|smtplib)\b"
+    rf"|(?:^|[\n;'\"])\s*from\s+{NETWORK_MODULES}\b[\w.]*\s+import\b"
+    rf"|\b__import__\(\s*['\"]{NETWORK_MODULES}\b"
+    r"|\burlopen\s*\(|\basyncio\.open_connection\s*\("
+)
 CODEX_FLAGS = (
     "--json",
     "--ignore-user-config",
     "--skip-git-repo-check",
     "--sandbox",
     "workspace-write",
+    # Приложения ChatGPT (mcp__codex_apps__*) и веб-поиск (web__run) — сеть.
+    "--disable",
+    "apps",
+    "-c",
+    'web_search="disabled"',
 )
 PLUGIN_MARKERS = ("/.claude/plugins", "/.codex/plugins")
+# Домашний каталог: переменные и каталоги настроек; ~/ сам по себе — нет.
+HOME_MARKERS = (
+    "~/.claude",
+    "~/.codex",
+    "~/.agents/",
+    "~/.local",
+    "~/.config",
+    "$HOME",
+    "${HOME}",
+)
+# Инструменты сети в списке инструментов сессии Codex: веб и приложения.
+CODEX_NETWORK_TOOLS = ("web__run", "mcp__codex_apps__")
+# Вызов сети из exec Codex: tools.web__run(...) и tools.mcp__<сервер>__...(...).
+CODEX_NETWORK_CALL = re.compile(r"\bweb__run\b|\bmcp__\w+")
 # Codex берёт навыки и настройки проекта из .agents и .codex в предках cwd.
 CODEX_CONTEXT_MARKERS = (".agents", ".codex")
 SKILL_ROOT = re.compile(r"^- `(r\d+)` = `([^`]+)`", re.MULTILINE)
 SKILL_ENTRY = re.compile(r"^- (\S+?): .*?\(file: ([^)]+)\)", re.MULTILINE)
 RUNS_FILE = "runs.json"
+# Сколько ждать выхода CLI после SIGTERM при прерывании, прежде чем SIGKILL.
+INTERRUPT_GRACE = 5.0
+# Флаги записи runs.json: строка «false» истинна, поэтому только bool.
+FLAGS = ("limit", "interrupted", "superseded")
+T = TypeVar("T")
 
 
 class Runner(Protocol):
@@ -148,6 +234,44 @@ class Runner(Protocol):
     ) -> ci.Completed: ...
 
 
+class ProcessGroups:
+    """Живые группы процессов CLI, запущенных run_process.
+
+    У каждого CLI своя сессия, и Ctrl-C терминала до него не доходит: на
+    прерывание раннер убивает эти группы сам.
+    """
+
+    def __init__(self) -> None:
+        self._changed = threading.Condition()
+        self._live: set[subprocess.Popen[str]] = set()
+
+    def add(self, process: subprocess.Popen[str]) -> None:
+        with self._changed:
+            self._live.add(process)
+
+    def discard(self, process: subprocess.Popen[str]) -> None:
+        with self._changed:
+            self._live.discard(process)
+            self._changed.notify_all()
+
+    def send(self, signum: int) -> None:
+        with self._changed:
+            live = list(self._live)
+        for process in live:
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.killpg(process.pid, signum)
+
+    def terminate(self, grace: float) -> None:
+        """SIGTERM всем группам; кто не вышел за grace секунд — SIGKILL."""
+        self.send(signal.SIGTERM)
+        with self._changed:
+            self._changed.wait_for(lambda: not self._live, timeout=grace)
+        self.send(signal.SIGKILL)
+
+
+PROCESSES = ProcessGroups()
+
+
 def run_process(
     command: Sequence[str],
     cwd: Path,
@@ -155,26 +279,123 @@ def run_process(
     timeout: float,
     input_text: str | None = None,
 ) -> ci.Completed:
-    """Как ci.run_subprocess, но с необязательным stdin: оценщику он нужен."""
+    """Запуск с необязательным stdin; по таймауту убивается группа процессов CLI.
+
+    CLI запускает свои процессы (оболочку, python3, песочницу): убить только
+    сам CLI — оставить их работать после таймаута. Своя сессия
+    (`start_new_session`) делает CLI главой группы, `os.killpg` убивает её.
+    Процесс, который сам создал себе новую сессию, в группу не входит и
+    таймаут переживает. Пока CLI жив, его группа — в реестре `PROCESSES`.
+    """
+    process = subprocess.Popen(
+        list(command),
+        cwd=cwd,
+        env=dict(env),
+        stdin=subprocess.DEVNULL if input_text is None else subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        start_new_session=True,
+    )
+    PROCESSES.add(process)
     try:
-        result = subprocess.run(
-            list(command),
-            cwd=cwd,
-            env=dict(env),
-            input=input_text,
-            stdin=subprocess.DEVNULL if input_text is None else None,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            check=False,
-        )
-    except subprocess.TimeoutExpired as expired:
-        return ci.Completed(
-            None, ci._decode(expired.stdout), ci._decode(expired.stderr)
-        )
-    return ci.Completed(result.returncode, result.stdout, result.stderr)
+        with process:
+            try:
+                stdout, stderr = process.communicate(input_text, timeout=timeout)
+            except subprocess.TimeoutExpired as expired:
+                _kill_group(process)
+                process.wait()
+                # Частичный вывод: на POSIX его уже собрал communicate, байтами.
+                return ci.Completed(
+                    None, ci._decode(expired.stdout), ci._decode(expired.stderr)
+                )
+            except BaseException:
+                _kill_group(process)
+                raise
+    finally:
+        PROCESSES.discard(process)
+    return ci.Completed(process.returncode, stdout, stderr)
+
+
+def _kill_group(process: subprocess.Popen[str]) -> None:
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(process.pid, signal.SIGKILL)
+
+
+@contextlib.contextmanager
+def interrupt_signals() -> Iterator[None]:
+    """Ctrl-C и SIGTERM — KeyboardInterrupt в главном потоке на время прогона.
+
+    SIGINT ставится явно: у процесса, запущенного в фоне, он мог прийти
+    игнорируемым. Прежние обработчики восстанавливаются.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def stop_on_term(signum: int, frame: object) -> None:
+        raise KeyboardInterrupt
+
+    previous = {
+        signal.SIGINT: signal.signal(signal.SIGINT, signal.default_int_handler),
+        signal.SIGTERM: signal.signal(signal.SIGTERM, stop_on_term),
+    }
+    try:
+        yield
+    finally:
+        for signum, handler in previous.items():
+            if handler is not None:
+                signal.signal(signum, handler)
+
+
+def run_jobs(
+    jobs: Sequence[T],
+    work: Callable[[T], None],
+    workers: int,
+    stop: threading.Event,
+    interrupted: threading.Event,
+) -> bool:
+    """Задания в пуле потоков; True — прервано Ctrl-C или SIGTERM.
+
+    На прерывание: новые задания не начинаются, группам CLI — SIGTERM, через
+    INTERRUPT_GRACE секунд SIGKILL, потоки доделывают попытку (журнал, уборка
+    каталога) и завершаются.
+    """
+    pool = ThreadPoolExecutor(max_workers=workers)
+    try:
+        futures = [pool.submit(work, job) for job in jobs]
+        for future in futures:
+            future.result()
+    except KeyboardInterrupt:
+        interrupted.set()
+        stop.set()
+        print("прерывание: останавливаю запуски CLI", file=sys.stderr, flush=True)
+        PROCESSES.terminate(INTERRUPT_GRACE)
+        pool.shutdown(wait=True, cancel_futures=True)
+        return True
+    finally:
+        pool.shutdown(wait=True)
+    return False
+
+
+def write_file(path: Path, data: str | bytes) -> None:
+    """Записать файл атомарно: временный файл в том же каталоге и os.replace.
+
+    Символическая ссылка на месте файла заменяется самим файлом, её цель не
+    трогается; при сбое на диске не остаётся наполовину записанного файла.
+    """
+    payload = data.encode("utf-8") if isinstance(data, str) else data
+    handle, name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(handle, "wb") as file:
+            file.write(payload)
+        os.chmod(name, 0o644)
+        os.replace(name, path)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
 
 
 # --- запрос и команды ---------------------------------------------------------
@@ -228,14 +449,33 @@ def codex_command(prompt: str, workdir: Path, skill_path: Path | None) -> list[s
     return [*command, prompt]
 
 
-def codex_env(environ: Mapping[str, str], codex_home: Path) -> dict[str, str]:
-    """Чистое окружение Claude-замера без CODEX_* родителя и со своим CODEX_HOME."""
+def run_protocol(timeout: float) -> dict[str, Any]:
+    """Условия запуска: при дозапуске должны совпасть с прежними."""
+    return {
+        "prompt_files_line": FILES_LINE,
+        "prompt_skill_phrase": SKILL_PHRASE,
+        "claude_command": claude_command("{prompt}", Path("{skill}")),
+        "codex_command": codex_command("{prompt}", Path("{workdir}"), Path("{skill}")),
+        "timeout_seconds": timeout,
+        "max_attempts": MAX_ATTEMPTS,
+    }
+
+
+def codex_env(
+    environ: Mapping[str, str], codex_home: Path, home: Path
+) -> dict[str, str]:
+    """Чистое окружение Claude-замера без CODEX_* родителя, со своими CODEX_HOME и HOME.
+
+    HOME — пустой каталог запуска: из `$HOME/.agents/skills` Codex берёт
+    навыки пользователя, и `--ignore-user-config` этого не отключает.
+    """
     env = {
         key: value
         for key, value in ci.isolated_env(environ).items()
         if not key.startswith("CODEX_")
     }
     env["CODEX_HOME"] = str(codex_home)
+    env["HOME"] = str(home)
     return env
 
 
@@ -244,9 +484,42 @@ def default_codex_auth() -> Path:
     return Path(home) / "auth.json"
 
 
-def leak_markers(variant: str, repo: Path) -> tuple[str, ...]:
+def outside_paths(repo: Path, out_dir: Path, base: Path) -> list[str]:
+    """Пути вне каталога запуска, к которым вызовы инструментов не обращаются.
+
+    Домашний каталог, репозиторий навыка и его основной клон (у worktree —
+    общий `git rev-parse --git-common-dir`), каталог результатов и префикс
+    чужих каталогов запусков в базе. Свой каталог запуска заменяется до
+    сверки (`_blank`), поэтому под эти пути он не попадает.
+    """
+    home = Path.home()
+    places = [repo.resolve(), out_dir.resolve(), base.resolve()]
+    try:
+        common = Path(ci._git(repo, "rev-parse", "--git-common-dir"))
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    else:
+        common = (repo / common).resolve()
+        places.append(common.parent if common.name == ".git" else common)
+    paths = {str(home), str(base.resolve() / RUN_PREFIX)}
+    for place in places:
+        if place != base.resolve():
+            paths.add(str(place))
+        # ~/<путь от HOME>: так модель может назвать тот же каталог.
+        if place.is_relative_to(home) and place != home:
+            paths.add(f"~/{place.relative_to(home)}")
+    return sorted(paths)
+
+
+def leak_markers(variant: str, outside: Sequence[str]) -> tuple[str, ...]:
     """Подстроки, которых не должно быть во входах вызовов инструментов."""
-    markers = (*PLUGIN_MARKERS, str(repo.resolve()))
+    markers = (
+        *PLUGIN_MARKERS,
+        *HOME_MARKERS,
+        str(Path.home()),
+        EXPORT_PREFIX,
+        *outside,
+    )
     if variant == "without":
         markers += (*SKILL_NAMES, SKILL_COPY)
     return markers
@@ -311,14 +584,53 @@ class Outcome:
         return not self.problems
 
 
-def limit_hit(failed: bool, texts: Sequence[str], answer: str) -> bool:
+def finish(
+    answer: str,
+    error: str | None,
+    retryable: bool,
+    limit: bool,
+    model_seen: str | None,
+    problems: list[str],
+    isolation: dict[str, Any],
+    network_calls: int,
+) -> Outcome:
+    """Итог разбора: сеть и любая проблема изоляции проваливают запуск.
+
+    Провал изоляции повторяется один раз, как таймаут, и тогда, когда запуск
+    провален и по другой причине (её текст остаётся в начале error); кроме
+    лимита: он останавливает прогон.
+    """
+    if network_calls:
+        problems.append(f"сетевых вызовов: {network_calls}")
+    if problems:
+        text = "изоляция не подтверждена: " + "; ".join(problems)
+        error = (text if error is None else f"{error}; {text}")[:600]
+        retryable = retryable or not limit
+    return Outcome(
+        ok=error is None,
+        answer=answer,
+        error=error,
+        retryable=retryable,
+        limit=limit,
+        model_seen=model_seen,
+        problems=problems,
+        isolation=isolation,
+        network_calls=network_calls,
+    )
+
+
+def limit_hit(
+    failed: bool, texts: Sequence[str], answer: str, rejected: bool = False
+) -> bool:
     """Лимит — текст о нём в сбое или короткий ответ, который и есть это сообщение.
 
-    Длинный успешный ответ может по делу обсуждать rate limit и 429.
+    Длинный успешный ответ может по делу обсуждать rate limit и 429. Отказ
+    rate_limit_event (`rejected`) при коротком ответе — лимит, даже если сам
+    ответ на сообщение о лимите не похож.
     """
     if failed and any(LIMIT.search(text) for text in texts if text):
         return True
-    return len(answer) < SHORT_ANSWER and bool(LIMIT.search(answer))
+    return len(answer) < SHORT_ANSWER and (rejected or bool(LIMIT.search(answer)))
 
 
 def _marker_hits(text: str, markers: Sequence[str]) -> list[str]:
@@ -343,6 +655,9 @@ def inspect_claude(
     answer = result.get("result") if result else None
     answer = answer if isinstance(answer, str) else ""
     model_seen = str(init.get("model")) if init and init.get("model") else None
+    usage_given = result is not None and "modelUsage" in result
+    usage = result.get("modelUsage") if result else None
+    usage_models = sorted(str(key) for key in usage) if isinstance(usage, dict) else []
 
     error: str | None = None
     retryable = False
@@ -361,13 +676,19 @@ def inspect_claude(
         error, retryable = "пустой ответ", True
     elif not (model_seen or "").startswith(CLAUDE_MODEL):
         error = f"модель {model_seen}, запрошена {CLAUDE_MODEL}"
+    elif usage_given and not any(m.startswith(CLAUDE_MODEL) for m in usage_models):
+        # Поле есть, но пустое или не той формы — модель не подтверждена.
+        shown = usage_models or usage
+        error = f"модель в modelUsage {shown!r}, запрошена {CLAUDE_MODEL}"
     rejected = [
         json.dumps(e, ensure_ascii=False)
         for e in events
         if e.get("type") == "rate_limit_event"
         and (e.get("rate_limit_info") or {}).get("status") == "rejected"
     ]
-    limit = limit_hit(error is not None, [error or "", stderr, *rejected], answer)
+    limit = limit_hit(
+        error is not None, [error or "", stderr, *rejected], answer, bool(rejected)
+    )
     if limit and error is None:
         error = f"ответ о лимите: {answer.strip()[:200]}"
 
@@ -377,11 +698,18 @@ def inspect_claude(
     if init is None:
         problems.append("нет события init")
     else:
-        plugins = init.get("plugins") or []
+        missing = [
+            key for key in ("skills", "plugins") if not isinstance(init.get(key), list)
+        ]
+        if missing:
+            problems.append(f"в init нет списков {missing}: изоляция не подтверждена")
+        plugins = [p for p in init.get("plugins") or [] if isinstance(p, dict)]
         details["plugins"] = sorted(str(p.get("name")) for p in plugins)
         details["skills"] = sorted(str(s) for s in init.get("skills") or [])
         details["mcp_servers"] = sorted(
-            str(s.get("name")) for s in init.get("mcp_servers") or []
+            str(s.get("name"))
+            for s in init.get("mcp_servers") or []
+            if isinstance(s, dict)
         )
         user_plugins = sorted(
             str(p.get("name")) for p in plugins if p.get("path") != "builtin"
@@ -398,22 +726,20 @@ def inspect_claude(
             if not isinstance(block, dict) or block.get("type") != "tool_use":
                 continue
             name = str(block.get("name"))
-            if name in CLAUDE_DISALLOWED:
+            arguments = block.get("input")
+            command = arguments.get("command") if isinstance(arguments, dict) else None
+            if name in CLAUDE_DISALLOWED or (
+                name == "Bash"
+                and isinstance(command, str)
+                and CLAUDE_NETWORK.search(command)
+            ):
                 network += 1
-            text = json.dumps(block.get("input"), ensure_ascii=False)
+            text = json.dumps(arguments, ensure_ascii=False)
             hits = _marker_hits(_blank(text, own_paths), markers)
             if hits:
                 problems.append(f"вызов {name} обращается к {hits}")
-    return Outcome(
-        ok=error is None,
-        answer=answer,
-        error=error,
-        retryable=retryable,
-        limit=limit,
-        model_seen=model_seen,
-        problems=problems,
-        isolation=details,
-        network_calls=network,
+    return finish(
+        answer, error, retryable, limit, model_seen, problems, details, network
     )
 
 
@@ -453,8 +779,7 @@ def _block(text: str, tag: str) -> str | None:
     return body.split(end, 1)[0]
 
 
-def skill_listing(session: Session) -> tuple[list[str], list[str], list[str]]:
-    """Навыки, их файлы и корни из блока навыков сессии Codex."""
+def _skill_bodies(session: Session) -> list[str]:
     bodies = [
         body
         for text in _message_texts(session, ("developer",))
@@ -464,14 +789,29 @@ def skill_listing(session: Session) -> tuple[list[str], list[str], list[str]]:
         host = state.get("host_skills")
         if isinstance(host, dict) and isinstance(host.get("body"), str):
             bodies.append(host["body"])
+    return bodies
+
+
+def skill_listing(session: Session) -> tuple[list[str], list[str], list[str]]:
+    """Навыки, их файлы и корни из блока навыков сессии Codex.
+
+    Файл в списке — короткий путь от корня (`r1/imagegen/SKILL.md`); здесь
+    он раскрыт по таблице корней в полный путь.
+    """
     names: set[str] = set()
     files: set[str] = set()
     roots: set[str] = set()
-    for body in bodies:
-        roots.update(match.group(2) for match in SKILL_ROOT.finditer(body))
+    for body in _skill_bodies(session):
+        aliases = {
+            match.group(1): match.group(2) for match in SKILL_ROOT.finditer(body)
+        }
+        roots.update(aliases.values())
         for match in SKILL_ENTRY.finditer(body):
             names.add(match.group(1))
-            files.add(match.group(2))
+            alias, _, rest = match.group(2).partition("/")
+            path = f"{aliases[alias]}/{rest}" if alias in aliases else match.group(2)
+            # r0/../user/SKILL.md начинается с корня, но лежит вне его.
+            files.add(posixpath.normpath(path))
     return sorted(names), sorted(files), sorted(roots)
 
 
@@ -481,6 +821,26 @@ def _plugins_visible(session: Session) -> bool:
         if body is not None and body.strip():
             return True
     return any(state.get("plugins_instructions") for state in _world_states(session))
+
+
+def _network_tools(session: Session) -> list[str]:
+    """Инструменты сети в списках инструментов сессии: блоки tools и world_state."""
+    found: set[str] = set()
+    for record in session:
+        payload = record.get("payload")
+        if not isinstance(payload, dict):
+            continue
+        listing = record.get("type") == "world_state" or (
+            record.get("type") == "response_item"
+            and (
+                payload.get("type") == "additional_tools"
+                or payload.get("role") == "developer"
+            )
+        )
+        if listing:
+            text = json.dumps(payload, ensure_ascii=False)
+            found.update(tool for tool in CODEX_NETWORK_TOOLS if tool in text)
+    return sorted(found)
 
 
 def _codex_tool_inputs(events: Session, sessions: Sequence[Session]) -> list[str]:
@@ -511,19 +871,30 @@ def _codex_tool_inputs(events: Session, sessions: Sequence[Session]) -> list[str
 
 
 def _network_calls(events: Session, sessions: Sequence[Session]) -> int:
-    in_sessions = sum(
-        1
-        for session in sessions
-        for record in session
-        if record.get("type") == "response_item"
-        and isinstance(record.get("payload"), dict)
-        and record["payload"].get("type") == "web_search_call"
-    )
+    """Вызовы сети: веб-поиск, web__run и MCP — в журнале сессии и в stdout.
+
+    Один вызов виден и там, и там, поэтому берётся большее из двух чисел.
+    """
+    in_sessions = 0
+    for session in sessions:
+        for record in session:
+            payload = record.get("payload")
+            if record.get("type") != "response_item" or not isinstance(payload, dict):
+                continue
+            kind = payload.get("type")
+            if kind in ("web_search_call", "mcp_tool_call"):
+                in_sessions += 1
+            elif kind in ("custom_tool_call", "function_call"):
+                call = " ".join(
+                    str(payload.get(key, "")) for key in ("name", "input", "arguments")
+                )
+                if CODEX_NETWORK_CALL.search(call):
+                    in_sessions += 1
     in_stdout = sum(
         1
         for event in events
         if event.get("type") == "item.completed"
-        and (event.get("item") or {}).get("type") == "web_search"
+        and (event.get("item") or {}).get("type") in ("web_search", "mcp_tool_call")
     )
     return max(in_sessions, in_stdout)
 
@@ -537,18 +908,69 @@ def _codex_model(sessions: Sequence[Session]) -> str | None:
     return None
 
 
+def _task_completes(session: Session) -> list[dict[str, Any]]:
+    return [
+        record["payload"]
+        for record in session
+        if record.get("type") == "event_msg"
+        and isinstance(record.get("payload"), dict)
+        and record["payload"].get("type") == "task_complete"
+    ]
+
+
 def _session_answer(sessions: Sequence[Session]) -> str:
     for session in sessions:
-        for record in reversed(session):
-            payload = record.get("payload")
-            if (
-                record.get("type") == "event_msg"
-                and isinstance(payload, dict)
-                and payload.get("type") == "task_complete"
-                and isinstance(payload.get("last_agent_message"), str)
-            ):
+        for payload in reversed(_task_completes(session)):
+            if isinstance(payload.get("last_agent_message"), str):
                 return payload["last_agent_message"]
     return ""
+
+
+def codex_answer(events: Session, sessions: Sequence[Session]) -> str:
+    """Итоговый ответ Codex.
+
+    Последнее непустое agent_message с phase final_answer; если фазы нет ни
+    у одного сообщения — последнее непустое; иначе — task_complete журнала
+    сессии. Комментарий по ходу работы (phase commentary) ответом не бывает.
+    """
+    messages: list[tuple[str, str | None]] = []
+    for event in events:
+        item = event.get("item")
+        if (
+            event.get("type") == "item.completed"
+            and isinstance(item, dict)
+            and item.get("type") == "agent_message"
+        ):
+            text = item.get("text")
+            phase = item.get("phase")
+            messages.append(
+                (
+                    text if isinstance(text, str) else "",
+                    phase if isinstance(phase, str) else None,
+                )
+            )
+    finals = [t for t, phase in messages if phase == "final_answer" and t.strip()]
+    if finals:
+        return finals[-1]
+    if not any(phase is not None for _, phase in messages):
+        texts = [text for text, _ in messages if text.strip()]
+        if texts:
+            return texts[-1]
+    return _session_answer(sessions)
+
+
+def _session_ids(sessions: Sequence[Session]) -> list[str]:
+    ids: set[str] = set()
+    for session in sessions:
+        for record in session:
+            payload = record.get("payload")
+            if record.get("type") == "session_meta" and isinstance(payload, dict):
+                ids.update(
+                    str(payload[key])
+                    for key in ("id", "session_id")
+                    if payload.get(key)
+                )
+    return sorted(ids)
 
 
 def inspect_codex(
@@ -559,20 +981,14 @@ def inspect_codex(
     variant: str,
     markers: Sequence[str],
     own_paths: Sequence[str] = (),
+    *,
+    skill_roots: Sequence[str] = (),
 ) -> Outcome:
+    """Разбор запуска Codex; skill_roots — разрешённые корни навыков (системные)."""
     events = ci._events(stdout)
     failed = [e for e in events if e.get("type") == "turn.failed"]
     completed = any(e.get("type") == "turn.completed" for e in events)
-    messages: list[str] = []
-    for event in events:
-        item = event.get("item")
-        if (
-            event.get("type") == "item.completed"
-            and isinstance(item, dict)
-            and item.get("type") == "agent_message"
-        ):
-            messages.append(str(item.get("text", "")))
-    answer = messages[-1] if messages else _session_answer(sessions)
+    answer = codex_answer(events, sessions)
     errors = [str((e.get("error") or {}).get("message", "")) for e in failed] + [
         str(e.get("message", "")) for e in events if e.get("type") == "error"
     ]
@@ -601,8 +1017,23 @@ def inspect_codex(
     problems: list[str] = []
     if not sessions:
         problems.append("нет журнала сессии: изоляция не подтверждена")
-    elif not all(any(r.get("type") == "session_meta" for r in s) for s in sessions):
-        problems.append("в журнале сессии нет session_meta")
+    else:
+        if not all(any(r.get("type") == "session_meta" for r in s) for s in sessions):
+            problems.append("в журнале сессии нет session_meta")
+        if model_seen is None:
+            problems.append(f"в журнале нет turn_context с моделью {CODEX_MODEL}")
+        if not any(_task_completes(session) for session in sessions):
+            problems.append("в журнале нет task_complete")
+        threads = [
+            str(e["thread_id"])
+            for e in events
+            if e.get("type") == "thread.started" and e.get("thread_id")
+        ]
+        ids = _session_ids(sessions)
+        if threads and ids and threads[0] not in ids:
+            problems.append(
+                f"журнал другой сессии: thread_id {threads[0]}, в журнале {ids}"
+            )
     names: list[str] = []
     files: list[str] = []
     roots: list[str] = []
@@ -612,14 +1043,30 @@ def inspect_codex(
         files += found[1]
         roots += found[2]
     names, files, roots = sorted(set(names)), sorted(set(files)), sorted(set(roots))
+    if sessions and not names:
+        # Нет блока навыков или он пуст: системные навыки есть всегда.
+        problems.append("список навыков не подтверждён: в журнале нет ни одного навыка")
     seen = [n for n in names if any(skill in n for skill in SKILL_NAMES)]
     if seen:
         problems.append(f"навыки в сессии: {seen}")
     in_plugins = [p for p in roots + files if "/plugins/" in p]
     if in_plugins:
         problems.append(f"навыки из установленных плагинов: {in_plugins}")
+    foreign_roots = [root for root in roots if root not in skill_roots]
+    if foreign_roots:
+        problems.append(f"корни навыков кроме системных CODEX_HOME: {foreign_roots}")
+    foreign_files = [
+        path
+        for path in files
+        if not any(path.startswith(f"{root}/") for root in skill_roots)
+    ]
+    if foreign_files:
+        problems.append(f"навыки вне системных CODEX_HOME: {foreign_files}")
     if any(_plugins_visible(session) for session in sessions):
         problems.append("в сессии виден блок плагинов")
+    tools = sorted({tool for session in sessions for tool in _network_tools(session)})
+    if tools:
+        problems.append(f"в сессии доступны инструменты сети: {tools}")
     if variant == "without":
         context = [
             text
@@ -639,16 +1086,15 @@ def inspect_codex(
         hits = _marker_hits(_blank(text, own_paths), markers)
         if hits:
             problems.append(f"вызов инструмента обращается к {hits}: {text[:200]}")
-    return Outcome(
-        ok=error is None,
-        answer=answer,
-        error=error,
-        retryable=retryable,
-        limit=limit,
-        model_seen=model_seen,
-        problems=problems,
-        isolation={"skills": names, "skill_roots": roots},
-        network_calls=_network_calls(events, sessions),
+    return finish(
+        answer,
+        error,
+        retryable,
+        limit,
+        model_seen,
+        problems,
+        {"skills": names, "skill_roots": roots},
+        _network_calls(events, sessions),
     )
 
 
@@ -659,6 +1105,45 @@ def read_sessions(codex_home: Path) -> list[tuple[Path, Session]]:
         (path, ci._events(path.read_text(encoding="utf-8", errors="replace")))
         for path in files
     ]
+
+
+# --- авторизация Codex ------------------------------------------------------------
+
+
+def _last_refresh(path: Path) -> datetime | None:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))["last_refresh"]
+        moment = datetime.fromisoformat(str(value))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+
+
+def write_back_auth(copy: Path, original: Path, lock: threading.Lock) -> bool:
+    """Записать обновлённую Codex копию auth.json в исходный файл, если она новее.
+
+    Codex при обновлении меняет и refresh-токен: прежний может перестать
+    работать, поэтому новая копия не должна пропасть вместе с каталогом
+    запуска. Записывается только копия с last_refresh новее, чем у исходного
+    файла сейчас; атомарно (временный файл рядом и os.replace), с правами
+    исходного файла, под той же блокировкой, что и копирование.
+    """
+    with lock:
+        fresh = _last_refresh(copy)
+        current = _last_refresh(original)
+        if fresh is None or (current is not None and fresh <= current):
+            return False
+        mode = original.stat().st_mode & 0o777 if original.exists() else 0o600
+        handle, name = tempfile.mkstemp(prefix=".auth-", dir=original.parent)
+        try:
+            with os.fdopen(handle, "wb") as file:
+                file.write(copy.read_bytes())
+            os.chmod(name, mode)
+            os.replace(name, original)
+        except BaseException:
+            Path(name).unlink(missing_ok=True)
+            raise
+        return True
 
 
 # --- копия навыка ---------------------------------------------------------------
@@ -701,7 +1186,8 @@ class Job:
     task: Mapping[str, Any]
     model: str
     variant: str
-    previous: int  # сколько записей этого сочетания уже есть в runs.json
+    previous: int  # наибольший номер попытки этого сочетания в runs.json
+    remaining: int  # сколько попыток осталось: MAX_ATTEMPTS без прежних, кроме лимита
 
     @property
     def stem(self) -> str:
@@ -713,7 +1199,6 @@ class Context:
     out_dir: Path
     base: Path
     plugin_dir: Path
-    repo: Path
     skill: SkillCopy
     timeout: float
     runner: Runner
@@ -721,8 +1206,12 @@ class Context:
     environ: Mapping[str, str]
     meta: dict[str, Any]
     records: list[dict[str, Any]]
+    outside: list[str]
+    versions: dict[str, str]
     stop: threading.Event = field(default_factory=threading.Event)
+    interrupted: threading.Event = field(default_factory=threading.Event)
     lock: threading.Lock = field(default_factory=threading.Lock)
+    auth_lock: threading.Lock = field(default_factory=threading.Lock)
 
     def save(self, record: dict[str, Any] | None = None) -> None:
         with self.lock:
@@ -738,12 +1227,9 @@ def write_runs(
         records, key=lambda r: (r["id"], r["model"], r["variant"], r["attempt"])
     )
     payload = {**meta, "runs": ordered}
-    path = out_dir / RUNS_FILE
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    write_file(
+        out_dir / RUNS_FILE, json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     )
-    os.replace(temporary, path)
 
 
 def _now() -> str:
@@ -752,6 +1238,33 @@ def _now() -> str:
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def sync_auth(copy: Path, original_sha: str, context: Context) -> tuple[bool, bool]:
+    """Изменил ли Codex копию auth.json и записана ли она назад."""
+    refreshed = copy.is_file() and _sha256(copy) != original_sha
+    written = refreshed and write_back_auth(copy, context.codex_auth, context.auth_lock)
+    return refreshed, written
+
+
+def copy_attachments(
+    task: Mapping[str, Any], plugin_dir: Path, workdir: Path
+) -> set[str]:
+    """Скопировать приложения задачи в рабочий каталог под именами без hard-hNN-.
+
+    Источник — нормализованный путь, как его проверил check-set; назначение
+    обязано остаться внутри рабочего каталога.
+    """
+    copied: set[str] = set()
+    for path in task.get("files", []):
+        name = attachment_path(path)
+        target = workdir / name
+        if not target.resolve().is_relative_to(workdir.resolve()):
+            raise ValueError(f"{path}: приложение вне рабочего каталога")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(plugin_dir / posixpath.normpath(path), target)
+        copied.add(name)
+    return copied
 
 
 def attempt_once(
@@ -765,35 +1278,34 @@ def attempt_once(
     started = _now()
     clock = time.monotonic()
     raw: list[str] = []
+    auth_sha: str | None = None
+    auth_refreshed = auth_written = False
     try:
         workdir = run_root / "work"
         workdir.mkdir()
-        copied: set[str] = set()
-        for path in task.get("files", []):
-            target = workdir / attachment_path(path)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(context.plugin_dir / path, target)
-            copied.add(attachment_path(path))
+        copied = copy_attachments(task, context.plugin_dir, workdir)
         skill_path: Path | None = None
         if job.variant == "with":
             skill_path = run_root / SKILL_COPY
             shutil.copytree(context.skill.path, skill_path)
         prompt = build_prompt(task, skill_path)
-        markers = leak_markers(job.variant, context.repo)
+        markers = leak_markers(job.variant, context.outside)
         own_paths = sorted(
             {str(run_root), str(run_root.resolve())}, key=len, reverse=True
         )
         codex_home = run_root / "codex-home"
-        auth_sha: str | None = None
         if job.model == CLAUDE_MODEL:
             command = claude_command(prompt, skill_path)
             env = ci.isolated_env(context.environ)
         else:
             codex_home.mkdir()
-            shutil.copyfile(context.codex_auth, codex_home / "auth.json")
+            home = run_root / "home"
+            home.mkdir()
+            with context.auth_lock:
+                shutil.copyfile(context.codex_auth, codex_home / "auth.json")
             auth_sha = _sha256(codex_home / "auth.json")
             command = codex_command(prompt, workdir, skill_path)
-            env = codex_env(context.environ, codex_home)
+            env = codex_env(context.environ, codex_home, home)
         try:
             completed = context.runner(command, workdir, env, context.timeout)
         except OSError as error:
@@ -824,42 +1336,54 @@ def attempt_once(
                     job.variant,
                     markers,
                     own_paths,
+                    skill_roots=sorted(
+                        {
+                            str(codex_home / "skills" / ".system"),
+                            str(codex_home.resolve() / "skills" / ".system"),
+                        }
+                    ),
                 )
-                for index, (path, _) in enumerate(sessions, start=1):
-                    name = f"{stem}.session-{index}.jsonl"
-                    shutil.copyfile(path, raw_dir / name)
-                    raw.append(f"raw/{name}")
+        # Остановка — сразу, как разбор нашёл лимит: пока этот поток пишет
+        # журналы и убирает каталог, другие не должны начать новый запуск.
+        if outcome.limit:
+            context.stop.set()
+        interrupted = context.interrupted.is_set() and not outcome.ok
+        if job.model != CLAUDE_MODEL and completed is not None:
+            for index, (path, _) in enumerate(sessions, start=1):
+                name = f"{stem}.session-{index}.jsonl"
+                write_file(raw_dir / name, path.read_bytes())
+                raw.append(f"raw/{name}")
         if completed is not None:
-            (raw_dir / f"{stem}.jsonl").write_text(completed.stdout, encoding="utf-8")
+            write_file(raw_dir / f"{stem}.jsonl", completed.stdout)
             raw.insert(0, f"raw/{stem}.jsonl")
             if completed.stderr.strip():
-                (raw_dir / f"{stem}.stderr.txt").write_text(
-                    completed.stderr, encoding="utf-8"
-                )
+                write_file(raw_dir / f"{stem}.stderr.txt", completed.stderr)
                 raw.append(f"raw/{stem}.stderr.txt")
-        auth_refreshed = (
-            auth_sha is not None
-            and (codex_home / "auth.json").is_file()
-            and _sha256(codex_home / "auth.json") != auth_sha
-        )
         new_files = sorted(
             str(p.relative_to(workdir))
             for p in workdir.rglob("*")
             if p.is_file() and str(p.relative_to(workdir)) not in copied
         )
     finally:
+        # Токен — назад до удаления каталога, даже если запись журналов упала.
+        if auth_sha is not None:
+            auth_refreshed, auth_written = sync_auth(
+                codex_home / "auth.json", auth_sha, context
+            )
         shutil.rmtree(run_root, ignore_errors=True)
 
     answer_path: str | None = None
-    if outcome.ok and outcome.isolation_ok:
-        answer_path = f"answers/{job.stem}.md"
+    answer_sha: str | None = None
+    if outcome.ok:
+        answer_path = hs.answer_name(task["id"], job.model, job.variant)
         text = (
             outcome.answer if outcome.answer.endswith("\n") else outcome.answer + "\n"
         )
-        (context.out_dir / answer_path).write_text(text, encoding="utf-8")
+        write_file(context.out_dir / answer_path, text)
+        answer_sha = _sha256(context.out_dir / answer_path)
     elif outcome.answer:
         # Ответ не засчитан, но нужен для разбора: лежит рядом с сырым выводом.
-        (raw_dir / f"{stem}.answer.md").write_text(outcome.answer, encoding="utf-8")
+        write_file(raw_dir / f"{stem}.answer.md", outcome.answer)
         raw.append(f"raw/{stem}.answer.md")
     record: dict[str, Any] = {
         "id": task["id"],
@@ -869,12 +1393,15 @@ def attempt_once(
         "date": started,
         "status": "ok" if outcome.ok else "failed",
         "answer_path": answer_path,
+        "answer_sha256": answer_sha,
         "isolation_ok": outcome.isolation_ok,
         "attempt": number,
-        "error": outcome.error,
+        "error": f"прервано: {outcome.error}" if interrupted else outcome.error,
         "limit": outcome.limit,
+        "interrupted": interrupted,
         "exit_code": completed.returncode if completed is not None else None,
         "seconds": round(time.monotonic() - clock, 1),
+        "cli_version": context.versions.get(job.model),
         "model_seen": outcome.model_seen,
         "isolation_problems": outcome.problems,
         "isolation": outcome.isolation,
@@ -884,26 +1411,32 @@ def attempt_once(
     }
     if auth_sha is not None:
         record["auth_refreshed"] = auth_refreshed
-        if auth_refreshed:
+        record["auth_written_back"] = auth_written
+        if auth_written:
             print(
-                f"{job.stem}: Codex обновил токен во временной копии auth.json;"
-                f" {context.codex_auth} мог устареть",
+                f"{job.stem}: Codex обновил токен; новая копия записана в"
+                f" {context.codex_auth}",
+                file=sys.stderr,
+            )
+        elif auth_refreshed:
+            print(
+                f"{job.stem}: Codex изменил временную копию auth.json, но её"
+                f" last_refresh не новее {context.codex_auth}; файл не тронут",
                 file=sys.stderr,
             )
     return record, outcome
 
 
 def run_job(job: Job, context: Context) -> None:
-    for attempt in range(1, MAX_ATTEMPTS + 1):
+    for attempt in range(1, job.remaining + 1):
         if context.stop.is_set():
             return
         record, outcome = attempt_once(job, context, attempt)
         context.save(record)
-        mark = "ok" if record["status"] == "ok" and record["isolation_ok"] else "сбой"
-        detail = outcome.error or "; ".join(outcome.problems)
+        mark = "ok" if record["status"] == "ok" else "сбой"
+        detail = record["error"] or ""
         print(f"{job.stem} #{record['attempt']}: {mark} {detail}".rstrip(), flush=True)
-        if outcome.limit:
-            context.stop.set()
+        if outcome.limit or record["interrupted"]:
             return
         if outcome.ok or not outcome.retryable:
             return
@@ -921,20 +1454,42 @@ def _version(
     return completed.stdout.strip()
 
 
-def _good(record: Mapping[str, Any]) -> bool:
-    return record.get("status") == "ok" and record.get("isolation_ok") is True
-
-
 def _split(value: str | None, allowed: Sequence[str], name: str) -> list[str]:
+    """Значения через запятую; повторы убираются с сохранением порядка."""
     if value is None:
         return list(allowed)
-    items = [item.strip() for item in value.split(",") if item.strip()]
+    items = list(
+        dict.fromkeys(item.strip() for item in value.split(",") if item.strip())
+    )
     unknown = [item for item in items if item not in allowed]
     if unknown:
         raise ValueError(
             f"{name}: неизвестные значения {unknown}, допустимы {list(allowed)}"
         )
     return items
+
+
+def load_previous(path: Path) -> dict[str, Any]:
+    """runs.json прежнего запуска; не та форма — hs.InputError с сообщением."""
+    data = hs.load_json(path)
+    if not isinstance(data, dict) or not isinstance(data.get("runs"), list):
+        raise hs.InputError(f"{path}: нужен объект с полем runs — списком записей")
+    for index, record in enumerate(data["runs"]):
+        if not isinstance(record, dict):
+            raise hs.InputError(f"{path}: запись {index} — не объект")
+        fields = ("id", "model", "variant")
+        if not all(isinstance(record.get(key), str) for key in fields) or not (
+            isinstance(record.get("attempt"), int)
+            and not isinstance(record.get("attempt"), bool)
+        ):
+            raise hs.InputError(
+                f"{path}: запись {index} — нужны строки id, model, variant и"
+                " целое attempt"
+            )
+        wrong = [k for k in FLAGS if k in record and not isinstance(record[k], bool)]
+        if wrong:
+            raise hs.InputError(f"{path}: запись {index} — {wrong} только true/false")
+    return data
 
 
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
@@ -952,22 +1507,43 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--skill-commit", required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--workdir-base", type=Path, default=ci.DEFAULT_WORKDIR_BASE)
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=MAX_WORKERS)
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
     parser.add_argument("--only", default=None, help="id задач через запятую")
     parser.add_argument("--models", default=None, help="модели через запятую")
     parser.add_argument("--variants", default=None, help="with, without")
     parser.add_argument("--codex-auth", type=Path, default=None)
     arguments = parser.parse_args(argv)
-    if not 1 <= arguments.workers <= 6:
-        parser.error("--workers: от 1 до 6")
+    if not 1 <= arguments.workers <= MAX_WORKERS:
+        parser.error(f"--workers: от 1 до {MAX_WORKERS}")
     return arguments
+
+
+def counts_toward_budget(record: Mapping[str, Any]) -> bool:
+    """Попытка тратит бюджет, если не упёрлась в лимит и не прервана."""
+    return not record.get("limit") and not record.get("interrupted")
 
 
 def main(
     argv: Sequence[str] | None = None,
     runner: Runner = run_process,
     neutral_check: Callable[[Path], None] = check_neutral,
+) -> int:
+    """Прогон; Ctrl-C и SIGTERM — остановка с кодом 130 (см. run_jobs)."""
+    with interrupt_signals():
+        try:
+            return _main(argv, runner, neutral_check)
+        except KeyboardInterrupt:
+            # Прерывание вне пула (или второе): CLI не должны пережить раннер.
+            PROCESSES.send(signal.SIGKILL)
+            print("прервано", file=sys.stderr)
+            return 130
+
+
+def _main(
+    argv: Sequence[str] | None,
+    runner: Runner,
+    neutral_check: Callable[[Path], None],
 ) -> int:
     arguments = parse_args(argv)
     plugin_dir = arguments.plugin_dir or arguments.set.resolve().parent.parent
@@ -1006,31 +1582,72 @@ def main(
     out_dir: Path = arguments.out_dir
     for sub in ("answers", "raw"):
         (out_dir / sub).mkdir(parents=True, exist_ok=True)
-    set_sha = _sha256(arguments.set)
+    fingerprint = hs.set_fingerprint(arguments.set, set_data, plugin_dir)
+    protocol = run_protocol(arguments.timeout)
     records: list[dict[str, Any]] = []
     runs_path = out_dir / RUNS_FILE
     if runs_path.exists():
-        previous = hs.load_json(runs_path)
+        try:
+            previous = load_previous(runs_path)
+        except hs.InputError as error:
+            print(error, file=sys.stderr)
+            return 2
         if (
             previous.get("skill_commit") != commit
-            or previous.get("set_sha256") != set_sha
+            or previous.get("set_fingerprint") != fingerprint
         ):
             print(
                 f"{runs_path}: прогон другого коммита навыка или другой версии набора",
                 file=sys.stderr,
             )
             return 2
-        records = list(previous.get("runs", []))
-    done = {(r["id"], r["model"], r["variant"]) for r in records if _good(r)}
-    counts: dict[tuple[str, str, str], int] = {}
+        if previous.get("protocol") != protocol:
+            print(
+                f"{runs_path}: протокол прогона другой (строки запроса, флаги CLI,"
+                " таймаут или число попыток): дозапуск смешал бы условия",
+                file=sys.stderr,
+            )
+            return 2
+        records = list(previous["runs"])
+    done = {
+        (r["id"], r["model"], r["variant"])
+        for r in records
+        if hs.run_problem(r, out_dir) is None
+    }
+    last: dict[tuple[str, str, str], int] = {}
+    used: dict[tuple[str, str, str], int] = {}
     for record in records:
         key = (record["id"], record["model"], record["variant"])
-        counts[key] = counts.get(key, 0) + 1
+        last[key] = max(last.get(key, 0), record["attempt"])
+        if counts_toward_budget(record):
+            used[key] = used.get(key, 0) + 1
+    jobs: list[Job] = []
+    for task in set_data["evals"]:
+        for model in models:
+            for variant in variants:
+                key = (task["id"], model, variant)
+                # Попытки — по всем запускам скрипта, кроме лимита и прерывания.
+                remaining = MAX_ATTEMPTS - used.get(key, 0)
+                if task["id"] in only and key not in done and remaining > 0:
+                    jobs.append(Job(task, model, variant, last.get(key, 0), remaining))
+    retried = {(job.task["id"], job.model, job.variant) for job in jobs}
+    for record in records:
+        key = (record["id"], record["model"], record["variant"])
+        problem = hs.run_problem(record, out_dir)
+        if key in retried and record.get("status") == "ok" and problem is not None:
+            # Ответ потерян или изменён: запись заменяется повтором. Иначе в
+            # runs.json остались бы две записи ok одного сочетания.
+            record.update(
+                status="failed",
+                superseded=True,
+                answer_path=None,
+                error=f"заменена при дозапуске: {problem}",
+            )
 
     environ = dict(os.environ)
     skill_name = str(set_data["skill_name"])
     with tempfile.TemporaryDirectory(
-        prefix="skill-export-", dir=arguments.workdir_base
+        prefix=EXPORT_PREFIX, dir=arguments.workdir_base
     ) as export_root:
         try:
             skill = export_skill(arguments.repo, commit, skill_name, Path(export_root))
@@ -1039,33 +1656,28 @@ def main(
             return 2
         versions: dict[str, str] = {}
         if CLAUDE_MODEL in models:
-            versions["claude"] = _version(
+            versions[CLAUDE_MODEL] = _version(
                 runner,
                 ["claude", "--version"],
                 arguments.workdir_base,
                 ci.isolated_env(environ),
             )
         if CODEX_MODEL in models:
-            versions["codex"] = _version(
+            versions[CODEX_MODEL] = _version(
                 runner, ["codex", "--version"], arguments.workdir_base, environ
             )
         meta = {
             "skill": skill_name,
             "suite": set_data["suite"],
-            "set_sha256": set_sha,
+            "set_fingerprint": fingerprint,
             "skill_commit": commit,
             "skill_tree": skill.tree,
-            "prompt_files_line": FILES_LINE,
-            "prompt_skill_phrase": SKILL_PHRASE,
-            "cli_versions": versions,
-            "timeout_seconds": arguments.timeout,
-            "max_attempts": MAX_ATTEMPTS,
+            "protocol": protocol,
         }
         context = Context(
             out_dir=out_dir,
             base=arguments.workdir_base,
             plugin_dir=plugin_dir,
-            repo=arguments.repo,
             skill=skill,
             timeout=arguments.timeout,
             runner=runner,
@@ -1073,20 +1685,33 @@ def main(
             environ=environ,
             meta=meta,
             records=records,
+            outside=outside_paths(arguments.repo, out_dir, arguments.workdir_base),
+            versions=versions,
         )
         context.save()
-        jobs = [
-            Job(task, model, variant, counts.get((task["id"], model, variant), 0))
-            for task in set_data["evals"]
-            if task["id"] in only
-            for model in models
-            for variant in variants
-            if (task["id"], model, variant) not in done
-        ]
         print(f"запусков к выполнению: {len(jobs)}, уже готово: {len(done)}")
-        with ThreadPoolExecutor(max_workers=arguments.workers) as pool:
-            list(pool.map(lambda job: run_job(job, context), jobs))
+        # Первое задание Codex — одно, до пула: если Codex обновит токен, новая
+        # копия вернётся в auth.json раньше, чем остальные запуски её скопируют.
+        first = [j for j in jobs if j.model == CODEX_MODEL][:1]
+        if arguments.workers == 1:
+            first = []
+        rest = [j for j in jobs if not any(j is f for f in first)]
+
+        def work(job: Job) -> None:
+            run_job(job, context)
+
+        interrupted = run_jobs(
+            first, work, 1, context.stop, context.interrupted
+        ) or run_jobs(rest, work, arguments.workers, context.stop, context.interrupted)
         context.save()
+
+    if interrupted:
+        print(
+            f"прервано: сделанное сохранено в {runs_path}; прерванные попытки"
+            " не тратят бюджет",
+            file=sys.stderr,
+        )
+        return 130
 
     wanted = {
         (task_id, model, variant)
@@ -1094,7 +1719,11 @@ def main(
         for model in models
         for variant in variants
     }
-    complete = {(r["id"], r["model"], r["variant"]) for r in records if _good(r)}
+    complete = {
+        (r["id"], r["model"], r["variant"])
+        for r in records
+        if hs.run_problem(r, out_dir) is None
+    }
     missing = sorted(wanted - complete)
     if context.stop.is_set():
         print(
@@ -1105,8 +1734,14 @@ def main(
         return 3
     if missing:
         print(f"без успешного ответа: {len(missing)} сочетаний", file=sys.stderr)
+        spent: dict[tuple[str, str, str], int] = {}
+        for record in records:
+            if counts_toward_budget(record):
+                key = (record["id"], record["model"], record["variant"])
+                spent[key] = spent.get(key, 0) + 1
         for key in missing:
-            print(f"  {' '.join(key)}", file=sys.stderr)
+            note = " (попытки исчерпаны)" if spent.get(key, 0) >= MAX_ATTEMPTS else ""
+            print(f"  {' '.join(key)}{note}", file=sys.stderr)
         return 1
     print(f"готово: {len(wanted)} сочетаний, {runs_path}")
     return 0

@@ -10,10 +10,16 @@
   сырых оценок (`grading-raw.json`) и журнала прогона (`runs.json`).
 
 Сводка считается только по полному прогону: на каждое сочетание задача ×
-модель × вариант ровно одна успешная запись с подтверждённой изоляцией, у
-каждой задачи четыре ответа A–D с вердиктом по каждому критерию. Иначе
-скрипт перечисляет пробелы и ничего не пишет. Числовой критерий засчитывает
-скрипт по допуску к эталону; вердикт оценщика для числа не используется.
+модель × вариант ровно одна засчитанная запись (`run_problem` — одна
+проверка для дозапуска, оценщика и сводки), у каждой задачи четыре ответа
+A–D с вердиктом по каждому критерию от оценщика `claude-opus-5-5`. Входы
+связаны между собой: отпечаток набора (JSON и приложенные файлы) в
+`runs.json` и `grading-raw.json` совпадает с текущим — иначе код 2;
+раскладка `mapping.json` совпадает с вычисленной из набора и с той, что
+видел оценщик; sha256 оценённого ответа каждой метки совпадает с ответом
+прогона. Иначе скрипт перечисляет пробелы (код 1) и ничего не пишет; файл
+не JSON или не объект — код 2. Числовой критерий засчитывает скрипт по
+допуску к эталону; вердикт оценщика для числа не используется.
 Статистика — функции `scripts/eval_stats.py`; модели между собой сравниваются
 только описательно. Повторный запуск на тех же файлах даёт побайтно тот же
 результат: в нём нет времени запуска и абсолютных путей.
@@ -38,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import posixpath
@@ -57,6 +64,10 @@ MODELS = ("claude-opus-5-5", "gpt-6.3-astra")
 VARIANTS = ("with", "without")
 COMBOS = tuple((model, variant) for model in MODELS for variant in VARIANTS)
 LABELS = ("A", "B", "C", "D")
+PERMUTATIONS = tuple(itertools.permutations(COMBOS))
+# Оценщик — только Opus: одна константа для оценщика и сводки.
+GRADER_MODEL = "claude-opus-5-5"
+SHA256 = re.compile(r"[0-9a-f]{64}")
 TRAP_TYPES = ("hidden-fact", "contradiction", "multi-defect", "false-premise")
 KINDS = ("judge", "defect", "number")
 TASK_ID = re.compile(r"h(0[1-9]|1[0-2])")
@@ -136,8 +147,12 @@ def check_set(data: Any, plugin_dir: Path | None) -> list[str]:
             errors.append(f"{label}: повтор name {name}")
         else:
             names.add(str(name))
-        if not _text(task.get("prompt")):
+        prompt = task.get("prompt")
+        if not _text(prompt):
             errors.append(f"{label}: prompt — нужна непустая строка")
+        elif str(prompt).strip().startswith("-"):
+            # Запрос идёт отдельным словом командной строки claude и codex.
+            errors.append(f"{label}: prompt начинается с «-»: CLI примет его за флаг")
         errors += _check_trap(label, task.get("trap"))
         errors += _check_files(label, task.get("files"), plugin_dir)
         errors += _check_expectations(label, task.get("expectations"))
@@ -180,7 +195,8 @@ def _check_files(label: str, files: object, plugin_dir: Path | None) -> list[str
         name = attachment_name(normal)
         if name is None:
             errors.append(
-                f"{label}: {text} — путь должен быть вида {FIXTURE_PREFIX}hNN-<имя>"
+                f"{label}: {text} — путь должен быть вида {FIXTURE_PREFIX}hNN-<имя>,"
+                " <имя> — относительный путь без пустых, . и .. сегментов"
             )
         else:
             names.append(name)
@@ -192,19 +208,43 @@ def _check_files(label: str, files: object, plugin_dir: Path | None) -> list[str
             f"{label}: имена приложений без префикса hard-hNN- совпадают:"
             f" {', '.join(repeated)}"
         )
+    # Файл a и файл a/b в одном рабочем каталоге: a был бы и файлом, и каталогом.
+    nested = sorted(
+        f"{inner} внутри {outer}"
+        for outer in set(names)
+        for inner in set(names)
+        if inner.startswith(f"{outer}/")
+    )
+    if nested:
+        errors.append(
+            f"{label}: имя приложения — каталог другого приложения: {', '.join(nested)}"
+        )
     return errors
 
 
 def attachment_name(path: str) -> str | None:
     """Имя приложения в рабочем каталоге модели: путь от evals/fixtures/ без hard-hNN-.
 
-    None — путь не вида evals/fixtures/hard-hNN-<имя>, снять префикс нельзя.
+    None — путь не вида evals/fixtures/hard-hNN-<имя> или имя без префикса
+    не простой относительный путь.
     """
     normal = posixpath.normpath(path)
     if not normal.startswith(FIXTURES_DIR):
         return None
     match = ATTACHMENT.fullmatch(normal.removeprefix(FIXTURES_DIR))
-    return match.group(1) if match else None
+    if match is None:
+        return None
+    # Имя без префикса — путь внутри рабочего каталога: не абсолютный, без
+    # пустых, . и .. сегментов (hard-h01-../x вывел бы за каталог, hard-h01-/x
+    # дал бы абсолютный путь), равный своей нормализации.
+    name = match.group(1)
+    parts = name.split("/")
+    if (
+        any(part in ("", ".", "..") for part in parts)
+        or posixpath.normpath(name) != name
+    ):
+        return None
+    return name
 
 
 def _check_expectations(label: str, items: object) -> list[str]:
@@ -292,25 +332,51 @@ def _check_sources(label: str, sources: object, skill_dir: Path | None) -> list[
 # --- проверка раскладки, оценки и прогона ------------------------------------
 
 
+def build_mapping(set_data: Mapping[str, Any]) -> dict[str, dict[str, dict[str, str]]]:
+    """Раскладка меток A–D: каждая конфигурация под каждой меткой поровну.
+
+    Базовая перестановка четырёх конфигураций выбирается по sha256 от
+    `suite`; задача с индексом i в порядке набора получает её циклический
+    сдвиг на i mod 4. При 12 задачах каждая конфигурация стоит под каждой
+    меткой ровно 3 раза, и метка ничего не говорит о конфигурации.
+    """
+    digest = hashlib.sha256(str(set_data["suite"]).encode("utf-8")).digest()
+    base = PERMUTATIONS[int.from_bytes(digest, "big") % len(PERMUTATIONS)]
+    mapping: dict[str, dict[str, dict[str, str]]] = {}
+    for index, task in enumerate(set_data["evals"]):
+        shift = index % len(LABELS)
+        order = base[shift:] + base[:shift]
+        mapping[task["id"]] = {
+            label: {"model": model, "variant": variant}
+            for label, (model, variant) in zip(LABELS, order, strict=True)
+        }
+    return mapping
+
+
 def mapping_problem(labels: object) -> str | None:
     """Почему раскладка одной задачи неверна; None — верна."""
     if not isinstance(labels, dict) or sorted(labels) != list(LABELS):
         return f"нужны метки {', '.join(LABELS)}"
-    pairs: list[tuple[object, object]] = []
+    pairs: list[tuple[str, str]] = []
     for label in LABELS:
         config = labels[label]
         if not isinstance(config, dict):
             return f"{label}: нужен объект с model и variant"
-        pairs.append((config.get("model"), config.get("variant")))
+        model, variant = config.get("model"), config.get("variant")
+        if not isinstance(model, str) or not isinstance(variant, str):
+            return f"{label}: model и variant — строки"
+        pairs.append((model, variant))
     if set(pairs) != set(COMBOS):
         return "метки должны покрывать четыре сочетания модель × вариант по одному разу"
     return None
 
 
 def check_mapping(set_data: Mapping[str, Any], mapping: object) -> list[str]:
+    """Раскладка верна и совпадает с вычисленной из набора (`build_mapping`)."""
     if not isinstance(mapping, dict):
         return ["mapping: не объект JSON"]
     ids = [task["id"] for task in set_data["evals"]]
+    expected = build_mapping(set_data)
     errors: list[str] = []
     for task_id in ids:
         if task_id not in mapping:
@@ -319,6 +385,10 @@ def check_mapping(set_data: Mapping[str, Any], mapping: object) -> list[str]:
         problem = mapping_problem(mapping[task_id])
         if problem:
             errors.append(f"mapping: {task_id}: {problem}")
+        elif mapping[task_id] != expected[task_id]:
+            errors.append(
+                f"mapping: {task_id}: раскладка не совпадает с вычисленной из набора"
+            )
     errors += [f"mapping: лишняя задача {key}" for key in mapping if key not in ids]
     return errors
 
@@ -366,7 +436,10 @@ def check_answers(task: Mapping[str, Any], answers: object) -> list[str]:
     return errors
 
 
-def check_grading(set_data: Mapping[str, Any], grading: object) -> list[str]:
+def check_grading(
+    set_data: Mapping[str, Any], grading: object, mapping: object = None
+) -> list[str]:
+    """Оценка полна; с mapping — раскладка каждой задачи та, что видел оценщик."""
     if not isinstance(grading, dict):
         return ["grading: не объект JSON"]
     errors: list[str] = []
@@ -374,8 +447,10 @@ def check_grading(set_data: Mapping[str, Any], grading: object) -> list[str]:
         errors.append(
             f"grading: skill {grading.get('skill')!r}, в наборе {set_data['skill_name']}"
         )
-    if not _text(grading.get("grader_model")):
-        errors.append("grading: grader_model — нужна непустая строка")
+    if grading.get("grader_model") != GRADER_MODEL:
+        errors.append(
+            f"grading: grader_model {grading.get('grader_model')!r}, нужен {GRADER_MODEL}"
+        )
     tasks = grading.get("tasks")
     if not isinstance(tasks, list):
         return [*errors, "grading: tasks — нужен список"]
@@ -394,20 +469,102 @@ def check_grading(set_data: Mapping[str, Any], grading: object) -> list[str]:
             continue
         seen.add(task_id)
         errors += check_answers(expected[task_id], entry.get("answers"))
+        hashes = entry.get("answer_sha256")
+        if not (
+            isinstance(hashes, dict)
+            and sorted(hashes) == list(LABELS)
+            and all(isinstance(v, str) and SHA256.fullmatch(v) for v in hashes.values())
+        ):
+            errors.append(
+                f"grading: {task_id}: answer_sha256 — нужен sha256 каждой метки"
+            )
+        problem = mapping_problem(entry.get("mapping"))
+        if problem:
+            errors.append(f"grading: {task_id}: mapping — {problem}")
+        elif isinstance(mapping, dict) and entry["mapping"] != mapping.get(task_id):
+            errors.append(
+                f"grading: {task_id}: раскладка оценки не совпадает с mapping.json"
+            )
     errors += [f"grading: нет оценки задачи {t}" for t in expected if t not in seen]
     return errors
 
 
+def answer_name(task_id: str, model: str, variant: str) -> str:
+    """Путь ответа от каталога прогона — единственный допустимый answer_path."""
+    return f"answers/{task_id}-{model}-{variant}.md"
+
+
+def run_problem(record: Mapping[str, Any], base_dir: Path) -> str | None:
+    """Почему запись прогона не засчитана; None — засчитана.
+
+    Одна проверка для дозапуска, оценщика и сводки: status ok, изоляция
+    подтверждена, проблем изоляции и сетевых вызовов нет, ответ — ровно
+    answers/<id>-<model>-<variant>.md внутри каталога прогона, не
+    символическая ссылка, в UTF-8, не пустой и совпадает с answer_sha256.
+    """
+    if record.get("status") != "ok":
+        return f"status {record.get('status')!r}"
+    if record.get("isolation_ok") is not True:
+        return "изоляция не подтверждена (isolation_ok)"
+    if record.get("isolation_problems") != []:
+        return f"isolation_problems не пусты: {record.get('isolation_problems')!r}"
+    if record.get("network_calls") != 0:
+        return f"network_calls {record.get('network_calls')!r}, нужен 0"
+    expected = answer_name(
+        str(record.get("id")), str(record.get("model")), str(record.get("variant"))
+    )
+    if record.get("answer_path") != expected:
+        return f"answer_path {record.get('answer_path')!r}, нужен {expected}"
+    path = base_dir / expected
+    if path.is_symlink():
+        return f"{expected}: символическая ссылка"
+    if not path.resolve().is_relative_to(base_dir.resolve()):
+        return f"{expected}: вне каталога прогона"
+    if not path.is_file():
+        return f"нет файла ответа {expected}"
+    data = path.read_bytes()
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return f"{expected}: не UTF-8"
+    if not text.strip():
+        return f"пустой файл ответа {expected}"
+    if record.get("answer_sha256") != hashlib.sha256(data).hexdigest():
+        return f"{expected}: answer_sha256 записи не совпадает с файлом"
+    return None
+
+
 def run_records(data: object) -> list[Any]:
-    """Записи прогона: runs.json — список или объект с полем runs."""
-    records = data.get("runs") if isinstance(data, dict) else data
+    """Записи прогона: runs.json — объект с полем runs."""
+    records = data.get("runs") if isinstance(data, dict) else None
     if not isinstance(records, list):
-        raise InputError("runs: нужен список записей или объект с полем runs")
+        raise InputError("runs: нужен объект с полем runs — списком записей")
     return records
 
 
+def load_runs(path: Path) -> dict[str, Any]:
+    """runs.json: объект, runs — записи-объекты со строками id, model, variant."""
+    data = load_json(path)
+    try:
+        records = run_records(data)
+    except InputError as error:
+        raise InputError(f"{path}: {error}") from error
+    for index, record in enumerate(records):
+        if not isinstance(record, dict) or not all(
+            isinstance(record.get(key), str) for key in ("id", "model", "variant")
+        ):
+            raise InputError(
+                f"{path}: запись {index} — нужен объект со строками id, model, variant"
+            )
+    return data
+
+
 def check_runs(set_data: Mapping[str, Any], data: object, base_dir: Path) -> list[str]:
-    """Ровно одна запись ok с isolation_ok на каждое сочетание; base_dir — для answer_path."""
+    """Ровно одна засчитанная запись на каждое сочетание; base_dir — каталог прогона.
+
+    Запись, которая называет себя успешной (status ok, isolation_ok), но не
+    засчитана — пустой или подменённый ответ, проблемы изоляции, — ошибка.
+    """
     try:
         records = run_records(data)
     except InputError as error:
@@ -434,8 +591,12 @@ def check_runs(set_data: Mapping[str, Any], data: object, base_dir: Path) -> lis
         status = record.get("status")
         if status not in ("ok", "failed"):
             errors.append(f"runs: запись {index}: status {status!r} — ok или failed")
-        elif status == "ok" and record.get("isolation_ok") is True:
+            continue
+        problem = run_problem(record, base_dir)
+        if problem is None:
             good[key].append(record)
+        elif status == "ok" and record.get("isolation_ok") is True:
+            errors.append(f"runs: {' '.join(key)}: запись {index}: {problem}")
     for key, found in good.items():
         name = " ".join(key)
         if not found:
@@ -449,12 +610,37 @@ def check_runs(set_data: Mapping[str, Any], data: object, base_dir: Path) -> lis
             )
             continue
         record = found[0]
-        for field in ("skill_commit", "date", "answer_path"):
+        for field in ("skill_commit", "date"):
             if not _text(record.get(field)):
                 errors.append(f"runs: {name}: нет поля {field}")
-        answer = record.get("answer_path")
-        if _text(answer) and not (base_dir / str(answer)).is_file():
-            errors.append(f"runs: {name}: нет файла ответа {answer}")
+    return errors
+
+
+def check_graded_answers(
+    set_data: Mapping[str, Any],
+    mapping: Mapping[str, Any],
+    grading: Mapping[str, Any],
+    records: Sequence[Mapping[str, Any]],
+    base_dir: Path,
+) -> list[str]:
+    """Под каждой меткой оценён именно засчитанный ответ прогона (по sha256)."""
+    accepted = {
+        (r["id"], r["model"], r["variant"]): r
+        for r in records
+        if run_problem(r, base_dir) is None
+    }
+    graded = {entry["id"]: entry for entry in grading["tasks"]}
+    errors: list[str] = []
+    for task in set_data["evals"]:
+        hashes = graded[task["id"]]["answer_sha256"]
+        for label in LABELS:
+            config = mapping[task["id"]][label]
+            record = accepted.get((task["id"], config["model"], config["variant"]))
+            if record is not None and hashes[label] != record["answer_sha256"]:
+                errors.append(
+                    f"grading: {task['id']} {label}: оценён не тот ответ, что"
+                    f" {record['answer_path']} (answer_sha256)"
+                )
     return errors
 
 
@@ -651,14 +837,15 @@ def summarize(
     mapping: Mapping[str, Any],
     grading: Mapping[str, Any],
     records: Sequence[Mapping[str, Any]],
-    inputs: Mapping[str, Mapping[str, str]],
+    inputs: Mapping[str, Any],
+    base_dir: Path,
 ) -> dict[str, Any]:
     """Сводка по проверенным входам: порядок полей и записей не зависит от входа."""
     passed, numbers = _outcomes(set_data, mapping, grading)
     configurations = [
         _configuration(set_data, passed, model, variant) for model, variant in COMBOS
     ]
-    good = [r for r in records if r.get("status") == "ok" and r.get("isolation_ok")]
+    good = [r for r in records if run_problem(r, base_dir) is None]
     dates = sorted(str(r["date"]) for r in good)
     tasks = []
     for task in set_data["evals"]:
@@ -719,7 +906,11 @@ def summarize(
         ),
         "runs": {
             "records": len(records),
-            "failed_records": sum(1 for r in records if r.get("status") != "ok"),
+            "failed_records": sum(
+                1
+                for r in records
+                if not (r.get("status") == "ok" and r.get("isolation_ok") is True)
+            ),
             "skill_commits": sorted({str(r["skill_commit"]) for r in good}),
             "first_date": dates[0] if dates else None,
             "last_date": dates[-1] if dates else None,
@@ -737,12 +928,54 @@ def summarize(
 # --- команды -----------------------------------------------------------------
 
 
+def set_fingerprint(
+    set_path: Path, set_data: Mapping[str, Any], plugin_dir: Path
+) -> str:
+    """Отпечаток набора: sha256 по байтам JSON набора и каждого файла из files.
+
+    Ответы, оценки и сводка сопоставимы, только если у них один отпечаток:
+    правка приложения без правки JSON меняет условия задачи.
+    """
+    digest = hashlib.sha256()
+
+    def add(name: str, data: bytes) -> None:
+        digest.update(json.dumps([name, len(data)], ensure_ascii=False).encode())
+        digest.update(data)
+
+    add("set", set_path.read_bytes())
+    for task in set_data["evals"]:
+        for path in task.get("files", []):
+            source = plugin_dir / posixpath.normpath(path)
+            try:
+                add(path, source.read_bytes())
+            except OSError as error:
+                raise InputError(
+                    f"{source}: приложение не прочитано: {error}"
+                ) from error
+    return digest.hexdigest()
+
+
+def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """object_pairs_hook: повтор ключа — ошибка, а не молча последнее значение."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"повтор ключа {key!r}")
+        result[key] = value
+    return result
+
+
+def parse_json(text: str) -> Any:
+    """JSON без повторов ключей: {"c1": false, "c1": true} — ошибка разбора."""
+    return json.loads(text, object_pairs_hook=_unique_keys)
+
+
 def load_json(path: Path) -> Any:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return parse_json(path.read_text(encoding="utf-8"))
     except FileNotFoundError as error:
         raise InputError(f"{path}: нет файла") from error
-    except json.JSONDecodeError as error:
+    except (UnicodeDecodeError, ValueError) as error:
         raise InputError(f"{path}: не JSON: {error}") from error
 
 
@@ -763,23 +996,57 @@ def command_check_set(path: Path, plugin_dir: Path) -> int:
 
 
 def command_summarize(
-    set_path: Path, mapping_path: Path, grading_path: Path, runs_path: Path, out: Path
+    set_path: Path,
+    mapping_path: Path,
+    grading_path: Path,
+    runs_path: Path,
+    out: Path,
+    plugin_dir: Path | None = None,
 ) -> int:
+    plugin_dir = plugin_dir or set_path.resolve().parent.parent
     try:
         set_data = load_json(set_path)
         mapping = load_json(mapping_path)
         grading = load_json(grading_path)
-        runs = load_json(runs_path)
+        runs = load_runs(runs_path)
+        for path, data in ((mapping_path, mapping), (grading_path, grading)):
+            if not isinstance(data, dict):
+                raise InputError(f"{path}: не объект JSON")
     except InputError as error:
         print(error, file=sys.stderr)
-        return 1
+        return 2
     errors = check_set(set_data, None)
+    if errors:
+        for error in errors:
+            print(error, file=sys.stderr)
+        print(f"сводка не записана: ошибок {len(errors)}", file=sys.stderr)
+        return 1
+    try:
+        fingerprint = set_fingerprint(set_path, set_data, plugin_dir)
+    except InputError as error:
+        print(error, file=sys.stderr)
+        return 2
+    other = [
+        str(path)
+        for path, data in ((runs_path, runs), (grading_path, grading))
+        if data.get("set_fingerprint") != fingerprint
+    ]
+    if other:
+        print(
+            f"отпечаток набора не совпадает с {set_path} и приложениями в"
+            f" {plugin_dir}: {', '.join(other)} — от другой версии набора",
+            file=sys.stderr,
+        )
+        return 2
+    records = run_records(runs)
+    base_dir = runs_path.parent
+    errors = [
+        *check_mapping(set_data, mapping),
+        *check_grading(set_data, grading, mapping),
+        *check_runs(set_data, runs, base_dir),
+    ]
     if not errors:
-        errors = [
-            *check_mapping(set_data, mapping),
-            *check_grading(set_data, grading),
-            *check_runs(set_data, runs, runs_path.parent),
-        ]
+        errors = check_graded_answers(set_data, mapping, grading, records, base_dir)
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
@@ -787,11 +1054,12 @@ def command_summarize(
         return 1
     inputs = {
         "set": _file_info(set_path),
+        "set_fingerprint": fingerprint,
         "mapping": _file_info(mapping_path),
         "grading": _file_info(grading_path),
         "runs": _file_info(runs_path),
     }
-    summary = summarize(set_data, mapping, grading, run_records(runs), inputs)
+    summary = summarize(set_data, mapping, grading, records, inputs, base_dir)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -820,6 +1088,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     summary = sub.add_parser("summarize", help="собрать benchmark.json")
     for name in ("--set", "--mapping", "--grading", "--runs", "--out"):
         summary.add_argument(name, type=Path, required=True)
+    summary.add_argument(
+        "--plugin-dir",
+        type=Path,
+        default=None,
+        help="по умолчанию — два уровня над --set",
+    )
     arguments = parser.parse_args(argv)
     if arguments.command == "check-set":
         return command_check_set(arguments.set, arguments.plugin_dir)
@@ -829,6 +1103,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         arguments.grading,
         arguments.runs,
         arguments.out,
+        arguments.plugin_dir,
     )
 
 

@@ -1,2 +1,6 @@
 # Preserve bundled source text byte-for-byte from the pinned translation commit.
 plugins/developing-ai-agents/skills/developing-ai-agents/references/source-book/*.md whitespace=-blank-at-eol
+
+# Ответы и журналы замеров — побайтно: их sha256 записаны в runs.json и
+# grading-raw.json, перевод строк (autocrlf) сломал бы сверку.
+plugins/*/benchmarks/** -text
