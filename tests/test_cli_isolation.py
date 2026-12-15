@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -31,8 +32,14 @@ CONSTANTS = (
     "CONTEXT_MARKERS",
     "ISOLATION_FLAGS",
     "SESSION_ENV_PREFIXES",
+    "KEEP_ENV",
     "BEHAVIOR_ENV",
 )
+
+
+def comparable(value: object) -> object:
+    """Скомпилированное выражение сравнивается по тексту шаблона."""
+    return value.pattern if isinstance(value, re.Pattern) else value
 
 
 def temp_root() -> Path:
@@ -42,7 +49,7 @@ def temp_root() -> Path:
 
 class SameAsTriggeringTests(unittest.TestCase):
     def test_copy_matches_measure_triggering(self) -> None:
-        names = (*FUNCTIONS, *CONSTANTS, "KEEP_ENV")
+        names = (*FUNCTIONS, *CONSTANTS)
         if not all(hasattr(measure_triggering, name) for name in names):
             # В репозитории designing-ai-infra замер срабатывания другой и
             # этих функций не содержит: сверять не с чем.
@@ -55,8 +62,10 @@ class SameAsTriggeringTests(unittest.TestCase):
                 )
         for name in CONSTANTS:
             with self.subTest(name=name):
-                self.assertEqual(getattr(measure_triggering, name), getattr(ci, name))
-        self.assertEqual(measure_triggering.KEEP_ENV.pattern, ci.KEEP_ENV.pattern)
+                self.assertEqual(
+                    comparable(getattr(measure_triggering, name)),
+                    comparable(getattr(ci, name)),
+                )
 
 
 class EnvTests(unittest.TestCase):
