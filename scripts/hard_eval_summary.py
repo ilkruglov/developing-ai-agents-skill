@@ -1,0 +1,809 @@
+#!/usr/bin/env python3
+"""Проверка трудного набора задач и сводка его прогона.
+
+Две команды:
+
+- `check-set` проверяет правила набора `evals/benchmark-hard-v1.json`:
+  двенадцать сценариев, ловушка с типом и местом в данных, приложенные файлы
+  внутри плагина, 4–6 критериев, эталоны чисел и дефектов, ссылки на книгу;
+- `summarize` собирает `benchmark.json` из раскладки меток (`mapping.json`),
+  сырых оценок (`grading-raw.json`) и журнала прогона (`runs.json`).
+
+Сводка считается только по полному прогону: на каждое сочетание задача ×
+модель × вариант ровно одна успешная запись с подтверждённой изоляцией, у
+каждой задачи четыре ответа A–D с вердиктом по каждому критерию. Иначе
+скрипт перечисляет пробелы и ничего не пишет. Числовой критерий засчитывает
+скрипт по допуску к эталону; вердикт оценщика для числа не используется.
+Статистика — функции `scripts/eval_stats.py`; модели между собой сравниваются
+только описательно. Повторный запуск на тех же файлах даёт побайтно тот же
+результат: в нём нет времени запуска и абсолютных путей.
+
+Формат файлов — `.tmp/plans/hard-evals/schema.md`.
+
+Примеры:
+
+    python3 scripts/hard_eval_summary.py check-set \\
+        plugins/developing-ai-agents/evals/benchmark-hard-v1.json \\
+        --plugin-dir plugins/developing-ai-agents
+
+    python3 scripts/hard_eval_summary.py summarize \\
+        --set plugins/developing-ai-agents/evals/benchmark-hard-v1.json \\
+        --mapping plugins/developing-ai-agents/benchmarks/v8/mapping.json \\
+        --grading plugins/developing-ai-agents/benchmarks/v8/grading-raw.json \\
+        --runs plugins/developing-ai-agents/benchmarks/v8/runs.json \\
+        --out plugins/developing-ai-agents/benchmarks/v8/benchmark.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import posixpath
+import re
+import sys
+from collections.abc import Iterable, Mapping, Sequence
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, TypeGuard
+
+import eval_stats
+
+SUITE = "benchmark-hard-v1"
+TASK_COUNT = 12
+MODELS = ("claude-opus-5-5", "gpt-6.3-astra")
+VARIANTS = ("with", "without")
+COMBOS = tuple((model, variant) for model in MODELS for variant in VARIANTS)
+LABELS = ("A", "B", "C", "D")
+TRAP_TYPES = ("hidden-fact", "contradiction", "multi-defect", "false-premise")
+KINDS = ("judge", "defect", "number")
+TASK_ID = re.compile(r"h(0[1-9]|1[0-2])")
+FIXTURE_PREFIX = "evals/fixtures/hard-"
+SOURCE_REF = re.compile(r"(references/source-book/[^/\s:]+\.md):([1-9][0-9]*)")
+MIN_CRITERIA = 4
+MAX_CRITERIA = 6
+MAX_TOLERANCE = 0.05
+NUMBER_RULE = (
+    "|x − golden| ≤ rel_tolerance·|golden|, x — число из ответа, извлечённое"
+    " оценщиком; вердикт оценщика для числа не используется"
+)
+
+
+class InputError(ValueError):
+    pass
+
+
+def _text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _number(value: object) -> TypeGuard[int | float]:
+    return (
+        isinstance(value, int | float)
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    )
+
+
+# --- проверка набора ---------------------------------------------------------
+
+
+def check_set(data: Any, plugin_dir: Path | None) -> list[str]:
+    """Ошибки набора; без plugin_dir файлы и ссылки проверяются только по форме."""
+    if not isinstance(data, dict):
+        return ["набор: не объект JSON"]
+    errors: list[str] = []
+    if data.get("suite") != SUITE:
+        errors.append(f"suite: {data.get('suite')!r}, нужен {SUITE}")
+    skill = data.get("skill_name")
+    skill_dir: Path | None = None
+    if not _text(skill):
+        errors.append("skill_name: нужна непустая строка")
+    elif plugin_dir is not None:
+        skill_dir = plugin_dir / "skills" / str(skill)
+        if not (skill_dir / "SKILL.md").is_file():
+            errors.append(f"skill_name: нет skills/{skill}/SKILL.md в каталоге плагина")
+    evals = data.get("evals")
+    if not isinstance(evals, list):
+        return [*errors, "evals: нужен список сценариев"]
+    if len(evals) != TASK_COUNT:
+        errors.append(f"evals: сценариев {len(evals)}, нужно ровно {TASK_COUNT}")
+    ids: set[str] = set()
+    names: set[str] = set()
+    for index, task in enumerate(evals):
+        label = f"сценарий {index}"
+        if not isinstance(task, dict):
+            errors.append(f"{label}: не объект")
+            continue
+        task_id = task.get("id")
+        if isinstance(task_id, str) and TASK_ID.fullmatch(task_id):
+            label = task_id
+            if task_id in ids:
+                errors.append(f"повтор id {task_id}")
+            ids.add(task_id)
+        else:
+            errors.append(f"{label}: id {task_id!r} — нужен вида h01…h12")
+        name = task.get("name")
+        if not _text(name):
+            errors.append(f"{label}: name — нужна непустая строка")
+        elif name in names:
+            errors.append(f"{label}: повтор name {name}")
+        else:
+            names.add(str(name))
+        if not _text(task.get("prompt")):
+            errors.append(f"{label}: prompt — нужна непустая строка")
+        errors += _check_trap(label, task.get("trap"))
+        errors += _check_files(label, task.get("files"), plugin_dir)
+        errors += _check_expectations(label, task.get("expectations"))
+        errors += _check_sources(label, task.get("sources"), skill_dir)
+    return errors
+
+
+def _check_trap(label: str, trap: object) -> list[str]:
+    if not isinstance(trap, dict):
+        return [f"{label}: trap — нужен объект с type, where, obvious_wrong_answer"]
+    errors: list[str] = []
+    if trap.get("type") not in TRAP_TYPES:
+        errors.append(
+            f"{label}: trap.type {trap.get('type')!r} — одно из {', '.join(TRAP_TYPES)}"
+        )
+    for field in ("where", "obvious_wrong_answer"):
+        if not _text(trap.get(field)):
+            errors.append(f"{label}: trap.{field} — нужна непустая строка")
+    return errors
+
+
+def _check_files(label: str, files: object, plugin_dir: Path | None) -> list[str]:
+    if not isinstance(files, list):
+        return [f"{label}: files — нужен список путей"]
+    errors: list[str] = []
+    for path in files:
+        if not _text(path):
+            errors.append(f"{label}: files — путь должен быть непустой строкой")
+            continue
+        text = str(path)
+        normal = posixpath.normpath(text)
+        outside = text.startswith("/") or normal == ".." or normal.startswith("../")
+        if plugin_dir is not None and not outside:
+            resolved = (plugin_dir / normal).resolve()
+            outside = not resolved.is_relative_to(plugin_dir.resolve())
+        if outside:
+            errors.append(f"{label}: {text} выходит за каталог плагина")
+            continue
+        if not normal.startswith(FIXTURE_PREFIX):
+            errors.append(
+                f"{label}: {text} — путь должен начинаться с {FIXTURE_PREFIX}"
+            )
+        if plugin_dir is not None and not (plugin_dir / normal).is_file():
+            errors.append(f"{label}: нет файла {text}")
+    return errors
+
+
+def _check_expectations(label: str, items: object) -> list[str]:
+    if not isinstance(items, list):
+        return [f"{label}: expectations — нужен список критериев"]
+    errors: list[str] = []
+    if not MIN_CRITERIA <= len(items) <= MAX_CRITERIA:
+        errors.append(
+            f"{label}: критериев {len(items)}, нужно от {MIN_CRITERIA} до {MAX_CRITERIA}"
+        )
+    seen: set[str] = set()
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            errors.append(f"{label}: критерий {index} — не объект")
+            continue
+        criterion = item.get("id")
+        if not _text(criterion):
+            errors.append(f"{label}: критерий {index} — нужен непустой id")
+            criterion = f"#{index}"
+        elif criterion in seen:
+            errors.append(f"{label}: повтор критерия {criterion}")
+        seen.add(str(criterion))
+        where = f"{label} {criterion}"
+        if not _text(item.get("text")):
+            errors.append(f"{where}: text — нужна непустая строка")
+        kind = item.get("kind")
+        if kind not in KINDS:
+            errors.append(f"{where}: kind {kind!r} — одно из {', '.join(KINDS)}")
+            continue
+        golden = item.get("golden")
+        if kind == "defect":
+            if not (isinstance(golden, dict) and _text(golden.get("defect"))):
+                errors.append(f"{where}: golden.defect — нужна непустая строка")
+        elif kind == "number":
+            errors += _check_number_golden(where, golden)
+    return errors
+
+
+def _check_number_golden(where: str, golden: object) -> list[str]:
+    if not isinstance(golden, dict):
+        return [f"{where}: golden — нужен объект с value, unit, rel_tolerance"]
+    errors: list[str] = []
+    if not _number(golden.get("value")):
+        errors.append(f"{where}: golden.value — нужно число")
+    if not _text(golden.get("unit")):
+        errors.append(f"{where}: golden.unit — нужна непустая строка")
+    tolerance = golden.get("rel_tolerance")
+    if not (_number(tolerance) and 0 < tolerance <= MAX_TOLERANCE):
+        errors.append(
+            f"{where}: golden.rel_tolerance {tolerance!r} — нужно число"
+            f" больше 0 и не больше {MAX_TOLERANCE}"
+        )
+    if not _text(golden.get("derivation")):
+        errors.append(f"{where}: golden.derivation — нужна непустая строка")
+    return errors
+
+
+def _check_sources(label: str, sources: object, skill_dir: Path | None) -> list[str]:
+    if not isinstance(sources, list) or not sources:
+        problem = (
+            "нужен непустой список ссылок references/source-book/<файл>.md:<строка>"
+        )
+        return [f"{label}: sources — {problem}"]
+    errors: list[str] = []
+    for ref in sources:
+        match = SOURCE_REF.fullmatch(ref) if isinstance(ref, str) else None
+        if match is None:
+            errors.append(
+                f"{label}: ссылка {ref!r} — нужен вид"
+                " references/source-book/<файл>.md:<строка>"
+            )
+            continue
+        if skill_dir is None:
+            continue
+        path = skill_dir / match.group(1)
+        if not path.is_file():
+            errors.append(f"{label}: нет файла {match.group(1)} в каталоге скилла")
+            continue
+        line = int(match.group(2))
+        if line > len(path.read_text(encoding="utf-8").splitlines()):
+            errors.append(f"{label}: {ref} — в файле нет строки {line}")
+    return errors
+
+
+# --- проверка раскладки, оценки и прогона ------------------------------------
+
+
+def mapping_problem(labels: object) -> str | None:
+    """Почему раскладка одной задачи неверна; None — верна."""
+    if not isinstance(labels, dict) or sorted(labels) != list(LABELS):
+        return f"нужны метки {', '.join(LABELS)}"
+    pairs: list[tuple[object, object]] = []
+    for label in LABELS:
+        config = labels[label]
+        if not isinstance(config, dict):
+            return f"{label}: нужен объект с model и variant"
+        pairs.append((config.get("model"), config.get("variant")))
+    if set(pairs) != set(COMBOS):
+        return "метки должны покрывать четыре сочетания модель × вариант по одному разу"
+    return None
+
+
+def check_mapping(set_data: Mapping[str, Any], mapping: object) -> list[str]:
+    if not isinstance(mapping, dict):
+        return ["mapping: не объект JSON"]
+    ids = [task["id"] for task in set_data["evals"]]
+    errors: list[str] = []
+    for task_id in ids:
+        if task_id not in mapping:
+            errors.append(f"mapping: нет раскладки задачи {task_id}")
+            continue
+        problem = mapping_problem(mapping[task_id])
+        if problem:
+            errors.append(f"mapping: {task_id}: {problem}")
+    errors += [f"mapping: лишняя задача {key}" for key in mapping if key not in ids]
+    return errors
+
+
+def _verdict_problem(kind: str, verdict: object) -> str | None:
+    if kind == "number":
+        if not isinstance(verdict, dict) or "value" not in verdict:
+            return 'нужно {"value": число или null}'
+        value = verdict["value"]
+        if value is not None and not _number(value):
+            return f"value {value!r} — нужно число или null"
+        return None
+    if not isinstance(verdict, bool):
+        return f"{verdict!r} — нужно true или false"
+    return None
+
+
+def check_answers(task: Mapping[str, Any], answers: object) -> list[str]:
+    """Ошибки оценки одной задачи: четыре метки, вердикт по каждому критерию."""
+    task_id = task["id"]
+    if not isinstance(answers, dict) or sorted(answers) != list(LABELS):
+        found = sorted(answers) if isinstance(answers, dict) else answers
+        return [f"grading: {task_id}: метки {found!r}, нужны {', '.join(LABELS)}"]
+    kinds = {item["id"]: item["kind"] for item in task["expectations"]}
+    errors: list[str] = []
+    for label in LABELS:
+        verdicts = answers[label]
+        if not isinstance(verdicts, dict):
+            errors.append(f"grading: {task_id} {label}: нужен объект вердиктов")
+            continue
+        for criterion, kind in kinds.items():
+            if criterion not in verdicts:
+                errors.append(
+                    f"grading: {task_id} {label}: нет вердикта по {criterion}"
+                )
+                continue
+            problem = _verdict_problem(kind, verdicts[criterion])
+            if problem:
+                errors.append(f"grading: {task_id} {label} {criterion}: {problem}")
+        errors += [
+            f"grading: {task_id} {label}: лишний критерий {criterion}"
+            for criterion in verdicts
+            if criterion not in kinds
+        ]
+    return errors
+
+
+def check_grading(set_data: Mapping[str, Any], grading: object) -> list[str]:
+    if not isinstance(grading, dict):
+        return ["grading: не объект JSON"]
+    errors: list[str] = []
+    if grading.get("skill") != set_data["skill_name"]:
+        errors.append(
+            f"grading: skill {grading.get('skill')!r}, в наборе {set_data['skill_name']}"
+        )
+    if not _text(grading.get("grader_model")):
+        errors.append("grading: grader_model — нужна непустая строка")
+    tasks = grading.get("tasks")
+    if not isinstance(tasks, list):
+        return [*errors, "grading: tasks — нужен список"]
+    expected = {task["id"]: task for task in set_data["evals"]}
+    seen: set[str] = set()
+    for index, entry in enumerate(tasks):
+        task_id = entry.get("id") if isinstance(entry, dict) else None
+        if not isinstance(task_id, str) or not isinstance(entry, dict):
+            errors.append(f"grading: запись {index}: нет id")
+            continue
+        if task_id not in expected:
+            errors.append(f"grading: лишняя задача {task_id}")
+            continue
+        if task_id in seen:
+            errors.append(f"grading: повтор оценки задачи {task_id}")
+            continue
+        seen.add(task_id)
+        errors += check_answers(expected[task_id], entry.get("answers"))
+    errors += [f"grading: нет оценки задачи {t}" for t in expected if t not in seen]
+    return errors
+
+
+def run_records(data: object) -> list[Any]:
+    """Записи прогона: runs.json — список или объект с полем runs."""
+    records = data.get("runs") if isinstance(data, dict) else data
+    if not isinstance(records, list):
+        raise InputError("runs: нужен список записей или объект с полем runs")
+    return records
+
+
+def check_runs(set_data: Mapping[str, Any], data: object, base_dir: Path) -> list[str]:
+    """Ровно одна запись ok с isolation_ok на каждое сочетание; base_dir — для answer_path."""
+    try:
+        records = run_records(data)
+    except InputError as error:
+        return [str(error)]
+    ids = [task["id"] for task in set_data["evals"]]
+    good: dict[tuple[str, str, str], list[dict[str, Any]]] = {
+        (task_id, model, variant): [] for task_id in ids for model, variant in COMBOS
+    }
+    errors: list[str] = []
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            errors.append(f"runs: запись {index}: не объект")
+            continue
+        key = (
+            str(record.get("id")),
+            str(record.get("model")),
+            str(record.get("variant")),
+        )
+        if key not in good:
+            errors.append(
+                f"runs: запись {index}: неизвестное сочетание {' '.join(key)}"
+            )
+            continue
+        status = record.get("status")
+        if status not in ("ok", "failed"):
+            errors.append(f"runs: запись {index}: status {status!r} — ok или failed")
+        elif status == "ok" and record.get("isolation_ok") is True:
+            good[key].append(record)
+    for key, found in good.items():
+        name = " ".join(key)
+        if not found:
+            errors.append(
+                f"runs: {name}: нет успешного запуска с подтверждённой изоляцией"
+            )
+            continue
+        if len(found) > 1:
+            errors.append(
+                f"runs: {name}: успешных запусков {len(found)}, нужен ровно один"
+            )
+            continue
+        record = found[0]
+        for field in ("skill_commit", "date", "answer_path"):
+            if not _text(record.get(field)):
+                errors.append(f"runs: {name}: нет поля {field}")
+        answer = record.get("answer_path")
+        if _text(answer) and not (base_dir / str(answer)).is_file():
+            errors.append(f"runs: {name}: нет файла ответа {answer}")
+    return errors
+
+
+# --- сводка ------------------------------------------------------------------
+
+
+def _decimal(value: float) -> Decimal:
+    # repr даёт кратчайшую запись числа, как оно стоит в JSON: 11.88, а не
+    # 11.8799999…; иначе граница допуска зависит от двоичного округления.
+    return Decimal(repr(value)) if isinstance(value, float) else Decimal(value)
+
+
+def number_passed(golden: float, tolerance: float, value: float | None) -> bool:
+    """Число засчитано, если |x − golden| ≤ tolerance·|golden|; граница включена."""
+    if value is None:
+        return False
+    gold = _decimal(golden)
+    return abs(_decimal(value) - gold) <= _decimal(tolerance) * abs(gold)
+
+
+Key = tuple[str, str, str]
+
+
+def _outcomes(
+    set_data: Mapping[str, Any],
+    mapping: Mapping[str, Any],
+    grading: Mapping[str, Any],
+) -> tuple[dict[Key, dict[str, bool]], dict[Key, dict[str, float | None]]]:
+    graded = {entry["id"]: entry["answers"] for entry in grading["tasks"]}
+    passed: dict[Key, dict[str, bool]] = {}
+    numbers: dict[Key, dict[str, float | None]] = {}
+    for task in set_data["evals"]:
+        for label in LABELS:
+            config = mapping[task["id"]][label]
+            key = (task["id"], config["model"], config["variant"])
+            verdicts = graded[task["id"]][label]
+            passed[key] = {}
+            numbers[key] = {}
+            for item in task["expectations"]:
+                verdict = verdicts[item["id"]]
+                if item["kind"] == "number":
+                    golden = item["golden"]
+                    value = verdict["value"]
+                    numbers[key][item["id"]] = value
+                    passed[key][item["id"]] = number_passed(
+                        golden["value"], golden["rel_tolerance"], value
+                    )
+                else:
+                    passed[key][item["id"]] = verdict
+    return passed, numbers
+
+
+def _share(passed: int, total: int) -> float | None:
+    return round(passed / total, 4) if total else None
+
+
+def _tally(values: Iterable[bool]) -> dict[str, Any]:
+    items = list(values)
+    passed = sum(items)
+    return {"passed": passed, "total": len(items), "share": _share(passed, len(items))}
+
+
+def _configuration(
+    set_data: Mapping[str, Any],
+    passed: Mapping[Key, Mapping[str, bool]],
+    model: str,
+    variant: str,
+) -> dict[str, Any]:
+    rows = [
+        (task, item, passed[(task["id"], model, variant)][item["id"]])
+        for task in set_data["evals"]
+        for item in task["expectations"]
+    ]
+    total = _tally(ok for _, _, ok in rows)
+    low, high = eval_stats.wilson_interval(total["passed"], total["total"])
+    return {
+        "model": model,
+        "variant": variant,
+        **total,
+        "interval_95": [round(low, 4), round(high, 4)],
+        "by_kind": {
+            kind: _tally(ok for _, item, ok in rows if item["kind"] == kind)
+            for kind in KINDS
+        },
+        "by_trap": {
+            trap: _tally(ok for task, _, ok in rows if task["trap"]["type"] == trap)
+            for trap in TRAP_TYPES
+        },
+    }
+
+
+def _task_counts(
+    task: Mapping[str, Any], passed: Mapping[Key, Mapping[str, bool]], model: str
+) -> tuple[int, int, int]:
+    with_skill = sum(passed[(task["id"], model, "with")].values())
+    without = sum(passed[(task["id"], model, "without")].values())
+    return with_skill, without, len(task["expectations"])
+
+
+def _per_model(
+    set_data: Mapping[str, Any],
+    passed: Mapping[Key, Mapping[str, bool]],
+    model: str,
+) -> dict[str, Any]:
+    pairs = [
+        (
+            passed[(task["id"], model, "with")][item["id"]],
+            passed[(task["id"], model, "without")][item["id"]],
+        )
+        for task in set_data["evals"]
+        for item in task["expectations"]
+    ]
+    only_with = sum(1 for a, b in pairs if a and not b)
+    only_without = sum(1 for a, b in pairs if b and not a)
+    counts = [_task_counts(task, passed, model) for task in set_data["evals"]]
+    with_better = sum(1 for a, b, _ in counts if a > b)
+    without_better = sum(1 for a, b, _ in counts if b > a)
+    share_with = sum(a for a, _ in pairs) / len(pairs)
+    share_without = sum(b for _, b in pairs) / len(pairs)
+    return {
+        "share_with": round(share_with, 4),
+        "share_without": round(share_without, 4),
+        "difference_pp": round((share_with - share_without) * 100, 1),
+        "mcnemar": {
+            "pairs": len(pairs),
+            "only_with": only_with,
+            "only_without": only_without,
+            "p_value": eval_stats.binomial_two_sided(
+                min(only_with, only_without), only_with + only_without
+            ),
+        },
+        "sign_test": {
+            "tasks": len(counts),
+            "with_better": with_better,
+            "without_better": without_better,
+            "ties": len(counts) - with_better - without_better,
+            "p_value": eval_stats.binomial_two_sided(
+                min(with_better, without_better), with_better + without_better
+            ),
+        },
+    }
+
+
+def _models_compared(configurations: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    by_config = {(c["model"], c["variant"]): c for c in configurations}
+    first, second = MODELS
+
+    def compare(shares: Mapping[str, float | None]) -> dict[str, Any]:
+        a, b = shares[first], shares[second]
+        difference = None if a is None or b is None else round((a - b) * 100, 1)
+        return {**shares, "difference_pp": difference}
+
+    def exact(model: str, variant: str, kind: str | None = None) -> float | None:
+        config = by_config[(model, variant)]
+        tally = config["by_kind"][kind] if kind else config
+        total = tally["total"]
+        return tally["passed"] / total if total else None
+
+    def rounded(value: float | None) -> float | None:
+        return None if value is None else round(value, 4)
+
+    by_variant: dict[str, Any] = {}
+    by_kind: dict[str, Any] = {}
+    for variant in VARIANTS:
+        shares = {model: exact(model, variant) for model in MODELS}
+        by_variant[variant] = {
+            **{model: rounded(share) for model, share in shares.items()},
+            "difference_pp": compare(shares)["difference_pp"],
+        }
+        by_kind[variant] = {}
+        for kind in KINDS:
+            kind_shares = {model: exact(model, variant, kind) for model in MODELS}
+            by_kind[variant][kind] = {
+                **{model: rounded(share) for model, share in kind_shares.items()},
+                "difference_pp": compare(kind_shares)["difference_pp"],
+            }
+    return {
+        "note": (
+            f"Только описательно: доли и разница {first} − {second} в п. п.;"
+            " проверки значимости между моделями нет. Оценщик — Opus, он может"
+            " оценивать ответы Opus мягче."
+        ),
+        "by_variant": by_variant,
+        "by_kind": by_kind,
+    }
+
+
+def _file_info(path: Path) -> dict[str, str]:
+    return {"file": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def summarize(
+    set_data: Mapping[str, Any],
+    mapping: Mapping[str, Any],
+    grading: Mapping[str, Any],
+    records: Sequence[Mapping[str, Any]],
+    inputs: Mapping[str, Mapping[str, str]],
+) -> dict[str, Any]:
+    """Сводка по проверенным входам: порядок полей и записей не зависит от входа."""
+    passed, numbers = _outcomes(set_data, mapping, grading)
+    configurations = [
+        _configuration(set_data, passed, model, variant) for model, variant in COMBOS
+    ]
+    good = [r for r in records if r.get("status") == "ok" and r.get("isolation_ok")]
+    dates = sorted(str(r["date"]) for r in good)
+    tasks = []
+    for task in set_data["evals"]:
+        results = {}
+        for model, variant in COMBOS:
+            key = (task["id"], model, variant)
+            results[f"{model}/{variant}"] = {
+                **_tally(passed[key].values()),
+                "criteria": dict(passed[key]),
+                "numbers": dict(numbers[key]),
+            }
+        tasks.append(
+            {
+                "id": task["id"],
+                "name": task["name"],
+                "trap_type": task["trap"]["type"],
+                "results": results,
+            }
+        )
+    no_gain: dict[str, list[dict[str, Any]]] = {}
+    for model in MODELS:
+        no_gain[model] = []
+        for task in set_data["evals"]:
+            with_skill, without, total = _task_counts(task, passed, model)
+            if with_skill <= without:
+                no_gain[model].append(
+                    {
+                        "id": task["id"],
+                        "with": with_skill,
+                        "without": without,
+                        "total": total,
+                    }
+                )
+    failed_everywhere = [
+        {
+            "id": task["id"],
+            "criterion": item["id"],
+            "kind": item["kind"],
+            "text": item["text"],
+        }
+        for task in set_data["evals"]
+        for item in task["expectations"]
+        if not any(
+            passed[(task["id"], model, variant)][item["id"]]
+            for model, variant in COMBOS
+        )
+    ]
+    return {
+        "skill_name": set_data["skill_name"],
+        "suite": set_data["suite"],
+        "inputs": dict(inputs),
+        "grader_model": grading["grader_model"],
+        "models": list(MODELS),
+        "variants": list(VARIANTS),
+        "tasks_count": len(set_data["evals"]),
+        "criteria_per_configuration": sum(
+            len(task["expectations"]) for task in set_data["evals"]
+        ),
+        "runs": {
+            "records": len(records),
+            "failed_records": sum(1 for r in records if r.get("status") != "ok"),
+            "skill_commits": sorted({str(r["skill_commit"]) for r in good}),
+            "first_date": dates[0] if dates else None,
+            "last_date": dates[-1] if dates else None,
+        },
+        "number_rule": NUMBER_RULE,
+        "by_configuration": configurations,
+        "per_model": {model: _per_model(set_data, passed, model) for model in MODELS},
+        "models_compared": _models_compared(configurations),
+        "no_gain_tasks": no_gain,
+        "failed_everywhere": failed_everywhere,
+        "tasks": tasks,
+    }
+
+
+# --- команды -----------------------------------------------------------------
+
+
+def load_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as error:
+        raise InputError(f"{path}: нет файла") from error
+    except json.JSONDecodeError as error:
+        raise InputError(f"{path}: не JSON: {error}") from error
+
+
+def command_check_set(path: Path, plugin_dir: Path) -> int:
+    try:
+        data = load_json(path)
+    except InputError as error:
+        print(error)
+        return 1
+    errors = check_set(data, plugin_dir)
+    for error in errors:
+        print(error)
+    if errors:
+        print(f"ошибок: {len(errors)}")
+        return 1
+    print(f"набор в порядке: {len(data['evals'])} сценариев")
+    return 0
+
+
+def command_summarize(
+    set_path: Path, mapping_path: Path, grading_path: Path, runs_path: Path, out: Path
+) -> int:
+    try:
+        set_data = load_json(set_path)
+        mapping = load_json(mapping_path)
+        grading = load_json(grading_path)
+        runs = load_json(runs_path)
+    except InputError as error:
+        print(error, file=sys.stderr)
+        return 1
+    errors = check_set(set_data, None)
+    if not errors:
+        errors = [
+            *check_mapping(set_data, mapping),
+            *check_grading(set_data, grading),
+            *check_runs(set_data, runs, runs_path.parent),
+        ]
+    if errors:
+        for error in errors:
+            print(error, file=sys.stderr)
+        print(f"сводка не записана: ошибок {len(errors)}", file=sys.stderr)
+        return 1
+    inputs = {
+        "set": _file_info(set_path),
+        "mapping": _file_info(mapping_path),
+        "grading": _file_info(grading_path),
+        "runs": _file_info(runs_path),
+    }
+    summary = summarize(set_data, mapping, grading, run_records(runs), inputs)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    for config in summary["by_configuration"]:
+        print(
+            f"{config['model']} {config['variant']}:"
+            f" {config['passed']}/{config['total']} = {config['share'] * 100:.1f}%"
+        )
+    for model, stats in summary["per_model"].items():
+        print(
+            f"{model}: со скиллом − без = {stats['difference_pp']:+.1f} п. п.,"
+            f" McNemar p = {stats['mcnemar']['p_value']:.3f},"
+            f" знаковый тест p = {stats['sign_test']['p_value']:.3f}"
+        )
+    print(f"сводка: {out}")
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Трудный набор: проверка и сводка")
+    sub = parser.add_subparsers(dest="command", required=True)
+    check = sub.add_parser("check-set", help="проверить правила набора")
+    check.add_argument("set", type=Path, help="benchmark-hard-v1.json")
+    check.add_argument("--plugin-dir", type=Path, required=True)
+    summary = sub.add_parser("summarize", help="собрать benchmark.json")
+    for name in ("--set", "--mapping", "--grading", "--runs", "--out"):
+        summary.add_argument(name, type=Path, required=True)
+    arguments = parser.parse_args(argv)
+    if arguments.command == "check-set":
+        return command_check_set(arguments.set, arguments.plugin_dir)
+    return command_summarize(
+        arguments.set,
+        arguments.mapping,
+        arguments.grading,
+        arguments.runs,
+        arguments.out,
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
