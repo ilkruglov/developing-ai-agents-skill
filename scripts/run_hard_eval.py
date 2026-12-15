@@ -11,7 +11,7 @@
   коммита `--skill-commit` (`git archive`; evals и benchmarks туда не входят),
   своя на каждый запуск. К запросу добавляется фраза с её путём. Вариант
   `without` — тот же запрос без фразы.
-- Claude: `claude -p` с флагами изоляции `scripts/measure_triggering.py`
+- Claude: `claude -p` с флагами изоляции `scripts/cli_isolation.py`
   (`--setting-sources "" --strict-mcp-config --no-session-persistence`) и
   тем же чистым окружением. Права одинаковы в обоих вариантах: инструменты
   Bash, Read, Glob, Grep; из команд разрешён python3 (калькулятор infra,
@@ -46,9 +46,9 @@ rate limit, HTTP 429) останавливает весь прогон: нача
 Пример:
 
     python3 scripts/run_hard_eval.py \\
-        --set plugins/developing-ai-agents/evals/benchmark-hard-v1.json \\
-        --skill-commit c593b55 \\
-        --out-dir plugins/developing-ai-agents/benchmarks/v8
+        --set plugins/<плагин>/evals/benchmark-hard-v1.json \\
+        --skill-commit <коммит выпуска> \\
+        --out-dir plugins/<плагин>/benchmarks/<замер>
 """
 
 from __future__ import annotations
@@ -73,8 +73,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
+import cli_isolation as ci
 import hard_eval_summary as hs
-import measure_triggering as mt
 
 ROOT = Path(__file__).resolve().parents[1]
 CLAUDE_MODEL, CODEX_MODEL = hs.MODELS
@@ -100,7 +100,7 @@ CLAUDE_FLAGS = (
     "--output-format",
     "stream-json",
     "--verbose",
-    *mt.ISOLATION_FLAGS,
+    *ci.ISOLATION_FLAGS,
     "--no-session-persistence",
     # В режиме -p запрос разрешения некому подтвердить: всё, что требует
     # разрешения (запись, команды кроме python3, чтение вне рабочих
@@ -140,7 +140,7 @@ class Runner(Protocol):
         env: Mapping[str, str],
         timeout: float,
         input_text: str | None = None,
-    ) -> mt.Completed: ...
+    ) -> ci.Completed: ...
 
 
 def run_process(
@@ -149,8 +149,8 @@ def run_process(
     env: Mapping[str, str],
     timeout: float,
     input_text: str | None = None,
-) -> mt.Completed:
-    """Как mt.run_subprocess, но с необязательным stdin: оценщику он нужен."""
+) -> ci.Completed:
+    """Как ci.run_subprocess, но с необязательным stdin: оценщику он нужен."""
     try:
         result = subprocess.run(
             list(command),
@@ -166,10 +166,10 @@ def run_process(
             check=False,
         )
     except subprocess.TimeoutExpired as expired:
-        return mt.Completed(
-            None, mt._decode(expired.stdout), mt._decode(expired.stderr)
+        return ci.Completed(
+            None, ci._decode(expired.stdout), ci._decode(expired.stderr)
         )
-    return mt.Completed(result.returncode, result.stdout, result.stderr)
+    return ci.Completed(result.returncode, result.stdout, result.stderr)
 
 
 # --- запрос и команды ---------------------------------------------------------
@@ -223,7 +223,7 @@ def codex_env(environ: Mapping[str, str], codex_home: Path) -> dict[str, str]:
     """Чистое окружение Claude-замера без CODEX_* родителя и со своим CODEX_HOME."""
     env = {
         key: value
-        for key, value in mt.isolated_env(environ).items()
+        for key, value in ci.isolated_env(environ).items()
         if not key.startswith("CODEX_")
     }
     env["CODEX_HOME"] = str(codex_home)
@@ -244,14 +244,14 @@ def leak_markers(variant: str, repo: Path) -> tuple[str, ...]:
 
 
 def check_codex_neutral(base: Path) -> None:
-    """Как mt.check_neutral, но для .agents и .codex, которые читает Codex."""
+    """Как ci.check_neutral, но для .agents и .codex, которые читает Codex."""
     home = Path.home()
     current = base.resolve()
     while True:
         for marker in CODEX_CONTEXT_MARKERS:
             candidate = current / marker
             if candidate.exists() and candidate.parent != home:
-                raise mt.NotNeutralError(f"{candidate}: каталог запуска не нейтрален")
+                raise ci.NotNeutralError(f"{candidate}: каталог запуска не нейтрален")
         if current.parent == current:
             return
         current = current.parent
@@ -263,7 +263,7 @@ def check_neutral(base: Path) -> None:
     Путь рабочего каталога модель видит в своём окружении, поэтому имя
     навыка в нём — подсказка, а для проверки утечек — ложная тревога.
     """
-    mt.check_neutral(base)
+    ci.check_neutral(base)
     check_codex_neutral(base)
     check_name_free(base)
 
@@ -272,7 +272,7 @@ def check_name_free(base: Path) -> None:
     path = str(base.resolve())
     named = [name for name in (*SKILL_NAMES, SKILL_COPY) if name in path]
     if named:
-        raise mt.NotNeutralError(f"{path}: путь каталога запуска называет {named}")
+        raise ci.NotNeutralError(f"{path}: путь каталога запуска называет {named}")
 
 
 def _blank(text: str, own_paths: Sequence[str]) -> str:
@@ -324,7 +324,7 @@ def inspect_claude(
     markers: Sequence[str],
     own_paths: Sequence[str] = (),
 ) -> Outcome:
-    events = mt._events(stdout)
+    events = ci._events(stdout)
     init = next(
         (e for e in events if e.get("type") == "system" and e.get("subtype") == "init"),
         None,
@@ -341,13 +341,13 @@ def inspect_claude(
         error, retryable = "timeout", True
     elif returncode != 0:
         error = f"exit code {returncode}"
-        reason = mt._result_reason(result)
+        reason = ci._result_reason(result)
         if reason:
             error += f": {reason}"
     elif result is None:
         error = "нет события result"
     elif result.get("is_error") is not False or result.get("subtype") != "success":
-        error = f"result с ошибкой: {mt._result_reason(result)}"
+        error = f"result с ошибкой: {ci._result_reason(result)}"
     elif not answer.strip():
         error, retryable = "пустой ответ", True
     elif not (model_seen or "").startswith(CLAUDE_MODEL):
@@ -551,7 +551,7 @@ def inspect_codex(
     markers: Sequence[str],
     own_paths: Sequence[str] = (),
 ) -> Outcome:
-    events = mt._events(stdout)
+    events = ci._events(stdout)
     failed = [e for e in events if e.get("type") == "turn.failed"]
     completed = any(e.get("type") == "turn.completed" for e in events)
     messages: list[str] = []
@@ -647,7 +647,7 @@ def read_sessions(codex_home: Path) -> list[tuple[Path, Session]]:
     root = codex_home / "sessions"
     files = sorted(root.rglob("rollout-*.jsonl")) if root.is_dir() else []
     return [
-        (path, mt._events(path.read_text(encoding="utf-8", errors="replace")))
+        (path, ci._events(path.read_text(encoding="utf-8", errors="replace")))
         for path in files
     ]
 
@@ -663,7 +663,7 @@ class SkillCopy:
 
 
 def resolve_commit(repo: Path, commit: str) -> str:
-    return mt._git(repo, "rev-parse", "--verify", f"{commit}^{{commit}}")
+    return ci._git(repo, "rev-parse", "--verify", f"{commit}^{{commit}}")
 
 
 def export_skill(repo: Path, commit: str, name: str, dest: Path) -> SkillCopy:
@@ -680,7 +680,7 @@ def export_skill(repo: Path, commit: str, name: str, dest: Path) -> SkillCopy:
     path = dest / subdir
     if not (path / "SKILL.md").is_file():
         raise ValueError(f"в коммите {full[:12]} нет {subdir}/SKILL.md")
-    tree = mt._git(repo, "rev-parse", f"{full}:{subdir}")
+    tree = ci._git(repo, "rev-parse", f"{full}:{subdir}")
     return SkillCopy(path=path, commit=full, tree=tree)
 
 
@@ -778,7 +778,7 @@ def attempt_once(
         auth_sha: str | None = None
         if job.model == CLAUDE_MODEL:
             command = claude_command(prompt, skill_path)
-            env = mt.isolated_env(context.environ)
+            env = ci.isolated_env(context.environ)
         else:
             codex_home.mkdir()
             shutil.copyfile(context.codex_auth, codex_home / "auth.json")
@@ -942,7 +942,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--repo", type=Path, default=ROOT, help="репозиторий навыка")
     parser.add_argument("--skill-commit", required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--workdir-base", type=Path, default=mt.DEFAULT_WORKDIR_BASE)
+    parser.add_argument("--workdir-base", type=Path, default=ci.DEFAULT_WORKDIR_BASE)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
     parser.add_argument("--only", default=None, help="id задач через запятую")
@@ -987,7 +987,7 @@ def main(
     try:
         neutral_check(arguments.workdir_base)
         commit = resolve_commit(arguments.repo, arguments.skill_commit)
-    except mt.NotNeutralError as error:
+    except ci.NotNeutralError as error:
         print(error, file=sys.stderr)
         return 2
     except subprocess.CalledProcessError as error:
@@ -1034,7 +1034,7 @@ def main(
                 runner,
                 ["claude", "--version"],
                 arguments.workdir_base,
-                mt.isolated_env(environ),
+                ci.isolated_env(environ),
             )
         if CODEX_MODEL in models:
             versions["codex"] = _version(

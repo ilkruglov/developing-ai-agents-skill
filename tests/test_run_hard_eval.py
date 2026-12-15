@@ -20,8 +20,8 @@ TEMP_ROOT = ROOT / ".tmp" / "tests"
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
+import cli_isolation as ci
 import hard_eval_summary as hs
-import measure_triggering as mt
 import run_hard_eval as rh
 from test_hard_eval_summary import SKILL, make_set
 
@@ -659,7 +659,7 @@ class RunProcessTests(unittest.TestCase):
 class NeutralityTests(unittest.TestCase):
     def test_base_path_must_not_name_a_skill(self) -> None:
         for path in ("/var/tmp/designing-ai-infra-runs", "/var/tmp/skill-copy"):
-            with self.subTest(path=path), self.assertRaises(mt.NotNeutralError):
+            with self.subTest(path=path), self.assertRaises(ci.NotNeutralError):
                 rh.check_name_free(Path(path))
 
         rh.check_name_free(Path("/var/tmp/hard-runs"))
@@ -682,7 +682,7 @@ class NeutralityTests(unittest.TestCase):
         base = temp / "work"
         base.mkdir()
 
-        with self.assertRaises(mt.NotNeutralError):
+        with self.assertRaises(ci.NotNeutralError):
             rh.check_codex_neutral(base)
 
 
@@ -754,10 +754,10 @@ class FakeCli:
         env: Mapping[str, str],
         timeout: float,
         input_text: str | None = None,
-    ) -> mt.Completed:
+    ) -> ci.Completed:
         command = list(command)
         if command[1:] == ["--version"]:
-            return mt.Completed(0, f"{command[0]} 9.9.9\n", "")
+            return ci.Completed(0, f"{command[0]} 9.9.9\n", "")
         model = CLAUDE if command[0] == "claude" else CODEX
         prompt = command[2] if model == CLAUDE else command[-1]
         match = re.search(r"Запрос (h\d\d)", prompt)
@@ -796,25 +796,25 @@ class FakeCli:
         return self.codex(behaviour, answer, home)
 
     @staticmethod
-    def claude(behaviour: str, answer: str) -> mt.Completed:
+    def claude(behaviour: str, answer: str) -> ci.Completed:
         if behaviour == "timeout":
-            return mt.Completed(None, stream(claude_init()), "")
+            return ci.Completed(None, stream(claude_init()), "")
         if behaviour == "empty":
-            return mt.Completed(0, stream(claude_init(), claude_result("")), "")
+            return ci.Completed(0, stream(claude_init(), claude_result("")), "")
         if behaviour == "limit":
             result = claude_result(
                 "You've hit your weekly limit · resets Dec 20", error=True
             )
-            return mt.Completed(1, stream(claude_init(), result), "")
+            return ci.Completed(1, stream(claude_init(), result), "")
         if behaviour == "fail":
-            return mt.Completed(1, "", "boom")
+            return ci.Completed(1, "", "boom")
         plugins = [{"name": "duck", "path": "/p"}] if behaviour == "plugin" else []
-        return mt.Completed(0, stream(claude_init(plugins), claude_result(answer)), "")
+        return ci.Completed(0, stream(claude_init(plugins), claude_result(answer)), "")
 
     @staticmethod
-    def codex(behaviour: str, answer: str, home: Path) -> mt.Completed:
+    def codex(behaviour: str, answer: str, home: Path) -> ci.Completed:
         if behaviour == "fail":
-            return mt.Completed(1, "", "boom")
+            return ci.Completed(1, "", "boom")
         if behaviour != "no-session":
             block = PLUGIN_SKILLS_BLOCK if behaviour == "plugin" else SKILLS_BLOCK
             session = codex_session(
@@ -826,13 +826,13 @@ class FakeCli:
                 stream(*session), encoding="utf-8"
             )
         if behaviour == "timeout":
-            return mt.Completed(None, "", "")
+            return ci.Completed(None, "", "")
         if behaviour == "empty":
-            return mt.Completed(0, codex_stdout(""), "")
+            return ci.Completed(0, codex_stdout(""), "")
         if behaviour == "limit":
             failed = {"type": "turn.failed", "error": {"message": "rate limit reached"}}
-            return mt.Completed(1, stream(failed), "")
-        return mt.Completed(0, codex_stdout(answer), "")
+            return ci.Completed(1, stream(failed), "")
+        return ci.Completed(0, codex_stdout(answer), "")
 
 
 def no_check(base: Path) -> None:

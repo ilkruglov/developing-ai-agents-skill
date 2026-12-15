@@ -23,15 +23,15 @@
 Примеры:
 
     python3 scripts/hard_eval_summary.py check-set \\
-        plugins/developing-ai-agents/evals/benchmark-hard-v1.json \\
-        --plugin-dir plugins/developing-ai-agents
+        plugins/<плагин>/evals/benchmark-hard-v1.json \\
+        --plugin-dir plugins/<плагин>
 
     python3 scripts/hard_eval_summary.py summarize \\
-        --set plugins/developing-ai-agents/evals/benchmark-hard-v1.json \\
-        --mapping plugins/developing-ai-agents/benchmarks/v8/mapping.json \\
-        --grading plugins/developing-ai-agents/benchmarks/v8/grading-raw.json \\
-        --runs plugins/developing-ai-agents/benchmarks/v8/runs.json \\
-        --out plugins/developing-ai-agents/benchmarks/v8/benchmark.json
+        --set plugins/<плагин>/evals/benchmark-hard-v1.json \\
+        --mapping plugins/<плагин>/benchmarks/<замер>/mapping.json \\
+        --grading plugins/<плагин>/benchmarks/<замер>/grading-raw.json \\
+        --runs plugins/<плагин>/benchmarks/<замер>/runs.json \\
+        --out plugins/<плагин>/benchmarks/<замер>/benchmark.json
 """
 
 from __future__ import annotations

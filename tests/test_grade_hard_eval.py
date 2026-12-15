@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
+import cli_isolation as ci
 import grade_hard_eval as gh
 import hard_eval_summary as hs
-import measure_triggering as mt
 import run_hard_eval as rh
 from test_hard_eval_summary import make_set, make_task
 from test_run_hard_eval import (
@@ -58,10 +58,10 @@ class FakeGrader:
         env: Mapping[str, str],
         timeout: float,
         input_text: str | None = None,
-    ) -> mt.Completed:
+    ) -> ci.Completed:
         command = list(command)
         if command[1:] == ["--version"]:
-            return mt.Completed(0, "claude 9.9.9\n", "")
+            return ci.Completed(0, "claude 9.9.9\n", "")
         assert input_text is not None
         match = re.search(r"Запрос (h\d\d)", input_text)
         assert match, input_text[:200]
@@ -83,15 +83,15 @@ class FakeGrader:
             result = claude_result(
                 "You've hit your weekly limit · resets Dec 20", error=True
             )
-            return mt.Completed(1, stream(claude_init(), result), "")
+            return ci.Completed(1, stream(claude_init(), result), "")
         if behaviour == "timeout":
-            return mt.Completed(None, stream(claude_init()), "")
+            return ci.Completed(None, stream(claude_init()), "")
         init = (
             claude_init(skills=["designing-ai-infra"])
             if behaviour == "leak"
             else claude_init()
         )
-        return mt.Completed(0, stream(init, claude_result(text)), "")
+        return ci.Completed(0, stream(init, claude_result(text)), "")
 
 
 class MappingTests(unittest.TestCase):

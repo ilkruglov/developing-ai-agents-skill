@@ -10,7 +10,7 @@ sha256 от id задачи и записывается в `mapping.json`. Оц�
 `scripts/hard_eval_summary.py` по допуску.
 
 Оценщик — `claude -p --model claude-opus-5-5` с чистым окружением и флагами
-изоляции `scripts/measure_triggering.py`, без инструментов (`--tools ""`);
+изоляции `scripts/cli_isolation.py`, без инструментов (`--tools ""`);
 запрос идёт через stdin, потому что четыре ответа могут не поместиться в
 один аргумент командной строки. Его ответ разбирается в формат
 `grading-raw.json` (`.tmp/plans/hard-evals/schema.md`) и проверяется той же
@@ -25,8 +25,8 @@ sha256 от id задачи и записывается в `mapping.json`. Оц�
 Пример:
 
     python3 scripts/grade_hard_eval.py \\
-        --set plugins/developing-ai-agents/evals/benchmark-hard-v1.json \\
-        --runs plugins/developing-ai-agents/benchmarks/v8/runs.json
+        --set plugins/<плагин>/evals/benchmark-hard-v1.json \\
+        --runs plugins/<плагин>/benchmarks/<замер>/runs.json
 """
 
 from __future__ import annotations
@@ -47,8 +47,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import cli_isolation as ci
 import hard_eval_summary as hs
-import measure_triggering as mt
 import run_hard_eval as rh
 
 GRADER_MODEL = rh.CLAUDE_MODEL
@@ -271,7 +271,7 @@ def grade_once(
             completed = context.runner(
                 grader_command(),
                 workdir,
-                mt.isolated_env(context.environ),
+                ci.isolated_env(context.environ),
                 context.timeout,
                 prompt,
             )
@@ -354,7 +354,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--out-dir", type=Path, default=None, help="по умолчанию — каталог --runs"
     )
-    parser.add_argument("--workdir-base", type=Path, default=mt.DEFAULT_WORKDIR_BASE)
+    parser.add_argument("--workdir-base", type=Path, default=ci.DEFAULT_WORKDIR_BASE)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--timeout", type=float, default=GRADER_TIMEOUT)
     parser.add_argument("--only", default=None, help="оценить заново: id через запятую")
@@ -392,7 +392,7 @@ def main(
             return 2
     try:
         neutral_check(arguments.workdir_base)
-    except mt.NotNeutralError as error:
+    except ci.NotNeutralError as error:
         print(error, file=sys.stderr)
         return 2
 
