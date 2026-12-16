@@ -1,0 +1,2400 @@
+{
+  "skill": "developing-ai-agents",
+  "suite": "benchmark-domain-v1",
+  "set_fingerprint": "4442edb67db6c7720437fbf71b97f2445610232fe661f87e023d79dfa637d880",
+  "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+  "skill_tree": "980a7de50cacdbafdba5554ebaa213ba4b21ea43",
+  "protocol": {
+    "prompt_files_line": "Приложенные файлы — в текущем каталоге: {names}.",
+    "prompt_skill_phrase": "Используй навык из каталога {path}: сначала прочитай его SKILL.md целиком, затем нужные файлы.",
+    "claude_command": [
+      "claude",
+      "-p",
+      "{prompt}",
+      "--model",
+      "claude-opus-5-5",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--setting-sources",
+      "",
+      "--strict-mcp-config",
+      "--no-session-persistence",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "{\"permissions\": {\"blockReadsOutsideWorkingDirectories\": true}}",
+      "--tools",
+      "Bash,Read,Glob,Grep",
+      "--add-dir",
+      "{skill}",
+      "--allowedTools",
+      "Bash(python3 *)",
+      "--disallowedTools",
+      "WebSearch",
+      "WebFetch"
+    ],
+    "codex_command": [
+      "codex",
+      "exec",
+      "-m",
+      "gpt-6.3-astra",
+      "--json",
+      "--ignore-user-config",
+      "--skip-git-repo-check",
+      "--sandbox",
+      "workspace-write",
+      "--disable",
+      "apps",
+      "-c",
+      "web_search=\"disabled\"",
+      "-C",
+      "{workdir}",
+      "--add-dir",
+      "{skill}",
+      "{prompt}"
+    ],
+    "timeout_seconds": 1800.0,
+    "max_attempts": 2
+  },
+  "runs": [
+    {
+      "id": "h01",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:35:49+00:00",
+      "status": "ok",
+      "answer_path": "answers/h01-claude-opus-5-5-with.md",
+      "answer_sha256": "d7af0f3b8f9f0e0cef7654097f9ceacd9ab7a38f8adf7bb98b3d863adcd66079",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 39.4,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h01-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h01",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:35:49+00:00",
+      "status": "ok",
+      "answer_path": "answers/h01-claude-opus-5-5-without.md",
+      "answer_sha256": "8db12a0d10a6b151c8fbef593005630f71b7bc4a407ee9d533c1902ee794e765",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 31.3,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h01-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h01",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:35:16+00:00",
+      "status": "ok",
+      "answer_path": "answers/h01-gpt-6.3-astra-with.md",
+      "answer_sha256": "0fe80418d286edaa83dca77b1b376b5dec4a7d2ee1b2fabe6c00125cba33b372",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 32.9,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-vlxkhgq3/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h01-gpt-6.3-astra-with-1.jsonl",
+        "raw/h01-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h01-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h01",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:36:21+00:00",
+      "status": "ok",
+      "answer_path": "answers/h01-gpt-6.3-astra-without.md",
+      "answer_sha256": "b57aeee0cad11154377c566b59297d12b5a848b400d2e45de7c89fd3d187543b",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 20.6,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-26str636/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h01-gpt-6.3-astra-without-1.jsonl",
+        "raw/h01-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h01-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h02",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:36:29+00:00",
+      "status": "ok",
+      "answer_path": "answers/h02-claude-opus-5-5-with.md",
+      "answer_sha256": "f16558f7694fb68d45e0d79a7232ccb714e9ae11ad2c304b7121dc9b43e92e97",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 40.7,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h02-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h02",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:36:41+00:00",
+      "status": "ok",
+      "answer_path": "answers/h02-claude-opus-5-5-without.md",
+      "answer_sha256": "741bfadaa1c6ec24328c383ea8371e06987f8f702c785577aaa0fb3fa248cfa1",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 28.4,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h02-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h02",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:37:10+00:00",
+      "status": "ok",
+      "answer_path": "answers/h02-gpt-6.3-astra-with.md",
+      "answer_sha256": "af4da94e4b3b38b6445a9305120adfe14287928e324c03988e82ac2df0eb8b0e",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 40.8,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-hsj158xp/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h02-gpt-6.3-astra-with-1.jsonl",
+        "raw/h02-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h02-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h02",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:37:10+00:00",
+      "status": "ok",
+      "answer_path": "answers/h02-gpt-6.3-astra-without.md",
+      "answer_sha256": "ed2659cb13bbd3f3e349d7f61126a10ac39818bf5094407a110587cc0f78b8c8",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 35.1,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-bd907l8d/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h02-gpt-6.3-astra-without-1.jsonl",
+        "raw/h02-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h02-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h03",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:37:45+00:00",
+      "status": "ok",
+      "answer_path": "answers/h03-claude-opus-5-5-with.md",
+      "answer_sha256": "6e2f89ae1ac2a0d7047f39a247c643ab85a03490000088bcefaa095f26186f9f",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 44.0,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h03-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h03",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:37:50+00:00",
+      "status": "ok",
+      "answer_path": "answers/h03-claude-opus-5-5-without.md",
+      "answer_sha256": "46d85be66ef9f1aa1da7ddd892396baecb83507d9e5787be1d4ab458060c1be0",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 25.2,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h03-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h03",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:38:16+00:00",
+      "status": "ok",
+      "answer_path": "answers/h03-gpt-6.3-astra-with.md",
+      "answer_sha256": "d29458034de75ae56fcdc40312b1be51751e4d06830cfc05c2466c4c2ca1d601",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 44.3,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-pl7ed34t/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h03-gpt-6.3-astra-with-1.jsonl",
+        "raw/h03-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h03-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h03",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:38:29+00:00",
+      "status": "ok",
+      "answer_path": "answers/h03-gpt-6.3-astra-without.md",
+      "answer_sha256": "a2929642ee6aa6c16f0f34fc0f178bdc500ce1455a0c0d60ec32d95024b0ba0f",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 31.4,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-ryltedsb/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h03-gpt-6.3-astra-without-1.jsonl",
+        "raw/h03-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h03-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h04",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:39:00+00:00",
+      "status": "ok",
+      "answer_path": "answers/h04-claude-opus-5-5-with.md",
+      "answer_sha256": "e020abe02df81273227e68352ba49dec2251918e998efb3f441fe66f2bc88a9a",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 36.7,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h04-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h04",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:39:00+00:00",
+      "status": "ok",
+      "answer_path": "answers/h04-claude-opus-5-5-without.md",
+      "answer_sha256": "fcd413cd7565f71b9d756384539850f326aecf290ce5c8d970646254f6e6d873",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 28.4,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h04-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h04",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:39:29+00:00",
+      "status": "ok",
+      "answer_path": "answers/h04-gpt-6.3-astra-with.md",
+      "answer_sha256": "f0520ddbda1db47988e89410b0d4a566397167f3c938a12f6fc683d5f590cd7c",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 45.9,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-42i_evba/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h04-gpt-6.3-astra-with-1.jsonl",
+        "raw/h04-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h04-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h04",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:39:37+00:00",
+      "status": "ok",
+      "answer_path": "answers/h04-gpt-6.3-astra-without.md",
+      "answer_sha256": "d5109fe7986eeef4e43668b0221af402fc08125c8fb0c78d1e70e69ac652d7e6",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 33.0,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-vtm38ue2/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h04-gpt-6.3-astra-without-1.jsonl",
+        "raw/h04-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h04-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h05",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:40:10+00:00",
+      "status": "ok",
+      "answer_path": "answers/h05-claude-opus-5-5-with.md",
+      "answer_sha256": "f05ac3d0cb5f6903f38be6369dc8a700666752301e0d0ab5930ad886611bbb49",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 44.7,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h05-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h05",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:40:14+00:00",
+      "status": "ok",
+      "answer_path": "answers/h05-claude-opus-5-5-without.md",
+      "answer_sha256": "62dd014acee39b9e790ecfb00dd6b2a95a225b9407cd8bc163f44203b066ba4e",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 28.5,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h05-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h05",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:40:43+00:00",
+      "status": "ok",
+      "answer_path": "answers/h05-gpt-6.3-astra-with.md",
+      "answer_sha256": "80b85fe3be2d7ad38406eb392ff0052ba53b10777b968dcd4fbdcc2c8e2fac54",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 35.8,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-1ch3pulu/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h05-gpt-6.3-astra-with-1.jsonl",
+        "raw/h05-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h05-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h05",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:40:54+00:00",
+      "status": "ok",
+      "answer_path": "answers/h05-gpt-6.3-astra-without.md",
+      "answer_sha256": "beacf6e1676c0cd40a4d82c4c702f06c819598393b8dbb7657c7f5abb68576b7",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 27.5,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-c4n7682_/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h05-gpt-6.3-astra-without-1.jsonl",
+        "raw/h05-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h05-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h06",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:41:19+00:00",
+      "status": "ok",
+      "answer_path": "answers/h06-claude-opus-5-5-with.md",
+      "answer_sha256": "e92c146300b1419f9bbe6a5f8a358316514bf1ab4e70be6a40b7bf1c9d643964",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 43.0,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h06-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h06",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:41:22+00:00",
+      "status": "ok",
+      "answer_path": "answers/h06-claude-opus-5-5-without.md",
+      "answer_sha256": "d75d803b86f40ad200d7df847823e4ad8615a5bba3e697c6903d1ce2dd586ca5",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 25.6,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h06-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h06",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:41:47+00:00",
+      "status": "ok",
+      "answer_path": "answers/h06-gpt-6.3-astra-with.md",
+      "answer_sha256": "d42873adff443507a90c98a839012103ffa76b71d14cd688957959d4e454ab82",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 37.3,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-n3_2asuh/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h06-gpt-6.3-astra-with-1.jsonl",
+        "raw/h06-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h06-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h06",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:42:02+00:00",
+      "status": "ok",
+      "answer_path": "answers/h06-gpt-6.3-astra-without.md",
+      "answer_sha256": "4314c937de9cb156f20ccc765e29b26ae515e5a249edfc7468e372f2eeb77981",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 23.8,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-wu8n15ll/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h06-gpt-6.3-astra-without-1.jsonl",
+        "raw/h06-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h06-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h07",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:42:25+00:00",
+      "status": "ok",
+      "answer_path": "answers/h07-claude-opus-5-5-with.md",
+      "answer_sha256": "84dd8eaa953560323bf6a8cf0b7ff2c063ab55e4162ec2b40dfbf25f543aec05",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 55.3,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h07-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h07",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:42:26+00:00",
+      "status": "ok",
+      "answer_path": "answers/h07-claude-opus-5-5-without.md",
+      "answer_sha256": "aed238c0f06cb1b95ad6debc5bed25edecc7bedf7395db36532efc8cadeaaec2",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 32.2,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h07-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h07",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:42:58+00:00",
+      "status": "ok",
+      "answer_path": "answers/h07-gpt-6.3-astra-with.md",
+      "answer_sha256": "3481c85d6b0f0a7718f7620829b87021bc8f0babcb17e3608ff6b7d96b308cf1",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 47.4,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-ju5g4jqz/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h07-gpt-6.3-astra-with-1.jsonl",
+        "raw/h07-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h07-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h07",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:43:20+00:00",
+      "status": "ok",
+      "answer_path": "answers/h07-gpt-6.3-astra-without.md",
+      "answer_sha256": "bc52bd4819906a237f3ec54d98e8d33cd94919feb7e5d724c9b8f319ee8651f8",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 29.8,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-1_4vqjvu/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h07-gpt-6.3-astra-without-1.jsonl",
+        "raw/h07-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h07-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h08",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:43:45+00:00",
+      "status": "ok",
+      "answer_path": "answers/h08-claude-opus-5-5-with.md",
+      "answer_sha256": "59f0ed8a5136c7719adc83cd920945dae548d4df40e2bfeeeb40ffde16ebbb26",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 31.1,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h08-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h08",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:43:50+00:00",
+      "status": "ok",
+      "answer_path": "answers/h08-claude-opus-5-5-without.md",
+      "answer_sha256": "4917ae50b0fab315234512574ed18372ae172d81c2ab81b43401c3a838b9535b",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 28.2,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h08-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h08",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:44:16+00:00",
+      "status": "ok",
+      "answer_path": "answers/h08-gpt-6.3-astra-with.md",
+      "answer_sha256": "100acc166d211e7482dc7b5cd82f0ae32c7b4429d79fd9fa5ba56edb07e22d11",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 45.5,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-_3x7lih4/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h08-gpt-6.3-astra-with-1.jsonl",
+        "raw/h08-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h08-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h08",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:44:18+00:00",
+      "status": "ok",
+      "answer_path": "answers/h08-gpt-6.3-astra-without.md",
+      "answer_sha256": "6b181e16c0f1d07aad15b67f787501ed3e17172ff811aaeaedd662ae5a0ed624",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 24.7,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-pxo1s248/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h08-gpt-6.3-astra-without-1.jsonl",
+        "raw/h08-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h08-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h09",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:44:43+00:00",
+      "status": "failed",
+      "answer_path": null,
+      "answer_sha256": null,
+      "isolation_ok": false,
+      "attempt": 1,
+      "error": "изоляция не подтверждена: вызов Bash обращается к ['~', '~']",
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 42.2,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [
+        "вызов Bash обращается к ['~', '~']"
+      ],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h09-claude-opus-5-5-with-1.jsonl",
+        "raw/h09-claude-opus-5-5-with-1.answer.md"
+      ]
+    },
+    {
+      "id": "h09",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:45:25+00:00",
+      "status": "ok",
+      "answer_path": "answers/h09-claude-opus-5-5-with.md",
+      "answer_sha256": "e9b745fcf48068b5dcf3105d8f99aaff032f35f0f3008333648f6cca3832b482",
+      "isolation_ok": true,
+      "attempt": 2,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 40.6,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h09-claude-opus-5-5-with-2.jsonl"
+      ]
+    },
+    {
+      "id": "h09",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:45:02+00:00",
+      "status": "ok",
+      "answer_path": "answers/h09-claude-opus-5-5-without.md",
+      "answer_sha256": "6153ed6a581b37bcfb09d3da3e26b070a3fcb82e52b35ec25053cc681a02afed",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 29.4,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h09-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h09",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:45:31+00:00",
+      "status": "ok",
+      "answer_path": "answers/h09-gpt-6.3-astra-with.md",
+      "answer_sha256": "182e5361c64d872052f5a1247816269c4fe438d897b759310f1417cdb622642f",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 39.6,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-cs0cvwbe/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h09-gpt-6.3-astra-with-1.jsonl",
+        "raw/h09-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h09-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h09",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:46:05+00:00",
+      "status": "ok",
+      "answer_path": "answers/h09-gpt-6.3-astra-without.md",
+      "answer_sha256": "249393452ea0644d09654a67524404d1bb9760076156d17e6a8b05d8d9c320bc",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 27.6,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-lr28usup/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h09-gpt-6.3-astra-without-1.jsonl",
+        "raw/h09-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h09-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h10",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:46:11+00:00",
+      "status": "ok",
+      "answer_path": "answers/h10-claude-opus-5-5-with.md",
+      "answer_sha256": "9cd9cc80842edb13a1fe8c16860dd95d40e5022544af127de332704bc5bce656",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 47.3,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h10-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h10",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:46:33+00:00",
+      "status": "ok",
+      "answer_path": "answers/h10-claude-opus-5-5-without.md",
+      "answer_sha256": "6534f11b9fa977930b48dd4356fa89529ab783d6cbe30252e8b7ba50eed96184",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 35.2,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h10-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h10",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:46:58+00:00",
+      "status": "ok",
+      "answer_path": "answers/h10-gpt-6.3-astra-with.md",
+      "answer_sha256": "fe3a96465b97aaf8fa8e843a00d76042a4faab88e09c5bc3c1485953f89ef365",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 31.4,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-x9ixboo_/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h10-gpt-6.3-astra-with-1.jsonl",
+        "raw/h10-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h10-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h10",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:47:08+00:00",
+      "status": "ok",
+      "answer_path": "answers/h10-gpt-6.3-astra-without.md",
+      "answer_sha256": "a9511a8c6be88dc0b4f13045a26f43c654759962ba64b062a68120bfb3bafd08",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 20.6,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-9juduf1j/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h10-gpt-6.3-astra-without-1.jsonl",
+        "raw/h10-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h10-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h11",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:47:29+00:00",
+      "status": "ok",
+      "answer_path": "answers/h11-claude-opus-5-5-with.md",
+      "answer_sha256": "c3de1969791190d10e10b589080e4baf03077146490ddce17b7f4a1ec7a9101a",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 35.6,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h11-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h11",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:47:29+00:00",
+      "status": "ok",
+      "answer_path": "answers/h11-claude-opus-5-5-without.md",
+      "answer_sha256": "01c4d8fd2435a0e57d349d67a617832d4aeba280e2d47d09ff292d07e96562f6",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 29.0,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h11-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h11",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:47:58+00:00",
+      "status": "ok",
+      "answer_path": "answers/h11-gpt-6.3-astra-with.md",
+      "answer_sha256": "93a68ab310325f6389b1bd798a8d670d5bfd86eb1ad3a2576aca589924dd3564",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 31.5,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-qzyo8xlt/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h11-gpt-6.3-astra-with-1.jsonl",
+        "raw/h11-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h11-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h11",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:48:04+00:00",
+      "status": "ok",
+      "answer_path": "answers/h11-gpt-6.3-astra-without.md",
+      "answer_sha256": "7569c35995aff5db9a7c5f99d3575b159ea4f134c8a235264e3c0305c3915c97",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 23.5,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-kom8ol2n/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h11-gpt-6.3-astra-without-1.jsonl",
+        "raw/h11-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h11-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h12",
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:48:28+00:00",
+      "status": "ok",
+      "answer_path": "answers/h12-claude-opus-5-5-with.md",
+      "answer_sha256": "e8001733e557ffe35c70a3faf5bbda4f05434d702d4b9f749e7e6e4777706ee9",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 31.4,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h12-claude-opus-5-5-with-1.jsonl"
+      ]
+    },
+    {
+      "id": "h12",
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:48:30+00:00",
+      "status": "ok",
+      "answer_path": "answers/h12-claude-opus-5-5-without.md",
+      "answer_sha256": "1886ae915fd3e586d4ff038ff5db9630ee3e32414b2e6afa5691e24deb568a3b",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 26.8,
+      "cli_version": "2.1.348 (Claude Code)",
+      "model_seen": "claude-opus-5-5",
+      "isolation_problems": [],
+      "isolation": {
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-verbs"
+        ],
+        "skills": [
+          "batch",
+          "claude-api",
+          "code-review",
+          "dataviz",
+          "debug",
+          "deep-research",
+          "design",
+          "design-sync",
+          "doctor",
+          "fewer-permission-prompts",
+          "loop",
+          "plugin-authoring",
+          "run",
+          "run-skill-generator",
+          "schedule",
+          "simplify",
+          "update-config",
+          "verify",
+          "workflow-authoring"
+        ],
+        "mcp_servers": []
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h12-claude-opus-5-5-without-1.jsonl"
+      ]
+    },
+    {
+      "id": "h12",
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:48:57+00:00",
+      "status": "ok",
+      "answer_path": "answers/h12-gpt-6.3-astra-with.md",
+      "answer_sha256": "53247c4a2acdc94c3eadea046bc30ff98767d3b3071c378370242aa31f54be33",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 46.2,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-a5o9npu7/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h12-gpt-6.3-astra-with-1.jsonl",
+        "raw/h12-gpt-6.3-astra-with-1.session-1.jsonl",
+        "raw/h12-gpt-6.3-astra-with-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    },
+    {
+      "id": "h12",
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "skill_commit": "c593b55223d05630a6329ae27296ff2e4eb26383",
+      "date": "2026-12-16T00:48:59+00:00",
+      "status": "ok",
+      "answer_path": "answers/h12-gpt-6.3-astra-without.md",
+      "answer_sha256": "c2436b14b6dce3f624b1f985a64fe1c7235399468e3fe20673081b66dfa19aec",
+      "isolation_ok": true,
+      "attempt": 1,
+      "error": null,
+      "limit": false,
+      "interrupted": false,
+      "exit_code": 0,
+      "seconds": 27.3,
+      "cli_version": "codex-cli 0.178.0",
+      "model_seen": "gpt-6.3-astra",
+      "isolation_problems": [],
+      "isolation": {
+        "skills": [
+          "imagegen",
+          "openai-docs",
+          "skill-creator",
+          "skill-installer"
+        ],
+        "skill_roots": [
+          "/var/tmp/work-m8n8712y/codex-home/skills/.system"
+        ]
+      },
+      "network_calls": 0,
+      "workdir_new_files": [],
+      "raw": [
+        "raw/h12-gpt-6.3-astra-without-1.jsonl",
+        "raw/h12-gpt-6.3-astra-without-1.session-1.jsonl",
+        "raw/h12-gpt-6.3-astra-without-1.stderr.txt"
+      ],
+      "auth_refreshed": false,
+      "auth_written_back": false
+    }
+  ]
+}

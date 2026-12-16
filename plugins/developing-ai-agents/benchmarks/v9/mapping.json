@@ -1,0 +1,218 @@
+{
+  "h01": {
+    "A": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    },
+    "B": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    },
+    "C": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    },
+    "D": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    }
+  },
+  "h02": {
+    "A": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    },
+    "B": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    },
+    "C": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    },
+    "D": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    }
+  },
+  "h03": {
+    "A": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    },
+    "B": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    },
+    "C": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    },
+    "D": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    }
+  },
+  "h04": {
+    "A": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    },
+    "B": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    },
+    "C": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    },
+    "D": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    }
+  },
+  "h05": {
+    "A": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    },
+    "B": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    },
+    "C": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    },
+    "D": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    }
+  },
+  "h06": {
+    "A": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    },
+    "B": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    },
+    "C": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    },
+    "D": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    }
+  },
+  "h07": {
+    "A": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    },
+    "B": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    },
+    "C": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    },
+    "D": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    }
+  },
+  "h08": {
+    "A": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    },
+    "B": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    },
+    "C": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    },
+    "D": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    }
+  },
+  "h09": {
+    "A": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    },
+    "B": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    },
+    "C": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    },
+    "D": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    }
+  },
+  "h10": {
+    "A": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    },
+    "B": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    },
+    "C": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    },
+    "D": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    }
+  },
+  "h11": {
+    "A": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    },
+    "B": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    },
+    "C": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    },
+    "D": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    }
+  },
+  "h12": {
+    "A": {
+      "model": "claude-opus-5-5",
+      "variant": "with"
+    },
+    "B": {
+      "model": "claude-opus-5-5",
+      "variant": "without"
+    },
+    "C": {
+      "model": "gpt-6.3-astra",
+      "variant": "without"
+    },
+    "D": {
+      "model": "gpt-6.3-astra",
+      "variant": "with"
+    }
+  }
+}
