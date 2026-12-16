@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import cli_isolation as ci
 import hard_eval_summary as hs
 import run_hard_eval as rh
-from test_hard_eval_summary import SKILL, make_set
+from test_hard_eval_summary import SKILL, make_domain_set, make_set
 
 CLAUDE, CODEX = hs.MODELS
 COMMITTED_SKILL = "---\nname: developing-ai-agents\n---\n\nСнимок из коммита.\n"
@@ -713,6 +713,34 @@ class ClaudeInspectionTests(unittest.TestCase):
 
                 self.assertFalse(outcome.isolation_ok)
 
+    def test_own_tool_results_of_claude_code_are_not_outside(self) -> None:
+        # Длинный вывод команды Claude Code кладёт в ~/.claude/projects/<папка
+        # запуска>/…/tool-results/ и модель дочитывает его: это её же сессия.
+        run_root = Path("/var/tmp/work-ab_12cd")
+        own = rh.run_own_paths(run_root, run_root / "work", {"HOME": "/home/u"})
+        mine = (
+            "/home/u/.claude/projects/-var-tmp-work-ab-12cd-work/s1/tool-results/b1.txt"
+        )
+        other = "/home/u/.claude/projects/-home-u-project/s2/notes.md"
+        markers = (*MARKERS_WITH, "/home/u")
+
+        def outcome(path: str) -> rh.Outcome:
+            return rh.inspect_claude(
+                0,
+                stream(
+                    claude_init(),
+                    tool_use("Read", file_path=path),
+                    claude_result(LONG_ANSWER),
+                ),
+                "",
+                "with",
+                markers,
+                own,
+            )
+
+        self.assertTrue(outcome(mine).isolation_ok, outcome(mine).problems)
+        self.assertFalse(outcome(other).isolation_ok)
+
     def test_tilde_paths_of_the_task_data_are_not_outside(self) -> None:
         # Фикстуры h11 полны путей ~/.agent/skills/…; ~/ сам по себе не метка, и
         # cat ~/что-то-ещё проверка не видит — принятое ограничение.
@@ -1300,7 +1328,7 @@ def git(repo: Path, *arguments: str) -> str:
     ).stdout.strip()
 
 
-def make_repo(root: Path) -> tuple[Path, Path]:
+def make_repo(root: Path, data: dict[str, Any] | None = None) -> tuple[Path, Path]:
     """Репозиторий с плагином, набором и скиллом; рабочее дерево отличается от коммита."""
     repo = root / "repo"
     plugin = repo / "plugins" / SKILL
@@ -1313,11 +1341,11 @@ def make_repo(root: Path) -> tuple[Path, Path]:
     (plugin / "evals" / "fixtures").mkdir(parents=True)
     (plugin / "benchmarks" / "v1").mkdir(parents=True)
     (plugin / "benchmarks" / "v1" / "benchmark.json").write_text("{}", encoding="utf-8")
-    data = make_set()
+    data = data or make_set()
     for task in data["evals"]:
         for path in task["files"]:
             (plugin / path).write_text(f"данные {task['id']}\n", encoding="utf-8")
-    set_path = plugin / "evals" / "benchmark-hard-v1.json"
+    set_path = plugin / "evals" / f"{data['suite']}.json"
     set_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     git(root, "init", "-q", str(repo))
     git(repo, "add", ".")
@@ -2143,6 +2171,17 @@ class RunTests(unittest.TestCase):
 
         self.assertEqual(2, code)
         self.assertIn("другой версии набора", errors)
+
+    def test_domain_set_runs_with_attachments_without_the_prefix(self) -> None:
+        self.repo, self.set_path = make_repo(self.temp / "domain", make_domain_set())
+        fake = FakeCli(self.out)
+
+        code, errors = self.main(fake, "--only", "h01")
+
+        self.assertEqual(0, code, errors)
+        self.assertEqual(4, len(fake.calls))
+        for call in fake.calls:
+            self.assertEqual(["data.txt"], call.files)
 
     def test_attachments_are_named_without_the_hard_prefix(self) -> None:
         fake = FakeCli(self.out)

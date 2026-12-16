@@ -91,6 +91,26 @@ def make_set(count: int = 12) -> dict[str, Any]:
     }
 
 
+DOMAINS = ("evals", "memory", "tools", "safety", "voice", "multi-agent")
+
+
+def make_domain_set(count: int = 24) -> dict[str, Any]:
+    """Доменный набор: domains наверху, domain вместо trap, приложения domain-hNN-."""
+    tasks = []
+    for index, task_id in enumerate(task_ids(count)):
+        task = make_task(task_id, index)
+        del task["trap"]
+        task["domain"] = DOMAINS[index % len(DOMAINS)]
+        task["files"] = [f"evals/fixtures/domain-{task_id}-data.txt"]
+        tasks.append(task)
+    return {
+        "skill_name": SKILL,
+        "suite": "benchmark-domain-draft",
+        "domains": [{"id": d, "name": f"Домен {d}"} for d in DOMAINS],
+        "evals": tasks,
+    }
+
+
 def make_plugin(root: Path, data: dict[str, Any]) -> Path:
     plugin = root / "plugin"
     fixtures = plugin / "evals" / "fixtures"
@@ -173,9 +193,14 @@ class Inputs:
     grading при записи, если тест не задал свой.
     """
 
-    def __init__(self, root: Path, outcome: Outcome = all_pass) -> None:
+    def __init__(
+        self,
+        root: Path,
+        outcome: Outcome = all_pass,
+        set_data: dict[str, Any] | None = None,
+    ) -> None:
         self.root = root
-        self.set_data = make_set()
+        self.set_data = set_data or make_set()
         ids = [task["id"] for task in self.set_data["evals"]]
         self.mapping = hs.build_mapping(self.set_data)
         self.grading = make_grading(self.mapping, outcome)
@@ -276,8 +301,92 @@ class CheckSetTests(TempCase):
     def test_suite_must_be_hard_v1(self) -> None:
         self.assert_rule(lambda d: d.update(suite="benchmark-v4"), "suite")
 
-    def test_exactly_twelve_tasks(self) -> None:
-        self.assert_rule(lambda d: d["evals"].pop(), "12")
+    def test_task_count_is_a_multiple_of_four_from_4_to_24(self) -> None:
+        for count, valid in (
+            (3, False),
+            (4, True),
+            (11, False),
+            (24, True),
+            (28, False),
+        ):
+            with self.subTest(count=count):
+                data = make_set(count)
+                plugin = make_plugin(Path(tempfile.mkdtemp(dir=self.temp)), data)
+
+                errors = hs.check_set(data, plugin)
+
+                if valid:
+                    self.assertEqual([], errors)
+                else:
+                    self.assertTrue(any("кратно 4" in e for e in errors), errors)
+
+    def test_ids_go_in_order(self) -> None:
+        def mutate(data: dict[str, Any]) -> None:
+            first, second = data["evals"][0], data["evals"][1]
+            first["id"], second["id"] = second["id"], first["id"]
+
+        self.assert_rule(mutate, "нужен h01")
+
+    def test_domain_set_is_valid(self) -> None:
+        for count in (24, 12):
+            with self.subTest(count=count):
+                data = make_domain_set(count)
+                plugin = make_plugin(Path(tempfile.mkdtemp(dir=self.temp)), data)
+
+                self.assertEqual([], hs.check_set(data, plugin))
+
+    def test_attachment_prefix_comes_from_the_suite(self) -> None:
+        hard_in_domain = make_domain_set()
+        hard_in_domain["evals"][0]["files"] = ["evals/fixtures/hard-h01-data.txt"]
+        domain_in_hard = make_set()
+        domain_in_hard["evals"][0]["files"] = ["evals/fixtures/domain-h01-data.txt"]
+        for name, data, expected in (
+            ("hard in domain", hard_in_domain, "evals/fixtures/domain-hNN-"),
+            ("domain in hard", domain_in_hard, "evals/fixtures/hard-hNN-"),
+        ):
+            with self.subTest(case=name):
+                errors = hs.check_set(
+                    data, make_plugin(Path(tempfile.mkdtemp(dir=self.temp)), data)
+                )
+
+                self.assertTrue(any(expected in e for e in errors), errors)
+
+    def test_suite_must_be_hard_or_domain(self) -> None:
+        for suite in ("benchmark-v4", "benchmark-easy-v1", "benchmark-domain-"):
+            with self.subTest(suite=suite):
+                self.assert_rule(lambda d, suite=suite: d.update(suite=suite), "suite")
+
+    def test_domain_of_a_task_must_be_declared(self) -> None:
+        data = make_domain_set()
+        data["evals"][0]["domain"] = "unknown"
+
+        errors = self.errors(data)
+
+        self.assertTrue(any("h01: domain 'unknown'" in e for e in errors), errors)
+
+    def test_domains_have_equal_task_counts(self) -> None:
+        data = make_domain_set()
+        data["evals"][0]["domain"] = data["evals"][1]["domain"]
+
+        errors = self.errors(data)
+
+        self.assertTrue(any("поровну" in e for e in errors), errors)
+
+    def test_domains_list_needs_unique_ids_and_names(self) -> None:
+        cases: dict[str, Callable[[dict[str, Any]], None]] = {
+            "missing": lambda d: d.pop("domains"),
+            "empty name": lambda d: d["domains"][0].update(name=" "),
+            "repeated id": lambda d: d["domains"][1].update(id=d["domains"][0]["id"]),
+        }
+        for name, mutate in cases.items():
+            with self.subTest(case=name):
+                data = make_domain_set()
+                plugin = make_plugin(Path(tempfile.mkdtemp(dir=self.temp)), data)
+                mutate(data)
+
+                errors = hs.check_set(data, plugin)
+
+                self.assertTrue(any(e.startswith("domains") for e in errors), errors)
 
     def test_id_format(self) -> None:
         def mutate(data: dict[str, Any]) -> None:
@@ -971,6 +1080,12 @@ class AttachmentNameTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(name, hs.attachment_name(path))
 
+    def test_domain_prefix_is_dropped(self) -> None:
+        self.assertEqual(
+            "billing-api.md",
+            hs.attachment_name("evals/fixtures/domain-h07-billing-api.md"),
+        )
+
     def test_path_without_task_prefix_has_no_name(self) -> None:
         for path in (
             "evals/fixtures/hard-billing.md",
@@ -999,6 +1114,42 @@ class NumberToleranceTests(unittest.TestCase):
     def test_negative_golden_uses_absolute_value(self) -> None:
         self.assertTrue(hs.number_passed(-200, 0.05, -210))
         self.assertFalse(hs.number_passed(-200, 0.05, -211))
+
+
+class DomainSummaryTests(TempCase):
+    def test_domain_set_is_summarized_by_domain(self) -> None:
+        def outcome(task_id: str, model: str, variant: str, criterion: str) -> bool:
+            # В домене evals (h01, h07, h13, h19) без скилла провален c1.
+            return not (
+                variant == "without"
+                and criterion == "c1"
+                and task_id in ("h01", "h07", "h13", "h19")
+            )
+
+        result = Inputs(self.temp, outcome, make_domain_set()).result()
+
+        configs = {(c["model"], c["variant"]): c for c in result["by_configuration"]}
+        without = configs[(OPUS, "without")]
+        self.assertNotIn("by_trap", without)
+        self.assertEqual(list(DOMAINS), list(without["by_domain"]))
+        self.assertEqual(
+            (12, 16),
+            (
+                without["by_domain"]["evals"]["passed"],
+                without["by_domain"]["evals"]["total"],
+            ),
+        )
+        self.assertEqual(16, without["by_domain"]["memory"]["passed"])
+        self.assertEqual("evals", result["tasks"][0]["domain"])
+        self.assertEqual(24, result["tasks_count"])
+
+    def test_hard_set_keeps_the_trap_breakdown(self) -> None:
+        result = Inputs(self.temp).result()
+
+        config = result["by_configuration"][0]
+        self.assertEqual(list(TRAPS), list(config["by_trap"]))
+        self.assertNotIn("by_domain", config)
+        self.assertIn("trap_type", result["tasks"][0])
 
 
 class NumberCriterionInSummaryTests(TempCase):

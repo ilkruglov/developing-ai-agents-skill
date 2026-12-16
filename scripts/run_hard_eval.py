@@ -3,8 +3,9 @@
 
 Каждое сочетание задача × модель × вариант запускается в новом пустом
 каталоге в `--workdir-base` (по умолчанию /var/tmp) с копией приложенных
-файлов без префикса `hard-hNN-`: `evals/fixtures/hard-h07-billing-api.md`
-лежит как `billing-api.md`, иначе слово hard подсказало бы модели ловушку.
+файлов без префикса `hard-hNN-` (у доменного набора — `domain-hNN-`):
+`evals/fixtures/hard-h07-billing-api.md` лежит как `billing-api.md`, иначе
+слово hard подсказало бы модели ловушку.
 Имена без префикса в пределах задачи уникальны — это правило `check-set`,
 его нарушение останавливает прогон до запусков с кодом 2. К запросу
 добавляется строка со списком этих файлов, одинаковая в обоих вариантах.
@@ -402,11 +403,11 @@ def write_file(path: Path, data: str | bytes) -> None:
 
 
 def attachment_path(path: str) -> str:
-    """Путь файла в рабочем каталоге: путь от evals/fixtures/ без hard-hNN-."""
+    """Путь файла в рабочем каталоге: путь от evals/fixtures/ без hard-hNN- или domain-hNN-."""
     name = hs.attachment_name(path)
     if name is None:
         # Набор проверен check-set до запусков, сюда такой путь не доходит.
-        raise ValueError(f"{path}: не вида evals/fixtures/hard-hNN-<имя>")
+        raise ValueError(f"{path}: не вида evals/fixtures/<hard|domain>-hNN-<имя>")
     return name
 
 
@@ -555,6 +556,25 @@ def check_name_free(base: Path) -> None:
     named = [name for name in (*SKILL_NAMES, SKILL_COPY, *HINT_WORDS) if name in path]
     if named:
         raise ci.NotNeutralError(f"{path}: путь каталога запуска называет {named}")
+
+
+def run_own_paths(
+    run_root: Path, workdir: Path, environ: Mapping[str, str]
+) -> list[str]:
+    """Пути самого запуска, длинные первыми.
+
+    Длинный вывод команды Claude Code сохраняет в
+    `<CLAUDE_CONFIG_DIR или ~/.claude>/projects/<папка запуска>/…/tool-results/`,
+    и модель дочитывает его оттуда: это её собственная сессия, а не выход наружу.
+    Имя папки — путь рабочего каталога, где всё, кроме букв и цифр, заменено на «-».
+    """
+    paths = {str(run_root), str(run_root.resolve())}
+    config = environ.get("CLAUDE_CONFIG_DIR") or str(
+        Path(environ.get("HOME") or Path.home()) / ".claude"
+    )
+    for cwd in {str(workdir), str(workdir.resolve())}:
+        paths.add(str(Path(config) / "projects" / re.sub(r"[^A-Za-z0-9]", "-", cwd)))
+    return sorted(paths, key=len, reverse=True)
 
 
 def _blank(text: str, own_paths: Sequence[str]) -> str:
@@ -1290,9 +1310,7 @@ def attempt_once(
             shutil.copytree(context.skill.path, skill_path)
         prompt = build_prompt(task, skill_path)
         markers = leak_markers(job.variant, context.outside)
-        own_paths = sorted(
-            {str(run_root), str(run_root.resolve())}, key=len, reverse=True
-        )
+        own_paths = run_own_paths(run_root, workdir, context.environ)
         codex_home = run_root / "codex-home"
         if job.model == CLAUDE_MODEL:
             command = claude_command(prompt, skill_path)

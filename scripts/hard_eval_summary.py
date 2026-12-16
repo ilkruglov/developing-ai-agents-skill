@@ -3,9 +3,12 @@
 
 Две команды:
 
-- `check-set` проверяет правила набора `evals/benchmark-hard-v1.json`:
-  двенадцать сценариев, ловушка с типом и местом в данных, приложенные файлы
-  внутри плагина, 4–6 критериев, эталоны чисел и дефектов, ссылки на книгу;
+- `check-set` проверяет правила набора `evals/benchmark-hard-*.json` или
+  `evals/benchmark-domain-*.json`: число сценариев кратно 4 (от 4 до 24),
+  id h01…hNN подряд, у трудного набора — ловушка с типом и местом в данных,
+  у доменного — домен из списка `domains`, поровну задач на домен;
+  приложенные файлы внутри плагина с префиксом из `suite` (`hard-` или
+  `domain-`), 4–6 критериев, эталоны чисел и дефектов, ссылки на книгу;
 - `summarize` собирает `benchmark.json` из раскладки меток (`mapping.json`),
   сырых оценок (`grading-raw.json`) и журнала прогона (`runs.json`).
 
@@ -24,7 +27,9 @@ A–D с вердиктом по каждому критерию от оценщ
 только описательно. Повторный запуск на тех же файлах даёт побайтно тот же
 результат: в нём нет времени запуска и абсолютных путей.
 
-Формат файлов — `.tmp/plans/hard-evals/schema.md`.
+Формат файлов — `.tmp/plans/hard-evals/schema.md`, доменных наборов —
+`.tmp/plans/domain-evals/format.md`. Сводка доменного набора разбита по
+доменам (`by_domain`), трудного — по типам ловушек (`by_trap`).
 
 Примеры:
 
@@ -58,8 +63,9 @@ from typing import Any, TypeGuard
 
 import eval_stats
 
-SUITE = "benchmark-hard-v1"
-TASK_COUNT = 12
+# Вид набора — из suite: от него зависят префикс приложений и разметка задач.
+SUITE = re.compile(r"benchmark-(hard|domain)-[a-z0-9][a-z0-9.-]*")
+MIN_TASKS, MAX_TASKS = 4, 24
 MODELS = ("claude-opus-5-5", "gpt-6.3-astra")
 VARIANTS = ("with", "without")
 COMBOS = tuple((model, variant) for model in MODELS for variant in VARIANTS)
@@ -70,12 +76,11 @@ GRADER_MODEL = "claude-opus-5-5"
 SHA256 = re.compile(r"[0-9a-f]{64}")
 TRAP_TYPES = ("hidden-fact", "contradiction", "multi-defect", "false-premise")
 KINDS = ("judge", "defect", "number")
-TASK_ID = re.compile(r"h(0[1-9]|1[0-2])")
+TASK_ID = re.compile(r"h[0-9]{2}")
 FIXTURES_DIR = "evals/fixtures/"
-FIXTURE_PREFIX = "evals/fixtures/hard-"
 # Приложение задачи — evals/fixtures/hard-hNN-<имя>; модель получает его как
 # <имя>: слово hard в имени файла подсказало бы, что в данных ловушка.
-ATTACHMENT = re.compile(r"hard-h[0-9]+-(.+)")
+ATTACHMENT = re.compile(r"(?:hard|domain)-h[0-9]+-(.+)")
 SOURCE_REF = re.compile(r"(references/source-book/[^/\s:]+\.md):([1-9][0-9]*)")
 MIN_CRITERIA = 4
 MAX_CRITERIA = 6
@@ -110,8 +115,14 @@ def check_set(data: Any, plugin_dir: Path | None) -> list[str]:
     if not isinstance(data, dict):
         return ["набор: не объект JSON"]
     errors: list[str] = []
-    if data.get("suite") != SUITE:
-        errors.append(f"suite: {data.get('suite')!r}, нужен {SUITE}")
+    kind = suite_kind(data.get("suite"))
+    if kind is None:
+        errors.append(
+            f"suite: {data.get('suite')!r}, нужен benchmark-hard-… или benchmark-domain-…"
+        )
+    domains = _check_domains(data.get("domains")) if kind == "domain" else None
+    if domains is not None:
+        errors += domains[1]
     skill = data.get("skill_name")
     skill_dir: Path | None = None
     if not _text(skill):
@@ -123,8 +134,12 @@ def check_set(data: Any, plugin_dir: Path | None) -> list[str]:
     evals = data.get("evals")
     if not isinstance(evals, list):
         return [*errors, "evals: нужен список сценариев"]
-    if len(evals) != TASK_COUNT:
-        errors.append(f"evals: сценариев {len(evals)}, нужно ровно {TASK_COUNT}")
+    # Кратно 4: сбалансированная раскладка A–D сдвигает перестановку на i mod 4.
+    if not (MIN_TASKS <= len(evals) <= MAX_TASKS and len(evals) % 4 == 0):
+        errors.append(
+            f"evals: сценариев {len(evals)}, нужно от {MIN_TASKS} до {MAX_TASKS},"
+            " кратно 4"
+        )
     ids: set[str] = set()
     names: set[str] = set()
     for index, task in enumerate(evals):
@@ -133,13 +148,16 @@ def check_set(data: Any, plugin_dir: Path | None) -> list[str]:
             errors.append(f"{label}: не объект")
             continue
         task_id = task.get("id")
+        expected = f"h{index + 1:02d}"
         if isinstance(task_id, str) and TASK_ID.fullmatch(task_id):
             label = task_id
             if task_id in ids:
                 errors.append(f"повтор id {task_id}")
             ids.add(task_id)
-        else:
-            errors.append(f"{label}: id {task_id!r} — нужен вида h01…h12")
+        if task_id != expected:
+            errors.append(
+                f"{label}: id {task_id!r} — нужен {expected} (h01…hNN подряд)"
+            )
         name = task.get("name")
         if not _text(name):
             errors.append(f"{label}: name — нужна непустая строка")
@@ -153,11 +171,48 @@ def check_set(data: Any, plugin_dir: Path | None) -> list[str]:
         elif str(prompt).strip().startswith("-"):
             # Запрос идёт отдельным словом командной строки claude и codex.
             errors.append(f"{label}: prompt начинается с «-»: CLI примет его за флаг")
-        errors += _check_trap(label, task.get("trap"))
-        errors += _check_files(label, task.get("files"), plugin_dir)
+        if kind == "domain":
+            if domains is not None and task.get("domain") not in domains[0]:
+                errors.append(
+                    f"{label}: domain {task.get('domain')!r} — один из id в domains"
+                )
+        else:
+            errors += _check_trap(label, task.get("trap"))
+        errors += _check_files(label, task.get("files"), plugin_dir, kind or "hard")
         errors += _check_expectations(label, task.get("expectations"))
         errors += _check_sources(label, task.get("sources"), skill_dir)
+    if domains is not None and domains[0]:
+        counts = Counter(task.get("domain") for task in evals if isinstance(task, dict))
+        per_domain = {domain: counts.get(domain, 0) for domain in domains[0]}
+        if len(set(per_domain.values())) > 1:
+            errors.append(f"domains: задач в доменах не поровну: {per_domain}")
     return errors
+
+
+def suite_kind(suite: object) -> str | None:
+    """hard или domain по suite; None — не набор этих видов."""
+    match = SUITE.fullmatch(suite) if isinstance(suite, str) else None
+    return match.group(1) if match else None
+
+
+def _check_domains(domains: object) -> tuple[list[str], list[str]]:
+    """id доменов и ошибки списка domains: объекты с непустыми id и name."""
+    if not isinstance(domains, list) or not domains:
+        return [], ["domains: нужен непустой список объектов с id и name"]
+    ids: list[str] = []
+    errors: list[str] = []
+    for index, domain in enumerate(domains):
+        if not (
+            isinstance(domain, dict)
+            and _text(domain.get("id"))
+            and _text(domain.get("name"))
+        ):
+            errors.append(f"domains: домен {index} — нужны непустые id и name")
+        elif domain["id"] in ids:
+            errors.append(f"domains: повтор id {domain['id']}")
+        else:
+            ids.append(domain["id"])
+    return ids, errors
 
 
 def _check_trap(label: str, trap: object) -> list[str]:
@@ -174,7 +229,9 @@ def _check_trap(label: str, trap: object) -> list[str]:
     return errors
 
 
-def _check_files(label: str, files: object, plugin_dir: Path | None) -> list[str]:
+def _check_files(
+    label: str, files: object, plugin_dir: Path | None, kind: str
+) -> list[str]:
     if not isinstance(files, list):
         return [f"{label}: files — нужен список путей"]
     errors: list[str] = []
@@ -193,9 +250,9 @@ def _check_files(label: str, files: object, plugin_dir: Path | None) -> list[str
             errors.append(f"{label}: {text} выходит за каталог плагина")
             continue
         name = attachment_name(normal)
-        if name is None:
+        if name is None or not normal.startswith(f"{FIXTURES_DIR}{kind}-"):
             errors.append(
-                f"{label}: {text} — путь должен быть вида {FIXTURE_PREFIX}hNN-<имя>,"
+                f"{label}: {text} — путь должен быть вида {FIXTURES_DIR}{kind}-hNN-<имя>,"
                 " <имя> — относительный путь без пустых, . и .. сегментов"
             )
         else:
@@ -205,7 +262,7 @@ def _check_files(label: str, files: object, plugin_dir: Path | None) -> list[str
     repeated = sorted(name for name, count in Counter(names).items() if count > 1)
     if repeated:
         errors.append(
-            f"{label}: имена приложений без префикса hard-hNN- совпадают:"
+            f"{label}: имена приложений без префикса {kind}-hNN- совпадают:"
             f" {', '.join(repeated)}"
         )
     # Файл a и файл a/b в одном рабочем каталоге: a был бы и файлом, и каталогом.
@@ -225,8 +282,9 @@ def _check_files(label: str, files: object, plugin_dir: Path | None) -> list[str
 def attachment_name(path: str) -> str | None:
     """Имя приложения в рабочем каталоге модели: путь от evals/fixtures/ без hard-hNN-.
 
-    None — путь не вида evals/fixtures/hard-hNN-<имя> или имя без префикса
-    не простой относительный путь.
+    Префикс — hard-hNN- или domain-hNN-; какой из них нужен набору, проверяет
+    check_set по suite. None — путь не такого вида или имя без префикса не
+    простой относительный путь.
     """
     normal = posixpath.normpath(path)
     if not normal.startswith(FIXTURES_DIR):
@@ -716,6 +774,13 @@ def _configuration(
     ]
     total = _tally(ok for _, _, ok in rows)
     low, high = eval_stats.wilson_interval(total["passed"], total["total"])
+    # Доменный набор — по доменам в порядке domains, трудный — по ловушкам.
+    if suite_kind(set_data["suite"]) == "domain":
+        group = "by_domain"
+        values = [domain["id"] for domain in set_data["domains"]]
+        of = _task_domain
+    else:
+        group, values, of = "by_trap", list(TRAP_TYPES), _task_trap
     return {
         "model": model,
         "variant": variant,
@@ -725,11 +790,19 @@ def _configuration(
             kind: _tally(ok for _, item, ok in rows if item["kind"] == kind)
             for kind in KINDS
         },
-        "by_trap": {
-            trap: _tally(ok for task, _, ok in rows if task["trap"]["type"] == trap)
-            for trap in TRAP_TYPES
+        group: {
+            value: _tally(ok for task, _, ok in rows if of(task) == value)
+            for value in values
         },
     }
+
+
+def _task_trap(task: Mapping[str, Any]) -> str:
+    return str(task["trap"]["type"])
+
+
+def _task_domain(task: Mapping[str, Any]) -> str:
+    return str(task["domain"])
 
 
 def _task_counts(
@@ -861,7 +934,11 @@ def summarize(
             {
                 "id": task["id"],
                 "name": task["name"],
-                "trap_type": task["trap"]["type"],
+                **(
+                    {"domain": task["domain"]}
+                    if suite_kind(set_data["suite"]) == "domain"
+                    else {"trap_type": task["trap"]["type"]}
+                ),
                 "results": results,
             }
         )
